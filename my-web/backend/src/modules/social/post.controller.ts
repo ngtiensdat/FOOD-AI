@@ -29,16 +29,22 @@ export class PostController {
     @GetUser('id') viewerId?: number,
     @Query('authorId') authorIdStr?: string,
     @Query('foodId') foodIdStr?: string,
+    @Query('page') pageStr?: string,
+    @Query('limit') limitStr?: string,
     @Query('_t') timestamp?: string,
   ) {
     const authorId = authorIdStr ? parseInt(authorIdStr, 10) : undefined;
     const foodId = foodIdStr ? parseInt(foodIdStr, 10) : undefined;
+    const page = pageStr ? Math.max(1, parseInt(pageStr, 10) || 1) : 1;
+    const limit = limitStr
+      ? Math.min(100, Math.max(1, parseInt(limitStr, 10) || 20))
+      : undefined;
     const noCache = !!timestamp; // bypass cache khi có timestamp
     return this.postService.getAllPosts(
       viewerId,
       authorId,
-      1,
-      undefined,
+      page,
+      limit,
       noCache,
       foodId,
     );
