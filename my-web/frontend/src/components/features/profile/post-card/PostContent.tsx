@@ -26,6 +26,45 @@ function resolvePostImages(image?: string | null, images?: string[]): string[] {
   return image ? [image] : [];
 }
 
+function renderContentWithMentions(
+  text: string | undefined | null,
+  onNavigate: (path: string) => void,
+) {
+  if (!text) return null;
+  const regex = /@\[([^\]]+)\]\((user|restaurant):(\d+)\)/g;
+  const parts: React.ReactNode[] = [];
+  let lastIndex = 0;
+  let match: RegExpExecArray | null;
+
+  while ((match = regex.exec(text)) !== null) {
+    if (match.index > lastIndex) {
+      parts.push(text.slice(lastIndex, match.index));
+    }
+    const [, label, type, id] = match;
+    const targetPath = type === 'user' ? `/profile?id=${id}` : `/restaurant/${id}`;
+    parts.push(
+      <button
+        key={`${type}-${id}-${match.index}`}
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation();
+          onNavigate(targetPath);
+        }}
+        className="text-primary font-bold hover:underline cursor-pointer inline"
+      >
+        @{label}
+      </button>,
+    );
+    lastIndex = regex.lastIndex;
+  }
+
+  if (lastIndex < text.length) {
+    parts.push(text.slice(lastIndex));
+  }
+
+  return parts.length > 0 ? parts : text;
+}
+
 export function PostContent({ post }: PostContentProps) {
   const router = useRouter();
   const [isExpanded, setIsExpanded] = useState(false);
@@ -88,7 +127,7 @@ export function PostContent({ post }: PostContentProps) {
               {post.title}
             </h4>
             <p className={`text-xs text-gray-700 dark:text-slate-300 leading-relaxed whitespace-pre-wrap break-words ${!isExpanded ? 'line-clamp-3' : ''}`}>
-              {post.content}
+              {renderContentWithMentions(post.content, (path) => router.push(path))}
             </p>
             {isLongContent && (
               <Button
@@ -136,7 +175,7 @@ export function PostContent({ post }: PostContentProps) {
           <div className="space-y-2">
             <h4 className="text-body font-black text-gray-900 leading-tight break-words">{post.title}</h4>
             <p className={`text-sm text-gray-700 leading-relaxed whitespace-pre-wrap break-words ${!isExpanded ? 'line-clamp-3' : ''}`}>
-              {post.content}
+              {renderContentWithMentions(post.content, (path) => router.push(path))}
             </p>
             {isLongContent && (
               <Button
