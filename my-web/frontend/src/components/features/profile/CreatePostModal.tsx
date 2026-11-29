@@ -19,6 +19,7 @@ import { socialService } from '@/services/social.service';
 import { authService } from '@/services/auth.service';
 import { PostData } from './PostCard';
 import { useAuth } from '@/hooks/useAuth';
+import { Avatar } from '@/components/base/Avatar';
 import { FoodSelectAutocomplete } from '@/components/base/FoodSelectAutocomplete';
 
 interface CreatePostModalProps {
@@ -45,6 +46,12 @@ export const CreatePostModal = ({ isOpen, onClose, onCreated }: CreatePostModalP
     name: string;
     image?: string | null;
   }
+  interface MentionCandidate {
+    id: number;
+    name: string;
+    type: 'user' | 'restaurant';
+    avatar?: string | null;
+  }
 
   const [restaurants, setRestaurants] = useState<LinkableRestaurant[]>([]);
   const [foods, setFoods] = useState<LinkableFood[]>([]);
@@ -54,6 +61,10 @@ export const CreatePostModal = ({ isOpen, onClose, onCreated }: CreatePostModalP
   // Dropdown UI states
   const [restaurantSearch, setRestaurantSearch] = useState('');
   const [showRestaurantDropdown, setShowRestaurantDropdown] = useState(false);
+  const [mentionCandidates, setMentionCandidates] = useState<MentionCandidate[]>([]);
+  const [mentionQuery, setMentionQuery] = useState<string | null>(null);
+  const [mentionStartIdx, setMentionStartIdx] = useState<number | null>(null);
+  const [selectedMentions, setSelectedMentions] = useState<Record<string, MentionCandidate>>({});
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -70,15 +81,37 @@ export const CreatePostModal = ({ isOpen, onClose, onCreated }: CreatePostModalP
 
       const loadLinkingData = async () => {
         try {
+          if (user?.id) {
+            const followingRes = await authService.getFollowing(user.id);
+            const followedUsers: MentionCandidate[] = (followingRes?.users || []).map(
+              (u: { id: number; name: string; profile?: { avatar?: string | null } }) => ({
+                id: u.id,
+                name: u.name,
+                type: 'user',
+                avatar: u.profile?.avatar || null,
+              }),
+            );
+            const followedRests: MentionCandidate[] = (followingRes?.restaurants || []).map(
+              (r: { id: number; name: string; profile?: { logo?: string | null } }) => ({
+                id: r.id,
+                name: r.name,
+                type: 'restaurant',
+                avatar: r.profile?.logo || null,
+              }),
+            );
+            setMentionCandidates([...followedUsers, ...followedRests]);
+
+            if (!isRestaurant && !isAdmin) {
+              setRestaurants(followingRes?.restaurants || []);
+            }
+          }
+
           if (isRestaurant) {
             const myRest = await restaurantService.getMyRestaurant();
             if (myRest?.data) setRestaurants([myRest.data]);
           } else if (isAdmin) {
             const restRes = await restaurantService.getPublicRestaurants({ pageSize: LIMITS.POST_LINKING_RESTAURANTS_PAGE_SIZE });
             setRestaurants(restRes?.data || []);
-          } else if (user?.id) {
-            const followingRes = await authService.getFollowing(user.id);
-            setRestaurants(followingRes?.restaurants || []);
           }
         } catch (err) {
           console.error('Error loading linking data for posts:', err);
@@ -134,9 +167,17 @@ export const CreatePostModal = ({ isOpen, onClose, onCreated }: CreatePostModalP
       }
     }
 
+    let formattedContent = content.trim();
+    const sortedMentions = Object.entries(selectedMentions).sort((a, b) => b[0].length - a[0].length);
+    for (const [token, m] of sortedMentions) {
+      if (formattedContent.includes(token)) {
+        formattedContent = formattedContent.split(token).join(`@[${m.name}](${m.type}:${m.id})`);
+      }
+    }
+
     socialService.createPost({
       title: title.trim(),
-      content: content.trim(),
+      content: formattedContent,
       postType,
       rating: postType === 'REVIEW' ? rating : undefined,
       image: finalImages[0] || undefined,
@@ -157,6 +198,9 @@ export const CreatePostModal = ({ isOpen, onClose, onCreated }: CreatePostModalP
         setSelectedRestaurantId('');
         setSelectedFoodId('');
         setRestaurantSearch('');
+        setMentionQuery(null);
+        setMentionStartIdx(null);
+        setSelectedMentions({});
       })
       .catch((err) => {
         console.error(err);
@@ -245,19 +289,100 @@ export const CreatePostModal = ({ isOpen, onClose, onCreated }: CreatePostModalP
           </div>
 
           {/* Content */}
-          <div>
-            <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">
-              {LABELS.SOCIAL.CONTENT_LABEL}
-            </label>
+          <div className="relative">
+            <div className="flex items-center justify-between mb-2">
+              <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider">
+                {LABELS.SOCIAL.CONTENT_LABEL}
+              </label>
+              <span className="text-[11px] text-gray-400">
+                Gõ <strong>@</strong> để gắn thẻ người dùng hoặc quán đang theo dõi
+              </span>
+            </div>
             <Input
               isTextArea
               variant="none"
               className="form-input min-h-[120px] resize-y w-full"
               placeholder={LABELS.SOCIAL.CONTENT_PLACEHOLDER}
               value={content}
-              onChange={(e) => setContent((e.target as HTMLTextAreaElement).value)}
+              onChange={(e) => {
+                const el = e.target as HTMLTextAreaElement;
+                const val = el.value;
+                setContent(val);
+                const cursor = el.selectionStart ?? val.length;
+                const beforeCursor = val.slice(0, cursor);
+                const atIdx = beforeCursor.lastIndexOf('@');
+                if (atIdx !== -1 && (atIdx === 0 || /\s/.test(beforeCursor[atIdx - 1]))) {
+                  const query = beforeCursor.slice(atIdx + 1);
+                  if (!query.includes('\n') && query.length <= 30) {
+                    setMentionQuery(query);
+                    setMentionStartIdx(atIdx);
+                    return;
+                  }
+                }
+                setMentionQuery(null);
+                setMentionStartIdx(null);
+              }}
               disabled={loading}
             />
+            {mentionQuery !== null && (
+              <div className="absolute left-0 right-0 mt-1 bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-700 rounded-xl shadow-xl z-50 max-h-56 overflow-y-auto">
+                {(() => {
+                  const q = mentionQuery.toLowerCase();
+                  const filtered = mentionCandidates
+                    .filter((m) => m.name.toLowerCase().includes(q))
+                    .slice(0, 8);
+                  if (filtered.length === 0) {
+                    return (
+                      <div className="px-4 py-3 text-xs text-gray-400 italic">
+                        {mentionCandidates.length === 0
+                          ? 'Bạn chưa theo dõi người dùng hoặc nhà hàng nào để gắn thẻ.'
+                          : 'Không tìm thấy người dùng hoặc nhà hàng đang theo dõi khớp tên.'}
+                      </div>
+                    );
+                  }
+                  return filtered.map((m) => (
+                    <button
+                      key={`${m.type}-${m.id}`}
+                      type="button"
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => {
+                        if (mentionStartIdx === null) return;
+                        const prefix = content.slice(0, mentionStartIdx);
+                        const suffix = content.slice(mentionStartIdx + 1 + mentionQuery.length);
+                        const token = `@${m.name}`;
+                        setContent(`${prefix}${token} ${suffix}`);
+                        setSelectedMentions((prev) => ({ ...prev, [token]: m }));
+                        setMentionQuery(null);
+                        setMentionStartIdx(null);
+                      }}
+                      className="w-full flex items-center justify-between px-3.5 py-2.5 text-left hover:bg-gray-50 dark:hover:bg-slate-800 transition-colors border-b last:border-b-0 border-gray-100 dark:border-slate-800"
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        {m.type === 'user' ? (
+                          <Avatar src={m.avatar || undefined} name={m.name} size={28} />
+                        ) : (
+                          <div className="w-7 h-7 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                            <Store size={14} />
+                          </div>
+                        )}
+                        <span className="text-sm font-bold text-gray-800 dark:text-slate-100 truncate">
+                          {m.name}
+                        </span>
+                      </div>
+                      <span
+                        className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
+                          m.type === 'user'
+                            ? 'bg-blue-50 text-blue-600 dark:bg-blue-950/40 dark:text-blue-300'
+                            : 'bg-amber-50 text-amber-600 dark:bg-amber-950/40 dark:text-amber-300'
+                        }`}
+                      >
+                        {m.type === 'user' ? 'Người dùng' : 'Nhà hàng'}
+                      </span>
+                    </button>
+                  ));
+                })()}
+              </div>
+            )}
           </div>
 
           {/* Rating for Review type */}
