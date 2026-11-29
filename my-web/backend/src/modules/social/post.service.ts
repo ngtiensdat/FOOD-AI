@@ -69,6 +69,7 @@ export class PostService {
     page: number = 1,
     pageSize: number = LIMITS.POSTS_DEFAULT_PAGE_SIZE,
     noCache?: boolean,
+    foodId?: number,
   ) {
     const where: Prisma.PostWhereInput = {
       deletedAt: null,
@@ -77,6 +78,10 @@ export class PostService {
 
     if (authorId) {
       where.authorId = authorId;
+    }
+
+    if (foodId) {
+      where.foodId = foodId;
     }
 
     const postInclude = {
@@ -133,10 +138,10 @@ export class PostService {
       },
     };
 
-    const cacheKey = `posts:list:${authorId || 'all'}:${page}:${pageSize}`;
+    const cacheKey = `posts:list:${authorId || 'all'}:${foodId || 'all'}:${page}:${pageSize}`;
 
     // Vector-based recommendation: when a logged-in user browses the general feed
-    const useVectorRecommendation = viewerId && !authorId;
+    const useVectorRecommendation = viewerId && !authorId && !foodId;
     let userEmbeddingRaw: number[] | null = null;
 
     if (useVectorRecommendation) {

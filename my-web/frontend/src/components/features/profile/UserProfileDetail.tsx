@@ -5,6 +5,7 @@
 'use client';
 
 import React from 'react';
+import { useRouter } from 'next/navigation';
 import { Sparkles, Settings } from 'lucide-react';
 import { Button } from '@/components/base/Button';
 import { LABELS } from '@/constants/labels';
@@ -16,6 +17,7 @@ interface UserProfileDetailProps {
 }
 
 export const UserProfileDetail = ({ profile, onUpdatePreferences }: UserProfileDetailProps) => {
+  const router = useRouter();
   const showEmail = resolvePrivacyValue('showEmail', profile?.profile?.preferences, true);
   const showPhone = resolvePrivacyValue('showPhone', profile?.profile?.preferences, true);
 
@@ -27,7 +29,13 @@ export const UserProfileDetail = ({ profile, onUpdatePreferences }: UserProfileD
           <Button variant="secondary" size="sm" onClick={onUpdatePreferences}>
             <Sparkles size={16} className="mr-2" /> {LABELS.CUSTOMER.UPDATE_PREFERENCES}
           </Button>
-          <Button variant="outline" className="w-10 h-10 p-0 rounded-xl" aria-label={LABELS.COMMON.OTHER}>
+          <Button
+            variant="outline"
+            className="w-10 h-10 p-0 rounded-xl"
+            aria-label={LABELS.COMMON.OTHER}
+            title="Cài đặt tài khoản"
+            onClick={() => router.push('/settings')}
+          >
             <Settings size={20} />
           </Button>
         </div>

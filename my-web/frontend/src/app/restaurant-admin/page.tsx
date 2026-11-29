@@ -619,7 +619,14 @@ export default function RestaurantDashboard() {
                             : `Món "${myFoods[0].name}" của quán đang có hiệu suất hiển thị rất tốt. Bạn có muốn đẩy mạnh chiến dịch quảng bá món này qua trợ lý AI không?`
                           : LABELS.RESTAURANT.AI_SUGGESTION_EMPTY}
                       </p>
-                      <Button variant="secondary" fullWidth className="text-xs font-bold py-2.5">{LABELS.RESTAURANT.VIEW_INSIGHT}</Button>
+                      <Button
+                        variant="secondary"
+                        fullWidth
+                        className="text-xs font-bold py-2.5"
+                        onClick={() => setActiveTab('views')}
+                      >
+                        {LABELS.RESTAURANT.VIEW_INSIGHT}
+                      </Button>
                     </div>
                   </div>
                 </div>

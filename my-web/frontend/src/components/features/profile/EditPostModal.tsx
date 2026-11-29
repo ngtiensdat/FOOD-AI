@@ -16,6 +16,8 @@ import { authService } from '@/services/auth.service';
 import { restaurantService } from '@/services/restaurant.service';
 import { toast } from '@/store/useToastStore';
 import { useAuth } from '@/hooks/useAuth';
+import { useFollowMentions, decodeMentionsForEditing } from '@/hooks/useFollowMentions';
+import { Avatar } from '@/components/base/Avatar';
 import { FoodSelectAutocomplete } from '@/components/base/FoodSelectAutocomplete';
 import { PostData } from './PostCard';
 
@@ -27,8 +29,12 @@ interface EditPostModalProps {
 }
 
 export function EditPostModal({ post, onClose, onUpdated }: EditPostModalProps) {
+  const initialDecoded = React.useMemo(
+    () => decodeMentionsForEditing(post.content || ''),
+    [post.content],
+  );
   const [title, setTitle] = useState(post.title || '');
-  const [content, setContent] = useState(post.content || '');
+  const [content, setContent] = useState(initialDecoded.displayText);
   const [images, setImages] = useState<string[]>(post.images || (post.image ? [post.image] : []));
   const [postType, setPostType] = useState<PostData['postType']>(post.postType);
   const [rating, setRating] = useState(post.rating || 5);
@@ -54,6 +60,14 @@ export function EditPostModal({ post, onClose, onUpdated }: EditPostModalProps) 
 
   const { user, isAdmin, isRestaurant } = useAuth();
   const userRole = isAdmin ? 'ADMIN' : isRestaurant ? 'MERCHANT' : 'USER';
+  const {
+    mentionCandidates,
+    mentionQuery,
+    filteredCandidates,
+    handleTextChange,
+    applyMention,
+    encodeMentions,
+  } = useFollowMentions(true, user?.id, initialDecoded.mentionMap);
 
   // Đóng khi bấm Escape
   useEffect(() => {
@@ -107,10 +121,11 @@ export function EditPostModal({ post, onClose, onUpdated }: EditPostModalProps) 
     }
 
     setLoading(true);
+    const formattedContent = encodeMentions(content);
     try {
       await socialService.updatePost(post.id, {
         title: title.trim(),
-        content: content.trim(),
+        content: formattedContent,
         images,
         postType,
         rating: postType === 'REVIEW' ? rating : null,
@@ -120,7 +135,7 @@ export function EditPostModal({ post, onClose, onUpdated }: EditPostModalProps) 
 
       onUpdated({
         title: title.trim(),
-        content: content.trim(),
+        content: formattedContent,
         images,
         postType,
         rating: postType === 'REVIEW' ? rating : null,
@@ -192,20 +207,72 @@ export function EditPostModal({ post, onClose, onUpdated }: EditPostModalProps) 
           </div>
 
           {/* Content */}
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
-              {LABELS.SOCIAL.CONTENT_LABEL}
-            </label>
+          <div className="space-y-1.5 relative">
+            <div className="flex items-center justify-between">
+              <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                {LABELS.SOCIAL.CONTENT_LABEL}
+              </label>
+              <span className="text-[11px] text-gray-400">
+                Gõ <strong>@</strong> để gắn thẻ người dùng hoặc quán đang theo dõi
+              </span>
+            </div>
             <Input
               isTextArea
               variant="none"
               value={content}
-              onChange={(e) => setContent(e.target.value)}
+              onChange={(e) => {
+                const el = e.target as HTMLTextAreaElement;
+                setContent(el.value);
+                handleTextChange(el.value, el.selectionStart ?? el.value.length);
+              }}
               placeholder={LABELS.SOCIAL.CONTENT_PLACEHOLDER}
               rows={5}
               maxLength={2000}
               className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-gray-800 dark:text-slate-200 resize-none focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-colors"
             />
+            {mentionQuery !== null && (
+              <div className="absolute left-0 right-0 mt-1 bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-700 rounded-xl shadow-xl z-50 max-h-52 overflow-y-auto">
+                {filteredCandidates.length === 0 ? (
+                  <div className="px-4 py-3 text-xs text-gray-400 italic">
+                    {mentionCandidates.length === 0
+                      ? 'Bạn chưa theo dõi người dùng hoặc nhà hàng nào để gắn thẻ.'
+                      : 'Không tìm thấy người dùng hoặc nhà hàng đang theo dõi khớp tên.'}
+                  </div>
+                ) : (
+                  filteredCandidates.map((m) => (
+                    <button
+                      key={`${m.type}-${m.id}`}
+                      type="button"
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => setContent((prev) => applyMention(m, prev))}
+                      className="w-full flex items-center justify-between px-3.5 py-2.5 text-left hover:bg-gray-50 dark:hover:bg-slate-800 transition-colors border-b last:border-b-0 border-gray-100 dark:border-slate-800"
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        {m.type === 'user' ? (
+                          <Avatar src={m.avatar || undefined} name={m.name} size={28} />
+                        ) : (
+                          <div className="w-7 h-7 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                            <Store size={14} />
+                          </div>
+                        )}
+                        <span className="text-sm font-bold text-gray-800 dark:text-slate-100 truncate">
+                          {m.name}
+                        </span>
+                      </div>
+                      <span
+                        className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
+                          m.type === 'user'
+                            ? 'bg-blue-50 text-blue-600 dark:bg-blue-950/40 dark:text-blue-300'
+                            : 'bg-amber-50 text-amber-600 dark:bg-amber-950/40 dark:text-amber-300'
+                        }`}
+                      >
+                        {m.type === 'user' ? 'Người dùng' : 'Nhà hàng'}
+                      </span>
+                    </button>
+                  ))
+                )}
+              </div>
+            )}
             <p className="text-right text-xs text-gray-400">{content.length}/2000</p>
           </div>
 

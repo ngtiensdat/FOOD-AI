@@ -5,15 +5,17 @@
  */
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import SafeImage from '@/components/base/SafeImage';
-import { X, MapPin, Navigation, Store, Clock, AlertTriangle } from 'lucide-react';
+import { X, MapPin, Navigation, Store, Clock, AlertTriangle, Star, MessageSquareText, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/base/Button';
+import { Avatar } from '@/components/base/Avatar';
 import { LABELS } from '@/constants/labels';
 import { formatCurrency } from '@/utils/formatters';
 import { getValidImageUrl, isRestaurantCurrentlyOpen, getGoogleMapsUrl } from '@/utils/helpers';
+import { socialService } from '@/services/social.service';
 
 export interface FoodDetailData {
   id?: number | string;
@@ -55,7 +57,43 @@ interface FoodDetailModalProps {
 
 // Removed local isRestaurantCurrentlyOpen to utils/helpers
 
+interface FoodReviewItem {
+  id: number;
+  title?: string | null;
+  content?: string | null;
+  rating?: number | null;
+  createdAt?: string;
+  author?: {
+    id: number;
+    name: string;
+    profile?: { avatar?: string | null } | null;
+  } | null;
+}
+
 export const FoodDetailModal = ({ food, onClose }: FoodDetailModalProps) => {
+  const [showReviews, setShowReviews] = useState(false);
+  const [reviews, setReviews] = useState<FoodReviewItem[]>([]);
+  const [loadingReviews, setLoadingReviews] = useState(false);
+  const [hasLoadedReviews, setHasLoadedReviews] = useState(false);
+
+  const handleToggleReviews = async () => {
+    const nextState = !showReviews;
+    setShowReviews(nextState);
+    if (nextState && !hasLoadedReviews && food.id) {
+      setLoadingReviews(true);
+      try {
+        const res = await socialService.getPosts(undefined, Number(food.id));
+        const list = Array.isArray(res) ? res : (res?.data || []);
+        setReviews(list);
+      } catch (err) {
+        console.error('Failed to fetch food reviews:', err);
+      } finally {
+        setLoadingReviews(false);
+        setHasLoadedReviews(true);
+      }
+    }
+  };
+
   const isOpen = isRestaurantCurrentlyOpen(
     food.restaurant?.profile?.openingHours,
     food.restaurant?.isActive
@@ -218,10 +256,83 @@ export const FoodDetailModal = ({ food, onClose }: FoodDetailModalProps) => {
                 </Button>
               </Link>
             )}
-            <Button variant="outline" className={food.restaurant?.id ? "flex-1 py-4 rounded-2xl" : "w-full py-4 rounded-2xl"}>
-              <span>{LABELS.FOOD.REVIEWS}</span>
+            <Button
+              variant={showReviews ? 'secondary' : 'outline'}
+              onClick={handleToggleReviews}
+              className={food.restaurant?.id ? 'flex-1 py-4 rounded-2xl' : 'w-full py-4 rounded-2xl'}
+            >
+              <MessageSquareText size={18} className="mr-2" />
+              <span>{showReviews ? 'Ẩn đánh giá' : LABELS.FOOD.REVIEWS}</span>
             </Button>
           </div>
+
+          {/* Food Reviews Section */}
+          {showReviews && (
+            <div className="mt-6 pt-6 border-t border-gray-100 dark:border-slate-800 space-y-4">
+              <div className="flex items-center justify-between">
+                <h4 className="text-sm font-black text-gray-800 dark:text-slate-100 flex items-center gap-2">
+                  <Star size={16} className="text-amber-500 fill-amber-500" />
+                  <span>Bài viết đánh giá món ăn ({reviews.length})</span>
+                </h4>
+                <Link
+                  href="/forum"
+                  className="text-xs font-bold text-primary hover:underline"
+                >
+                  Viết đánh giá trên Diễn đàn
+                </Link>
+              </div>
+
+              {loadingReviews ? (
+                <div className="flex items-center justify-center py-6 text-gray-400 gap-2 text-xs font-bold">
+                  <Loader2 size={16} className="animate-spin text-primary" />
+                  <span>Đang tải bài đánh giá...</span>
+                </div>
+              ) : reviews.length === 0 ? (
+                <div className="p-6 rounded-2xl bg-gray-50 dark:bg-slate-800/50 border border-dashed border-gray-200 dark:border-slate-700 text-center text-xs text-gray-500 dark:text-slate-400">
+                  Chưa có bài đánh giá nào gắn thẻ món này. Hãy là người đầu tiên chia sẻ cảm nhận trên Diễn đàn!
+                </div>
+              ) : (
+                <div className="space-y-3 max-h-64 overflow-y-auto pr-1">
+                  {reviews.map((rev) => (
+                    <div
+                      key={rev.id}
+                      className="p-4 rounded-2xl bg-gray-50/80 dark:bg-slate-800/60 border border-gray-100 dark:border-slate-700/60 space-y-2"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <Link
+                          href={rev.author?.id ? `/profile?id=${rev.author.id}` : '/forum'}
+                          className="flex items-center gap-2 min-w-0 hover:opacity-80 transition-opacity"
+                        >
+                          <Avatar
+                            src={rev.author?.profile?.avatar || undefined}
+                            name={rev.author?.name || 'Thực khách'}
+                            size={28}
+                          />
+                          <span className="text-xs font-extrabold text-gray-800 dark:text-slate-100 truncate">
+                            {rev.author?.name || 'Thực khách'}
+                          </span>
+                        </Link>
+                        {rev.rating ? (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/30 text-amber-600 dark:text-amber-400 text-[11px] font-bold shrink-0">
+                            <Star size={12} className="fill-amber-500 text-amber-500" />
+                            {rev.rating}/5
+                          </span>
+                        ) : null}
+                      </div>
+                      {rev.title && (
+                        <p className="text-xs font-bold text-gray-900 dark:text-white">{rev.title}</p>
+                      )}
+                      {rev.content && (
+                        <p className="text-xs text-gray-600 dark:text-slate-300 leading-relaxed line-clamp-3">
+                          {rev.content.replace(/@\[([^\]]+)\]\((user|restaurant):(\d+)\)/g, '@$1')}
+                        </p>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </motion.div>
     </div>
