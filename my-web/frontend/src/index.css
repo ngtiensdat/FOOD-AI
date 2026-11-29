@@ -346,6 +346,8 @@ h6 {
 
 
 @utility modal-card {
+  position: relative;
+  z-index: 10;
   background-color: white;
   border-radius: var(--radius-card);
   padding: 2.5rem;
