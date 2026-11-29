@@ -28,9 +28,11 @@ export class PostController {
   async getPosts(
     @GetUser('id') viewerId?: number,
     @Query('authorId') authorIdStr?: string,
+    @Query('foodId') foodIdStr?: string,
     @Query('_t') timestamp?: string,
   ) {
-    const authorId = authorIdStr ? parseInt(authorIdStr) : undefined;
+    const authorId = authorIdStr ? parseInt(authorIdStr, 10) : undefined;
+    const foodId = foodIdStr ? parseInt(foodIdStr, 10) : undefined;
     const noCache = !!timestamp; // bypass cache khi có timestamp
     return this.postService.getAllPosts(
       viewerId,
@@ -38,6 +40,7 @@ export class PostController {
       1,
       undefined,
       noCache,
+      foodId,
     );
   }
 
