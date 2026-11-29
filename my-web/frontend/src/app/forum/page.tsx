@@ -46,6 +46,7 @@ export default function ForumPage() {
 
   // Social Feed local states
   const [posts, setPosts] = useState<PostData[]>([]);
+  const [loadingPosts, setLoadingPosts] = useState(true);
   const [leaderboard, setLeaderboard] = useState<User[]>([]);
   const [isPostModalOpen, setIsPostModalOpen] = useState(false);
   const [loadingLeaderboard, setLoadingLeaderboard] = useState(false);
@@ -53,17 +54,20 @@ export default function ForumPage() {
   const [followingIds, setFollowingIds] = useState<number[]>([]);
   const [feedTab, setFeedTab] = useState<'all' | 'following'>(FORUM_CONFIG.TABS.ALL);
   
-  // Seen posts & pagination states
-  const [seenPostIds, setSeenPostIds] = useState<Set<number>>(new Set());
+  // Seen posts (snapshot on mount to prevent live re-shuffling flash) & pagination states
+  const [initialSeenPostIds, setInitialSeenPostIds] = useState<Set<number>>(new Set());
+  const seenPostIdsRef = React.useRef<Set<number>>(new Set());
   const [visibleCount, setVisibleCount] = useState(FORUM_CONFIG.PAGINATION_LIMIT);
 
-  // Load seen posts from localStorage
+  // Load seen posts from localStorage once on mount
   useEffect(() => {
     const stored = localStorage.getItem(FORUM_CONFIG.SEEN_POSTS_STORAGE_KEY);
     if (stored) {
       try {
         const ids = JSON.parse(stored) as number[];
-        setSeenPostIds(new Set(ids));
+        const initialSet = new Set(ids);
+        seenPostIdsRef.current = new Set(ids);
+        setInitialSeenPostIds(initialSet);
       } catch (e) {
         console.error('Error parsing seen posts:', e);
       }
@@ -71,23 +75,24 @@ export default function ForumPage() {
   }, []);
 
   const handleMarkAsSeen = (postId: number) => {
-    setSeenPostIds((prev) => {
-      if (prev.has(postId)) return prev;
-      const next = new Set(prev);
-      next.add(postId);
-      localStorage.setItem(FORUM_CONFIG.SEEN_POSTS_STORAGE_KEY, JSON.stringify(Array.from(next)));
-      return next;
-    });
+    if (seenPostIdsRef.current.has(postId)) return;
+    seenPostIdsRef.current.add(postId);
+    // Keep rolling window of 100 IDs in localStorage for next visit
+    const arr = Array.from(seenPostIdsRef.current).slice(-100);
+    localStorage.setItem(FORUM_CONFIG.SEEN_POSTS_STORAGE_KEY, JSON.stringify(arr));
   };
 
   // Load posts
   useEffect(() => {
     async function loadPosts() {
+      setLoadingPosts(true);
       try {
         const data = await socialService.getPosts();
         setPosts(data || []);
       } catch (err) {
         console.error('Error loading posts:', err);
+      } finally {
+        setLoadingPosts(false);
       }
     }
     loadPosts();
@@ -150,7 +155,7 @@ export default function ForumPage() {
       elements.forEach((el) => observer.unobserve(el));
       observer.disconnect();
     };
-  }, [posts, seenPostIds]);
+  }, [posts.length, visibleCount, feedTab]);
 
   // Centralized social interactions & reports hook
   const {
@@ -302,7 +307,27 @@ export default function ForumPage() {
             )}
 
             {/* Feed List */}
-            {(() => {
+            {loadingPosts ? (
+              <div className="space-y-6">
+                {[1, 2, 3].map((idx) => (
+                  <div
+                    key={idx}
+                    className="card-container !p-6 bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-800/80 rounded-2xl animate-pulse space-y-4"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-full bg-gray-200 dark:bg-slate-800" />
+                      <div className="space-y-2 flex-1">
+                        <div className="h-3.5 w-36 bg-gray-200 dark:bg-slate-800 rounded" />
+                        <div className="h-2.5 w-24 bg-gray-100 dark:bg-slate-800/70 rounded" />
+                      </div>
+                    </div>
+                    <div className="h-4 w-3/4 bg-gray-200 dark:bg-slate-800 rounded" />
+                    <div className="h-3 w-full bg-gray-100 dark:bg-slate-800/70 rounded" />
+                    <div className="h-48 w-full bg-gray-100 dark:bg-slate-800/70 rounded-xl" />
+                  </div>
+                ))}
+              </div>
+            ) : (() => {
               // 1. Filter out shared posts and filter by tab
               const filteredPosts = posts.filter((post) => {
                 if (post.isShared) return false;
@@ -317,9 +342,9 @@ export default function ForumPage() {
                 return isOwnPost || isFollowed;
               });
 
-              // 2. Sort/Prioritize: Unseen posts first, Seen posts pushed to the bottom (restricted)
-              const unseen = filteredPosts.filter(post => !seenPostIds.has(post.id));
-              const seen = filteredPosts.filter(post => seenPostIds.has(post.id));
+              // 2. Sort/Prioritize using initial snapshot (never live-reshuffle during active scroll)
+              const unseen = filteredPosts.filter((post) => !initialSeenPostIds.has(post.id));
+              const seen = filteredPosts.filter((post) => initialSeenPostIds.has(post.id));
               const sortedPosts = [...unseen, ...seen];
 
               // 3. Paginate to visibleCount
