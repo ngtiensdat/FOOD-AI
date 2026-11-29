@@ -138,13 +138,13 @@ export class PostService {
       },
     };
 
-    const cacheKey = `posts:list:${authorId || 'all'}:${foodId || 'all'}:${page}:${pageSize}`;
+    const cacheKey = `posts:list:v2:${viewerId || 'anon'}:${authorId || 'all'}:${foodId || 'all'}:${page}:${pageSize}`;
 
     // Vector-based recommendation: when a logged-in user browses the general feed
-    const useVectorRecommendation = viewerId && !authorId && !foodId;
+    const usePersonalizedFeed = !!(viewerId && !authorId && !foodId);
     let userEmbeddingRaw: number[] | null = null;
 
-    if (useVectorRecommendation) {
+    if (usePersonalizedFeed) {
       try {
         interface EmbeddingRow {
           embedding: string | null;
@@ -164,62 +164,123 @@ export class PostService {
     }
 
     const fetchPosts = async () => {
-      // If user has an embedding vector, use cosine similarity ranking
-      if (userEmbeddingRaw && userEmbeddingRaw.length > 0) {
-        const offset = (page - 1) * pageSize;
-        const recommendedIds =
-          await this.vectorRepository.getRecommendedPostIds(
-            userEmbeddingRaw,
-            pageSize,
-            offset,
-          );
-
-        let posts;
-        if (recommendedIds.length > 0) {
-          // Fetch recommended posts
-          const recommendedPosts = await this.prisma.post.findMany({
-            where: { ...where, id: { in: recommendedIds } },
-            include: postInclude,
-          });
-
-          // Sort by the order returned from vector search (similarity DESC)
-          const idOrderMap = new Map(
-            recommendedIds.map((id, idx) => [id, idx]),
-          );
-          recommendedPosts.sort(
-            (a, b) =>
-              (idOrderMap.get(a.id) ?? 999) - (idOrderMap.get(b.id) ?? 999),
-          );
-
-          // If not enough results from vector search, fill with latest posts
-          if (recommendedPosts.length < pageSize) {
-            const excludeIds = recommendedPosts.map((p) => p.id);
-            const fillerPosts = await this.prisma.post.findMany({
-              where: { ...where, id: { notIn: excludeIds } },
+      // Personalized Facebook EdgeRank + Semantic Vector News Feed
+      if (usePersonalizedFeed && viewerId) {
+        const [recentPosts, recommendedIds, userFollows, restFollows, seenRaw] =
+          await Promise.all([
+            this.prisma.post.findMany({
+              where,
               orderBy: { createdAt: 'desc' },
-              take: pageSize - recommendedPosts.length,
+              take: 60,
               include: postInclude,
-            });
-            posts = [...recommendedPosts, ...fillerPosts];
+            }),
+            userEmbeddingRaw && userEmbeddingRaw.length > 0
+              ? this.vectorRepository.getRecommendedPostIds(
+                  userEmbeddingRaw,
+                  40,
+                  0,
+                )
+              : Promise.resolve([] as number[]),
+            this.prisma.userFollow.findMany({
+              where: { followerId: viewerId },
+              select: { followingId: true },
+            }),
+            this.prisma.follow.findMany({
+              where: { userId: viewerId },
+              select: { restaurantId: true },
+            }),
+            this.cacheService.get<number[]>(`forum:seen:${viewerId}`),
+          ]);
+
+        const extraVectorIds = recommendedIds.filter(
+          (id) => !recentPosts.some((p) => p.id === id),
+        );
+        const extraVectorPosts =
+          extraVectorIds.length > 0
+            ? await this.prisma.post.findMany({
+                where: { ...where, id: { in: extraVectorIds } },
+                include: postInclude,
+              })
+            : [];
+
+        const candidates = [...recentPosts, ...extraVectorPosts];
+        const vectorRankMap = new Map<number, number>(
+          recommendedIds.map((id, idx) => [id, idx]),
+        );
+        const followedUserIds = new Set(userFollows.map((f) => f.followingId));
+        const followedRestIds = new Set(restFollows.map((f) => f.restaurantId));
+        const seenList = Array.isArray(seenRaw) ? seenRaw : [];
+        const seenSet = new Set<number>(seenList);
+
+        const nowMs = Date.now();
+        const scored = candidates.map((p) => {
+          const vRank = vectorRankMap.get(p.id);
+          const aiRelevance =
+            vRank !== undefined ? Math.max(0.15, 0.55 - vRank * 0.01) : 0.15;
+          const authorAffinity = followedUserIds.has(p.authorId) ? 0.45 : 0;
+          const restAffinity =
+            p.restaurantId && followedRestIds.has(p.restaurantId) ? 0.45 : 0;
+          const engagement =
+            Math.log1p(
+              p.likes.length +
+                p.comments.length * 3 +
+                (p.savedPosts?.length || 0) * 2,
+            ) * 0.22;
+
+          const ageHours = Math.max(
+            0,
+            (nowMs - new Date(p.createdAt).getTime()) / 3600000,
+          );
+          const timeDecay = 1 / Math.pow(ageHours + 2, 0.85);
+
+          const hasInteracted =
+            p.likes.some((l) => l.userId === viewerId) ||
+            (p.savedPosts?.some(
+              (s: { userId: number }) => s.userId === viewerId,
+            ) ??
+              false);
+          const seenPenalty = seenSet.has(p.id) || hasInteracted ? 0.25 : 1.0;
+          const exploreJitter = Math.random() * 0.03;
+
+          const score =
+            (0.35 + aiRelevance + authorAffinity + restAffinity + engagement) *
+              timeDecay *
+              seenPenalty +
+            exploreJitter;
+
+          return { post: p, score };
+        });
+
+        scored.sort((a, b) => b.score - a.score);
+
+        // Diversity pass: avoid consecutive posts by the same author
+        const diversified: typeof candidates = [];
+        const deferred: typeof candidates = [];
+        let lastAuthorId: number | null = null;
+        for (const item of scored) {
+          if (item.post.authorId === lastAuthorId) {
+            deferred.push(item.post);
           } else {
-            posts = recommendedPosts;
+            diversified.push(item.post);
+            lastAuthorId = item.post.authorId;
           }
-        } else {
-          // No vector results, fall back to chronological
-          posts = await this.prisma.post.findMany({
-            where,
-            orderBy: { createdAt: 'desc' },
-            skip: offset,
-            take: pageSize,
-            include: postInclude,
-          });
         }
+        const finalRanked = [...diversified, ...deferred];
+
+        const offset = (page - 1) * pageSize;
+        const pagePosts = finalRanked.slice(offset, offset + pageSize);
+
+        // Update seen posts in Redis (keep rolling window of 80 posts for 6h)
+        const nextSeen = Array.from(
+          new Set([...seenList, ...pagePosts.map((p) => p.id)]),
+        ).slice(-80);
+        await this.cacheService.set(`forum:seen:${viewerId}`, nextSeen, 21600);
 
         const total = await this.prisma.post.count({ where });
-        return { posts, total };
+        return { posts: pagePosts, total };
       }
 
-      // Default: chronological order
+      // Default: chronological order (for anonymous, author profile, or food reviews)
       const posts = await this.prisma.post.findMany({
         where,
         orderBy: { createdAt: 'desc' },
@@ -232,9 +293,10 @@ export class PostService {
       return { posts, total };
     };
 
-    const cached = noCache
-      ? await fetchPosts()
-      : await this.cacheService.wrap(cacheKey, fetchPosts, 120);
+    const cached =
+      noCache || usePersonalizedFeed
+        ? await fetchPosts()
+        : await this.cacheService.wrap(cacheKey, fetchPosts, 120);
 
     // Format posts to match frontend's expected properties, checking likes dynamically
     const formattedPosts = cached.posts.map((post) => {

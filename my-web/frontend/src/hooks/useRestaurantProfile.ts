@@ -162,7 +162,9 @@ export const useRestaurantProfile = () => {
     setErrorFollowers(null);
     try {
       const data = await restaurantService.getFollowers(restaurantId);
-      setFollowersList((data as FollowerItem[]) || []);
+      const list = (data as FollowerItem[]) || [];
+      setFollowersList(list);
+      setFollowersCount(list.length);
     } catch (err: unknown) {
       const error = err as { response?: { data?: { message?: string } } };
       setErrorFollowers(error.response?.data?.message || LABELS.RESTAURANT.PUBLIC_PROFILE.LOAD_ERROR);
@@ -181,7 +183,9 @@ export const useRestaurantProfile = () => {
     setErrorFollowing(null);
     try {
       const data = await restaurantService.getFollowing(restaurantId);
-      setFollowingList((data as { restaurant: FollowingRestaurant }[]) || []);
+      const list = (data as { restaurant: FollowingRestaurant }[]) || [];
+      setFollowingList(list);
+      setFollowingCount(list.length);
     } catch (err: unknown) {
       const error = err as { response?: { data?: { message?: string } } };
       setErrorFollowing(error.response?.data?.message || LABELS.RESTAURANT.PUBLIC_PROFILE.LOAD_ERROR);

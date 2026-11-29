@@ -270,9 +270,15 @@ export class RestaurantService {
     );
     if (isFollowing) {
       await this.repository.unfollowRestaurant(userId, restaurantId);
+      await this.cacheService.invalidatePattern(
+        `restaurants:public:${restaurantId}`,
+      );
       return { followed: false };
     } else {
       await this.repository.followRestaurant(userId, restaurantId);
+      await this.cacheService.invalidatePattern(
+        `restaurants:public:${restaurantId}`,
+      );
       return { followed: true };
     }
   }
