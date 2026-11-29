@@ -47,6 +47,9 @@ export default function ForumPage() {
   // Social Feed local states
   const [posts, setPosts] = useState<PostData[]>([]);
   const [loadingPosts, setLoadingPosts] = useState(true);
+  const [loadingMorePosts, setLoadingMorePosts] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [hasMorePosts, setHasMorePosts] = useState(true);
   const [leaderboard, setLeaderboard] = useState<User[]>([]);
   const [isPostModalOpen, setIsPostModalOpen] = useState(false);
   const [loadingLeaderboard, setLoadingLeaderboard] = useState(false);
@@ -82,13 +85,16 @@ export default function ForumPage() {
     localStorage.setItem(FORUM_CONFIG.SEEN_POSTS_STORAGE_KEY, JSON.stringify(arr));
   };
 
-  // Load posts
+  // Load posts (page 1)
   useEffect(() => {
     async function loadPosts() {
       setLoadingPosts(true);
       try {
-        const data = await socialService.getPosts();
-        setPosts(data || []);
+        const data = (await socialService.getPosts(undefined, undefined, 1, 20)) as PostData[];
+        const list = Array.isArray(data) ? data : [];
+        setPosts(list);
+        setCurrentPage(1);
+        setHasMorePosts(list.length >= 20);
       } catch (err) {
         console.error('Error loading posts:', err);
       } finally {
@@ -97,6 +103,30 @@ export default function ForumPage() {
     }
     loadPosts();
   }, []);
+
+  const handleLoadMorePosts = async () => {
+    setVisibleCount((prev) => prev + FORUM_CONFIG.PAGINATION_LIMIT);
+    if (!hasMorePosts || loadingMorePosts) return;
+    const nextPage = currentPage + 1;
+    setLoadingMorePosts(true);
+    try {
+      const more = (await socialService.getPosts(undefined, undefined, nextPage, 20)) as PostData[];
+      const list = Array.isArray(more) ? more : [];
+      if (list.length > 0) {
+        setPosts((prev) => {
+          const existingIds = new Set(prev.map((p) => p.id));
+          const uniqueNew = list.filter((p) => !existingIds.has(p.id));
+          return [...prev, ...uniqueNew];
+        });
+        setCurrentPage(nextPage);
+      }
+      setHasMorePosts(list.length >= 20);
+    } catch (err) {
+      console.error('Error loading more posts:', err);
+    } finally {
+      setLoadingMorePosts(false);
+    }
+  };
 
   // Fetch following list
   useEffect(() => {
@@ -380,16 +410,17 @@ export default function ForumPage() {
                   ))}
 
                   {/* Load More Button */}
-                  {sortedPosts.length > visibleCount && (
+                  {(sortedPosts.length > visibleCount || hasMorePosts) && (
                     <div className="text-center py-4">
                       <Button
-                        onClick={() => setVisibleCount((prev) => prev + FORUM_CONFIG.PAGINATION_LIMIT)}
+                        onClick={handleLoadMorePosts}
+                        disabled={loadingMorePosts}
                         variant="none"
                         size="none"
-                        className="px-8 py-3 rounded-full font-bold border border-primary text-primary hover:bg-primary/5 transition-all text-xs cursor-pointer inline-flex items-center gap-2"
+                        className="px-8 py-3 rounded-full font-bold border border-primary text-primary hover:bg-primary/5 transition-all text-xs cursor-pointer inline-flex items-center gap-2 disabled:opacity-60"
                       >
-                        <Clock size={14} className="animate-pulse" />
-                        <span>{LABELS.SOCIAL.LOAD_MORE_POSTS}</span>
+                        <Clock size={14} className={loadingMorePosts ? 'animate-spin' : 'animate-pulse'} />
+                        <span>{loadingMorePosts ? 'Đang tải thêm...' : LABELS.SOCIAL.LOAD_MORE_POSTS}</span>
                       </Button>
                     </div>
                   )}

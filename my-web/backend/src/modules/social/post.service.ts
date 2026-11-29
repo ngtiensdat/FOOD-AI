@@ -166,12 +166,14 @@ export class PostService {
     const fetchPosts = async () => {
       // Personalized Facebook EdgeRank + Semantic Vector News Feed
       if (usePersonalizedFeed && viewerId) {
+        const offset = (page - 1) * pageSize;
+        const candidatePoolSize = Math.max(120, offset + pageSize + 20);
         const [recentPosts, recommendedIds, userFollows, restFollows, seenRaw] =
           await Promise.all([
             this.prisma.post.findMany({
               where,
               orderBy: { createdAt: 'desc' },
-              take: 60,
+              take: candidatePoolSize,
               include: postInclude,
             }),
             userEmbeddingRaw && userEmbeddingRaw.length > 0
@@ -267,7 +269,6 @@ export class PostService {
         }
         const finalRanked = [...diversified, ...deferred];
 
-        const offset = (page - 1) * pageSize;
         const pagePosts = finalRanked.slice(offset, offset + pageSize);
 
         // Update seen posts in Redis (keep rolling window of 80 posts for 6h)

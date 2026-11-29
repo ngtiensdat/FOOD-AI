@@ -1,10 +1,12 @@
 import { apiClient } from '@/lib/api-client';
 
 export const socialService = {
-  async getPosts(authorId?: number, foodId?: number) {
+  async getPosts(authorId?: number, foodId?: number, page?: number, limit?: number) {
     const params: Record<string, number> = {};
     if (authorId) params.authorId = authorId;
     if (foodId) params.foodId = foodId;
+    if (page) params.page = page;
+    if (limit) params.limit = limit;
     return apiClient.get('/posts', {
       params: Object.keys(params).length > 0 ? params : undefined,
     });
