@@ -12,7 +12,7 @@ import { Button } from '@/components/base/Button';
 import { Avatar } from '@/components/base/Avatar';
 import { LABELS } from '@/constants/labels';
 import { useRouter } from 'next/navigation';
-import { getValidImageUrl, isRestaurantCurrentlyOpen } from '@/utils/helpers';
+import { getValidImageUrl, getSharpCoverUrl, isRestaurantCurrentlyOpen } from '@/utils/helpers';
 import { User, UserRole } from '@/types/user';
 import { resolvePrivacyValue } from '@/components/features/profile/ProfileSettingsTab';
 import { GAMIFICATION_CONSTANTS } from '@/constants/gamification.constant';
@@ -85,10 +85,11 @@ export const ProfileHeader = ({
       <div className="h-64 md:h-96 relative group cursor-pointer overflow-hidden">
         {profile?.profile?.coverImage ? (
           <SafeImage
-            src={getValidImageUrl(profile.profile.coverImage)}
+            src={getSharpCoverUrl(profile.profile.coverImage)}
             alt={LABELS.SETTINGS.PROFILE.EDIT_MODAL.COVER}
             fill
             sizes="(max-width: 768px) 100vw, 100vw"
+            unoptimized
             className="object-cover"
           />
         ) : (
