@@ -17,7 +17,7 @@ import {
 import { Button } from '@/components/base/Button';
 import { Avatar } from '@/components/base/Avatar';
 import { LABELS } from '@/constants/labels';
-import { getGoogleMapsUrl } from '@/utils/helpers';
+import { getGoogleMapsUrl, getSharpCoverUrl } from '@/utils/helpers';
 
 interface RestaurantHeaderCardProps {
   restaurantData: {
@@ -61,8 +61,8 @@ export const RestaurantHeaderCard = ({
   openFollowingModal,
   onBack,
 }: RestaurantHeaderCardProps) => {
-  const coverBg = restaurantData.profile?.coverImage 
-    ? `url(${restaurantData.profile.coverImage})`
+  const coverBg = restaurantData.profile?.coverImage
+    ? `url(${getSharpCoverUrl(restaurantData.profile.coverImage)})`
     : DEFAULT_COVER_GRADIENT;
 
   const avatarUrl =

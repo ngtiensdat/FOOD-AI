@@ -46,6 +46,20 @@ export const getValidImageUrl = (url?: string | null): string => {
 };
 
 /**
+ * Tối ưu độ nét cho ảnh bìa (Hero / Cover) qua Cloudinary CDN để không bị vỡ hạt khi kéo giãn ngang.
+ */
+export const getSharpCoverUrl = (url?: string | null): string => {
+  const valid = getValidImageUrl(url);
+  if (valid.includes('res.cloudinary.com') && valid.includes('/image/upload/')) {
+    const [prefix, rest] = valid.split('/image/upload/');
+    if (rest && !rest.startsWith('c_') && !rest.startsWith('w_') && !rest.startsWith('q_')) {
+      return `${prefix}/image/upload/c_fill,w_1920,h_768,q_auto:best,f_auto,e_sharpen:70/${rest}`;
+    }
+  }
+  return valid;
+};
+
+/**
  * Phân tích chuỗi địa chỉ thành các phần: Tỉnh/Thành phố, Quận/Huyện, và Địa chỉ cụ thể.
  * Hỗ trợ định dạng: "Địa chỉ cụ thể, Quận/Huyện, Tỉnh/Thành phố"
  */
