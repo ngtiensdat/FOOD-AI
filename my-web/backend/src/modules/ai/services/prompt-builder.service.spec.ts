@@ -96,5 +96,19 @@ describe('PromptBuilderService', () => {
       expect(systemPrompt).toContain('{"cuisineType":"bún"}');
       expect(systemPrompt).toContain('[{"name":"Món test"}]');
     });
+
+    it('nên hướng dẫn trả lời trực tiếp thời gian/thời tiết và không gắn câu mẫu rập khuôn', async () => {
+      const systemPrompt = await service.buildSystemPrompt(
+        'Bây giờ là 14:30 ngày 7/12/2026.',
+        '',
+        'Chỉ dẫn test',
+        '{}',
+        '[]',
+      );
+
+      expect(systemPrompt).toContain('BỐI CẢNH THỜI GIAN');
+      expect(systemPrompt).toContain('XỬ LÝ CÂU HỎI VỀ THỜI GIAN');
+      expect(systemPrompt).not.toContain('món code này vượt quá tầm');
+    });
   });
 });

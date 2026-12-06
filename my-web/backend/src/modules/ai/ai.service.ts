@@ -46,6 +46,48 @@ const CONVERSATION_LOCK_RETRY_DELAY_MS = 150;
 const SLOT_FILL_MAX_MESSAGES = 3;
 const FALLBACK_SUGGESTIONS_COUNT = 2;
 
+const VOLATILE_CONTEXT_KEYWORDS = [
+  'mấy giờ',
+  'giờ rồi',
+  'giờ chưa',
+  'ngày mấy',
+  'hôm nay ngày',
+  'thứ mấy',
+  'thời tiết',
+  'nhiệt độ',
+  'trời mưa',
+  'có mưa',
+];
+
+function isVolatileContextQuery(lowercaseMsg: string): boolean {
+  return VOLATILE_CONTEXT_KEYWORDS.some((kw) => lowercaseMsg.includes(kw));
+}
+
+function formatVietnamDateTimeStr(
+  currentHour?: number,
+  weatherStr = '',
+): string {
+  const now = new Date();
+  const vnTimeParts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Ho_Chi_Minh',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).formatToParts(now);
+  const vnHour =
+    vnTimeParts.find((p) => p.type === 'hour')?.value ??
+    String(now.getHours()).padStart(2, '0');
+  const vnMinute =
+    vnTimeParts.find((p) => p.type === 'minute')?.value ??
+    String(now.getMinutes()).padStart(2, '0');
+  const resolvedHour =
+    currentHour !== undefined ? String(currentHour).padStart(2, '0') : vnHour;
+  const vnDateStr = now.toLocaleDateString('vi-VN', {
+    timeZone: 'Asia/Ho_Chi_Minh',
+  });
+  return `Bây giờ là ${resolvedHour}:${vnMinute} ngày ${vnDateStr}.${weatherStr}`;
+}
+
 import { LIMITS } from '../../common/constants/limits.constant';
 import { AI_CONSTANTS } from '../../common/constants/ai.constant';
 import { MESSAGES } from '../../common/constants/messages.constant';
@@ -256,38 +298,41 @@ export class AiService implements OnModuleInit {
 
     // 2.3. SHA-256 Response Cache trên Redis (Chứng minh Bảng 3.2.3: Cache Hit < 200ms)
     const lowercaseMsg = cleanMessage.toLowerCase().trim();
+    const skipResponseCache = isVolatileContextQuery(lowercaseMsg);
     const queryHash = crypto
       .createHash('sha256')
       .update(lowercaseMsg)
       .digest('hex');
-    const responseCacheKey = `chat:full_response:v1:${queryHash}`;
+    const responseCacheKey = `chat:full_response:v2:${queryHash}`;
 
-    try {
-      const cachedResponse = await this.redisService.get(responseCacheKey);
-      if (cachedResponse) {
-        this.logger.log(
-          `[Cache HIT] Phản hồi tức thì qua Redis SHA-256 cho: "${cleanMessage}"`,
-        );
-        const parsedCached = JSON.parse(cachedResponse);
-        if (conversation) {
-          await this.stateManager.saveMessage(
-            conversation.id,
-            MessageRole.USER,
-            cleanMessage,
+    if (!skipResponseCache) {
+      try {
+        const cachedResponse = await this.redisService.get(responseCacheKey);
+        if (cachedResponse) {
+          this.logger.log(
+            `[Cache HIT] Phản hồi tức thì qua Redis SHA-256 cho: "${cleanMessage}"`,
           );
-          await this.stateManager.saveMessage(
-            conversation.id,
-            MessageRole.AI,
-            parsedCached.reply,
-          );
+          const parsedCached = JSON.parse(cachedResponse);
+          if (conversation) {
+            await this.stateManager.saveMessage(
+              conversation.id,
+              MessageRole.USER,
+              cleanMessage,
+            );
+            await this.stateManager.saveMessage(
+              conversation.id,
+              MessageRole.AI,
+              parsedCached.reply,
+            );
+          }
+          if (parsedCached?.reply) {
+            streamCallbacks?.onToken(parsedCached.reply);
+          }
+          return parsedCached;
         }
-        if (parsedCached?.reply) {
-          streamCallbacks?.onToken(parsedCached.reply);
-        }
-        return parsedCached;
+      } catch (err) {
+        this.logger.warn(`Lỗi đọc Redis response cache: ${err}`);
       }
-    } catch (err) {
-      this.logger.warn(`Lỗi đọc Redis response cache: ${err}`);
     }
 
     // 2.5 Local Fallback cho các tin nhắn đơn giản (greetings/thanks) để tránh chi phí OpenAI
@@ -746,9 +791,10 @@ NGUYÊN TẮC PHẢN HỒI BẮT BUỘC:
       const weatherStr = weatherData
         ? ` Thời tiết: ${weatherData.description}, ${weatherData.temperature}°C (cảm nhận ${weatherData.apparentTemperature}°C), độ ẩm ${weatherData.humidity}%, gió ${weatherData.windSpeedKmh} km/h.`
         : '';
-      const resolvedHour =
-        currentHour !== undefined ? currentHour : new Date().getHours();
-      const currentDayTimeStr = `Bây giờ là ${resolvedHour}:${String(new Date().getMinutes()).padStart(2, '0')} ngày ${new Date().toLocaleDateString('vi-VN')}.${weatherStr}`;
+      const currentDayTimeStr = formatVietnamDateTimeStr(
+        currentHour,
+        weatherStr,
+      );
       const missingSlots: string[] = [];
       if (!currentState.slots.cuisineType) missingSlots.push('cuisineType');
       if (!currentState.slots.budget) missingSlots.push('budget');
@@ -870,18 +916,23 @@ NGUYÊN TẮC PHẢN HỒI BẮT BUỘC:
         suggestedIdsSet.has(f.id),
       );
 
-      // Nếu LLM không khớp được ID nào nhưng hệ thống có candidates thì lấy món top 1
+      // Chỉ fallback lấy món top 1 khi LLM thực sự đang ở giai đoạn RECOMMENDED
+      // (tránh gắn nhầm thẻ món ăn khi AI hỏi gợi mở, trả lời giờ/thời tiết, hoặc từ chối câu hỏi ngoài lề)
       if (
         recommendedFoods.length === 0 &&
-        selectedRecommendationFoods.length > 0
+        selectedRecommendationFoods.length > 0 &&
+        parsedResponse.current_stage === 'RECOMMENDED'
       ) {
         recommendedFoods = selectedRecommendationFoods.slice(0, 1);
       }
 
       const recommendedIdsSet = new Set(recommendedFoods.map((f) => f.id));
-      const otherTopFoods = selectedRecommendationFoods.filter(
-        (f) => !recommendedIdsSet.has(f.id),
-      );
+      const otherTopFoods =
+        recommendedFoods.length > 0
+          ? selectedRecommendationFoods.filter(
+              (f) => !recommendedIdsSet.has(f.id),
+            )
+          : [];
 
       const finalResult = {
         reply: parsedResponse.reply,
@@ -920,14 +971,17 @@ NGUYÊN TẮC PHẢN HỒI BẮT BUỘC:
       };
 
       // Lưu toàn bộ phản hồi vào Redis Cache trong 1 giờ để phục vụ kịch bản Cache Hit (< 200ms)
-      try {
-        await this.redisService.set(
-          responseCacheKey,
-          JSON.stringify(finalResult),
-          3600,
-        );
-      } catch (err) {
-        this.logger.warn(`Lỗi ghi Redis response cache: ${err}`);
+      // Bỏ qua cache cho câu hỏi thời gian/thời tiết vì dữ liệu thay đổi theo phút
+      if (!skipResponseCache) {
+        try {
+          await this.redisService.set(
+            responseCacheKey,
+            JSON.stringify(finalResult),
+            3600,
+          );
+        } catch (err) {
+          this.logger.warn(`Lỗi ghi Redis response cache: ${err}`);
+        }
       }
 
       return finalResult;
