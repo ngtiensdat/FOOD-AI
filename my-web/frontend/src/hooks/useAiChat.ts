@@ -21,6 +21,7 @@ export interface ChatMessage {
   suggestions?: FoodCardData[];
   otherSuggestions?: FoodCardData[];
   isAuthPrompt?: boolean;
+  isStreaming?: boolean;
 }
 
 export interface WeatherData {
@@ -277,73 +278,130 @@ export function useAiChat({ initialMessage, onResetChat }: UseAiChatParams) {
     };
   }, [lat, lng, isAuthenticated]);
 
+  const streamChatTurn = async (
+    text: string,
+    convId: number | undefined,
+    isActive: () => boolean = () => true,
+  ) => {
+    const currentLat = useGps ? lat : undefined;
+    const currentLng = useGps ? lng : undefined;
+    const resolvedHour = new Date().getHours();
+    const aiMsgId = `ai-${Date.now()}`;
+    let hasCreatedStreamBubble = false;
+
+    try {
+      await aiService.chatStream(
+        {
+          message: text,
+          lat: currentLat,
+          lng: currentLng,
+          city,
+          district,
+          temperature: weather?.temperature,
+          isRaining: weather?.isRaining,
+          conversationId: convId,
+          currentHour: resolvedHour,
+        },
+        {
+          onToken: (delta) => {
+            if (!isActive() || !delta) return;
+            if (!hasCreatedStreamBubble) {
+              hasCreatedStreamBubble = true;
+              setIsLoading(false);
+              setMessages((prev) => [
+                ...prev,
+                { id: aiMsgId, role: 'ai', content: delta, isStreaming: true },
+              ]);
+            } else {
+              setMessages((prev) =>
+                prev.map((m) =>
+                  m.id === aiMsgId ? { ...m, content: m.content + delta } : m,
+                ),
+              );
+            }
+          },
+          onDone: (response) => {
+            if (!isActive()) return;
+            const finalReply = response?.reply || LABELS.AI_CHAT.CONFIRM.ERROR_FALLBACK;
+            const suggestions = (response?.suggestions || []) as FoodCardData[];
+            const otherSuggestions = (response?.otherSuggestions || []) as FoodCardData[];
+
+            if (!hasCreatedStreamBubble) {
+              hasCreatedStreamBubble = true;
+              setMessages((prev) => [
+                ...prev,
+                {
+                  id: aiMsgId,
+                  role: 'ai',
+                  content: finalReply,
+                  suggestions,
+                  otherSuggestions,
+                  isStreaming: false,
+                },
+              ]);
+            } else {
+              setMessages((prev) =>
+                prev.map((m) =>
+                  m.id === aiMsgId
+                    ? {
+                        ...m,
+                        content: finalReply,
+                        suggestions,
+                        otherSuggestions,
+                        isStreaming: false,
+                      }
+                    : m,
+                ),
+              );
+            }
+
+            if (response && response.weather) {
+              setWeather(response.weather as WeatherData);
+            }
+            setQuickReplies(response?.quickReplies || []);
+          },
+        },
+      );
+
+      if (isActive()) {
+        await loadConversations();
+      }
+    } catch (err) {
+      console.error(LABELS.AI_CHAT.TOAST.SEND_FIRST_ERROR, err);
+      if (isActive()) {
+        if (!hasCreatedStreamBubble) {
+          setMessages((prev) => [
+            ...prev,
+            {
+              id: `ai-err-${Date.now()}`,
+              role: 'ai',
+              content: LABELS.AI_CHAT.CONFIRM.ERROR_FALLBACK,
+            },
+          ]);
+        } else {
+          setMessages((prev) =>
+            prev.map((m) =>
+              m.id === aiMsgId ? { ...m, isStreaming: false } : m,
+            ),
+          );
+        }
+      }
+    } finally {
+      if (isActive()) {
+        setIsLoading(false);
+      }
+    }
+  };
+
   // Hàm gửi tin nhắn trực tiếp (gọi từ handleSend, initialMessage, Quick Replies)
   const sendDirectMessage = async (text: string) => {
     if (!text.trim() || isLoading) return;
 
     // Thêm tin nhắn của User vào UI trước
     const userMsgId = `user-${Date.now()}`;
-    setMessages(prev => [...prev, { id: userMsgId, role: 'user', content: text }]);
+    setMessages((prev) => [...prev, { id: userMsgId, role: 'user', content: text }]);
     setIsLoading(true);
-
-    // Chuẩn bị tọa độ GPS
-    const currentLat = useGps ? lat : undefined;
-    const currentLng = useGps ? lng : undefined;
-
-    // Resolve current hour
-    const resolvedHour = new Date().getHours();
-
-    try {
-      // Gọi API chat và truyền thêm activeConversationId (nếu có)
-      const response = await aiService.chat(
-        text,
-        currentLat,
-        currentLng,
-        city,
-        district,
-        weather?.temperature,
-        weather?.isRaining,
-        activeConversationId || undefined,
-        resolvedHour
-      );
-
-      // Thêm phản hồi của AI
-      const aiMsgId = `ai-${Date.now()}`;
-      setMessages(prev => [
-        ...prev,
-        { 
-          id: aiMsgId, 
-          role: 'ai', 
-          content: response?.reply || LABELS.AI_CHAT.CONFIRM.ERROR_FALLBACK,
-          suggestions: response?.suggestions || [],
-          otherSuggestions: response?.otherSuggestions || []
-        }
-      ]);
-
-      // Lưu thông tin thời tiết trả về từ response
-      if (response && response.weather) {
-        setWeather(response.weather);
-      }
-
-      // Lưu quick replies sinh ra động bởi AI từ Backend
-      setQuickReplies(response?.quickReplies || []);
-
-      // Tải lại danh sách hội thoại để cập nhật tiêu đề cuộc trò chuyện mới sinh
-      await loadConversations();
-    } catch (err) {
-      console.error(LABELS.AI_CHAT.TOAST.SEND_FIRST_ERROR, err);
-      const aiErrId = `ai-err-${Date.now()}`;
-      setMessages(prev => [
-        ...prev,
-        {
-          id: aiErrId,
-          role: 'ai',
-          content: LABELS.AI_CHAT.CONFIRM.ERROR_FALLBACK,
-        }
-      ]);
-    } finally {
-      setIsLoading(false);
-    }
+    await streamChatTurn(text, activeConversationId || undefined);
   };
 
   // Tự động gửi initialMessage lên API khi lịch sử đã load xong
@@ -368,65 +426,7 @@ export function useAiChat({ initialMessage, onResetChat }: UseAiChatParams) {
           setActiveInitialMessage(undefined); // Xóa ngay để tránh gửi lại khi đổi chat hoặc tạo mới
           setIsLoading(true);
         }
-        try {
-          const currentLat = useGps ? lat : undefined;
-          const currentLng = useGps ? lng : undefined;
-
-          const resolvedHour = new Date().getHours();
-
-          const response = await aiService.chat(
-            msgToSend,
-            currentLat,
-            currentLng,
-            city,
-            district,
-            weather?.temperature,
-            weather?.isRaining,
-            activeConversationId,
-            resolvedHour
-          );
-
-          if (active) {
-            // Thêm phản hồi của AI
-            const aiMsgId = `ai-${Date.now()}`;
-            setMessages(prev => [
-              ...prev,
-              { 
-                id: aiMsgId, 
-                role: 'ai', 
-                content: response.reply || LABELS.AI_CHAT.CONFIRM.ERROR_FALLBACK,
-                suggestions: response.suggestions || [],
-                otherSuggestions: response.otherSuggestions || []
-              }
-            ]);
-            
-            if (response && response.weather) {
-              setWeather(response.weather);
-            }
-
-            setQuickReplies(response.quickReplies || []);
-
-            // Tải lại danh sách hội thoại để cập nhật tiêu đề cuộc trò chuyện
-            await loadConversations();
-          }
-        } catch (err) {
-          console.error(LABELS.AI_CHAT.TOAST.SEND_FIRST_ERROR, err);
-          if (active) {
-            const aiErrId = `ai-err-${Date.now()}`;
-            setMessages(prev => [
-              ...prev,
-              {
-                id: aiErrId,
-                role: 'ai',
-                content: LABELS.AI_CHAT.CONFIRM.ERROR_FALLBACK,
-              }
-            ]);
-          }
-        } finally {
-          if (active) {
-            setIsLoading(false);
-          }
-        }
+        await streamChatTurn(msgToSend, activeConversationId, () => active);
       }
     }
     sendInitial();

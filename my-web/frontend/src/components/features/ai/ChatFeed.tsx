@@ -297,7 +297,12 @@ export function ChatFeed({
                       : 'bg-white dark:bg-slate-900 border border-orange-50 dark:border-slate-800 text-gray-700 dark:text-slate-200 rounded-tl-none'
                   }`}
                 >
-                  <p className="whitespace-pre-wrap text-left">{msg.content}</p>
+                  <p className="whitespace-pre-wrap text-left">
+                    {msg.content}
+                    {msg.isStreaming && (
+                      <span className="inline-block w-1.5 h-4 ml-1 align-middle bg-primary animate-pulse rounded-xs" />
+                    )}
+                  </p>
                 </div>
 
                 {/* Nút bấm Đăng nhập / Đăng ký nếu là tin nhắn yêu cầu xác thực */}
