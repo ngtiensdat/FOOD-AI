@@ -551,6 +551,10 @@ export class AuthService {
     };
   }
 
+  generateSocketToken(userId: number): string {
+    return this.jwtService.sign({ sub: userId }, { expiresIn: '1h' });
+  }
+
   async clearPosSession(userId: number) {
     try {
       await this.prisma.posTerminal.updateMany({

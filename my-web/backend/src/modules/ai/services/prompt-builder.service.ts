@@ -9,6 +9,7 @@ import { Favorite, History, UserProfile, UserRole } from '@prisma/client';
 import { PromptTemplate } from '@langchain/core/prompts';
 import {
   SYSTEM_PROMPT_TEMPLATE,
+  SYSTEM_PROMPT_STREAMING_TEMPLATE,
   MERCHANT_SYSTEM_PROMPT_TEMPLATE,
   ADMIN_SYSTEM_PROMPT_TEMPLATE,
 } from '../prompts/system.prompt';
@@ -197,8 +198,11 @@ export class PromptBuilderService {
     currentSlotsJson: string,
     candidatesSection: string,
     userRole: UserRole = UserRole.CUSTOMER,
+    streamingMode = false,
   ): Promise<string> {
-    let rawTemplate = SYSTEM_PROMPT_TEMPLATE;
+    let rawTemplate = streamingMode
+      ? SYSTEM_PROMPT_STREAMING_TEMPLATE
+      : SYSTEM_PROMPT_TEMPLATE;
     if (userRole === UserRole.RESTAURANT) {
       rawTemplate = MERCHANT_SYSTEM_PROMPT_TEMPLATE;
     } else if (userRole === UserRole.ADMIN) {

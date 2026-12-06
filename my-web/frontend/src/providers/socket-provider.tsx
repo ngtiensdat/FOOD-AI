@@ -7,6 +7,7 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 import { io, Socket } from 'socket.io-client';
 import { useAuthStore } from '@/store/useAuthStore';
 import { BACKEND_URL } from '@/configs/api.config';
+import { authService } from '@/services/auth.service';
 
 interface SocketContextType {
   socket: Socket | null;
@@ -25,8 +26,10 @@ export const SocketProvider = ({ children }: { children: React.ReactNode }) => {
     if (typeof window === 'undefined') return null;
     const socketUrl = BACKEND_URL;
     return io(`${socketUrl}/notifications`, {
+      transports: ['websocket'],
       withCredentials: true,
       autoConnect: false,
+      reconnectionAttempts: 5,
     });
   });
   
@@ -58,10 +61,25 @@ export const SocketProvider = ({ children }: { children: React.ReactNode }) => {
     socket.on('connect', onConnect);
     socket.on('disconnect', onDisconnect);
 
-    // If user is logged in, connect socket. Otherwise, disconnect.
+    let active = true;
+
+    // If user is logged in, fetch a short-lived socket JWT via same-origin proxy before connecting.
     if (user && user.id) {
       if (!socket.connected) {
-        socket.connect();
+        authService
+          .getSocketToken()
+          .then((res) => {
+            if (!active || !res?.token) return;
+            socket.auth = { token: res.token };
+            if (!socket.connected) {
+              socket.connect();
+            }
+          })
+          .catch(() => {
+            // Fallback to cookie handshake if token endpoint is temporarily unavailable
+            if (!active || socket.connected) return;
+            socket.connect();
+          });
       } else {
         // If already connected but user changes, re-register
         socket.emit('register', user.id);
@@ -73,6 +91,7 @@ export const SocketProvider = ({ children }: { children: React.ReactNode }) => {
     }
 
     return () => {
+      active = false;
       socket.off('connect', onConnect);
       socket.off('disconnect', onDisconnect);
     };

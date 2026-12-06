@@ -303,7 +303,7 @@ export class AiService implements OnModuleInit {
       .createHash('sha256')
       .update(lowercaseMsg)
       .digest('hex');
-    const responseCacheKey = `chat:full_response:v2:${queryHash}`;
+    const responseCacheKey = `chat:full_response:v3:${queryHash}`;
 
     if (!skipResponseCache) {
       try {
@@ -821,6 +821,7 @@ NGUYÊN TẮC PHẢN HỒI BẮT BUỘC:
         JSON.stringify(currentState.slots),
         candidatesSection,
         user.role,
+        Boolean(streamCallbacks),
       );
 
       // 10. Generate response (SSE streaming or single structured completion)

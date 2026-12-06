@@ -45,11 +45,53 @@ export type GeneratedAiResponse = {
 const META_OPEN_TAG = '<META>';
 const META_CLOSE_TAG = '</META>';
 
+/**
+ * Strips any leaked trailing JSON arrays/objects (such as quickReplies arrays or raw <META> tags)
+ * from visible reply text while preserving any rescued quickReplies.
+ */
+function extractAndCleanLeakedReply(rawText: string): {
+  cleanedText: string;
+  rescuedQuickReplies?: Array<{ label: string; text: string }>;
+} {
+  let cleaned = rawText
+    .replace(/<META>[\s\S]*?(?:<\/META>|$)/gi, '')
+    .replace(/```json[\s\S]*?(?:```|$)/gi, '')
+    .trim();
+
+  let rescuedQuickReplies: Array<{ label: string; text: string }> | undefined;
+
+  // Detect a trailing JSON array containing quickReplies ({ "label": ..., "text": ... })
+  const leakedArrayMatch = cleaned.match(
+    /(?:\r?\n)+\s*(\[\s*\{[\s\S]*"label"\s*:[\s\S]*?\])\s*$/,
+  );
+  if (leakedArrayMatch) {
+    try {
+      const parsedArr: unknown = JSON.parse(leakedArrayMatch[1]);
+      if (Array.isArray(parsedArr)) {
+        const valid = parsedArr.filter(
+          (q): q is { label: string; text: string } =>
+            Boolean(q) &&
+            typeof (q as { label?: unknown }).label === 'string' &&
+            typeof (q as { text?: unknown }).text === 'string',
+        );
+        if (valid.length > 0) {
+          rescuedQuickReplies = valid;
+        }
+      }
+      cleaned = cleaned.slice(0, leakedArrayMatch.index).trim();
+    } catch {
+      // Ignore partial malformed JSON array
+    }
+  }
+
+  return { cleanedText: cleaned, rescuedQuickReplies };
+}
+
 const STREAM_FORMAT_DIRECTIVE = `
 
 [CHẾ ĐỘ STREAMING BẮT BUỘC]:
-1. Hãy viết NGAY câu trả lời tiếng Việt tự nhiên cho người dùng trước tiên (KHÔNG mở đầu bằng JSON hay markdown codeblock).
-2. Ngay sau khi kết thúc câu trả lời, xuống dòng và chèn ĐÚNG 1 thẻ ${META_OPEN_TAG}{...}${META_CLOSE_TAG} chứa JSON hợp lệ gồm các trường:
+1. Viết NGAY phần lời thoại tiếng Việt tự nhiên cho người dùng trước tiên. TUYỆT ĐỐI KHÔNG viết mảng JSON [{"label":...}], KHÔNG mở đầu bằng '{' hay markdown codeblock trong phần lời thoại.
+2. Ngay sau khi kết thúc lời thoại, xuống dòng và chèn ĐÚNG 1 thẻ ${META_OPEN_TAG}{...}${META_CLOSE_TAG} chứa JSON hợp lệ gồm đủ các trường:
    {"suggestedFoodIds":[number],"quickReplies":[{"label":"string","text":"string"}],"slots":{"cuisineType":"string","category":"FOOD|DRINK|ALL","budget":number,"companion":"SINGLE|FAMILY|DATE|FRIENDS","mobility":"LAZY|EXPLORE|NORMAL","emotion":"TIRED|REWARD|STRESSED|NORMAL","allergies":[],"dislikes":[],"persona":"GYM|PREGNANT|VEGAN|STUDENT|WEIGHT_LOSS|WELLNESS|OFFICE|NORMAL","specialNotes":"string"},"current_stage":"COLLECTING|RECOMMENDED|FEEDBACK","rejected_food_ids":[number],"title":"string","assessment":{"mainNeed":"string","secondaryNeeds":["string"],"confidence":0.9,"explanation":"string"}}
 3. Tuyệt đối KHÔNG viết gì thêm sau thẻ ${META_CLOSE_TAG}.`;
 
@@ -83,15 +125,21 @@ export class ResponseGeneratorService {
     candidates: SearchResult[],
     fallbackReply?: string,
   ): GeneratedAiResponse {
-    const reply =
+    const rawReply =
       (parsed.reply && parsed.reply.trim()) ||
       (fallbackReply && fallbackReply.trim()) ||
       MESSAGES.AI.SYSTEM_ERROR_FALLBACK;
-    const quickReplies = Array.isArray(parsed.quickReplies)
+    const { cleanedText: reply, rescuedQuickReplies } =
+      extractAndCleanLeakedReply(rawReply);
+    const parsedQuickReplies = Array.isArray(parsed.quickReplies)
       ? parsed.quickReplies.filter(
           (q) => q && typeof q.label === 'string' && typeof q.text === 'string',
         )
       : [];
+    const quickReplies =
+      parsedQuickReplies.length > 0
+        ? parsedQuickReplies
+        : rescuedQuickReplies || [];
     const slots =
       parsed.slots && typeof parsed.slots === 'object' ? parsed.slots : {};
     const current_stage = parsed.current_stage || 'COLLECTING';
@@ -286,6 +334,7 @@ export class ResponseGeneratorService {
     let metaBuffer = '';
     let pending = '';
     let inMeta = false;
+    let inLeakedJson = false;
 
     const flushVisible = (text: string) => {
       if (!text) return;
@@ -326,14 +375,35 @@ export class ResponseGeneratorService {
         pending += delta;
         const metaIdx = pending.indexOf(META_OPEN_TAG);
         if (metaIdx !== -1) {
-          flushVisible(pending.slice(0, metaIdx).replace(/\s+$/, ''));
+          const beforeMeta = pending.slice(0, metaIdx);
+          if (!inLeakedJson) {
+            flushVisible(beforeMeta.replace(/\s+$/, ''));
+          } else {
+            replyText += beforeMeta;
+          }
           metaBuffer += pending.slice(metaIdx + META_OPEN_TAG.length);
           pending = '';
           inMeta = true;
           continue;
         }
 
-        // Hold potential partial prefix of "<META>" so metadata tag characters never leak to UI
+        if (inLeakedJson) {
+          replyText += delta;
+          pending = '';
+          continue;
+        }
+
+        // Detect accidental start of a raw JSON quickReplies block in visible prose (e.g. "\n[\n  { \"label\"")
+        const leakedStart = pending.search(/\r?\n\s*\[\s*\{\s*"label"/);
+        if (leakedStart !== -1) {
+          flushVisible(pending.slice(0, leakedStart).replace(/\s+$/, ''));
+          replyText += pending.slice(leakedStart);
+          pending = '';
+          inLeakedJson = true;
+          continue;
+        }
+
+        // Hold potential partial prefix of "<META>" or "\n[\n  { \"label\"" so tags never leak to UI
         let holdLen = 0;
         for (
           let k = Math.min(META_OPEN_TAG.length - 1, pending.length);
@@ -345,6 +415,14 @@ export class ResponseGeneratorService {
             break;
           }
         }
+        if (holdLen === 0) {
+          const tailJsonMatch = pending.match(
+            /\r?\n\s*\[\s*(?:\{\s*(?:"(?:l(?:a(?:b(?:e(?:l)?)?)?)?)?)?)?$/,
+          );
+          if (tailJsonMatch && tailJsonMatch[0].length < 28) {
+            holdLen = tailJsonMatch[0].length;
+          }
+        }
         const safeLen = pending.length - holdLen;
         if (safeLen > 0) {
           flushVisible(pending.slice(0, safeLen));
@@ -352,8 +430,10 @@ export class ResponseGeneratorService {
         }
       }
 
-      if (!inMeta && pending) {
+      if (!inMeta && !inLeakedJson && pending) {
         flushVisible(pending.replace(/\s+$/, ''));
+      } else if (!inMeta && inLeakedJson && pending) {
+        replyText += pending;
       }
     } catch (err) {
       this.logger.error(
