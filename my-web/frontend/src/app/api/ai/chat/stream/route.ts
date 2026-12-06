@@ -24,6 +24,7 @@ export async function POST(request: Request): Promise<Response> {
     request.headers.get('content-type') || 'application/json',
   );
   upstreamHeaders.set('accept', 'text/event-stream');
+  upstreamHeaders.set('accept-encoding', 'identity');
 
   for (const name of FORWARDED_REQUEST_HEADERS) {
     const val = request.headers.get(name);
@@ -72,6 +73,7 @@ export async function POST(request: Request): Promise<Response> {
   if (contentType.includes('text/event-stream')) {
     responseHeaders.set('content-type', 'text/event-stream; charset=utf-8');
     responseHeaders.set('cache-control', 'no-cache, no-transform');
+    responseHeaders.set('content-encoding', 'none');
     responseHeaders.set('connection', 'keep-alive');
     responseHeaders.set('x-accel-buffering', 'no');
   } else if (contentType) {
@@ -86,7 +88,41 @@ export async function POST(request: Request): Promise<Response> {
     responseHeaders.append('set-cookie', cookie);
   }
 
-  return new Response(upstreamRes.body, {
+  if (!upstreamRes.body || !contentType.includes('text/event-stream')) {
+    return new Response(upstreamRes.body, {
+      status: upstreamRes.status,
+      headers: responseHeaders,
+    });
+  }
+
+  const reader = upstreamRes.body.getReader();
+  const stream = new ReadableStream<Uint8Array>({
+    async start(controller) {
+      try {
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          if (value && value.byteLength > 0) {
+            controller.enqueue(value);
+          }
+        }
+        controller.close();
+      } catch (err) {
+        if (!request.signal.aborted) {
+          controller.error(err);
+        }
+      }
+    },
+    async cancel() {
+      try {
+        await reader.cancel();
+      } catch {
+        // Ignore upstream cancellation cleanup errors
+      }
+    },
+  });
+
+  return new Response(stream, {
     status: upstreamRes.status,
     headers: responseHeaders,
   });

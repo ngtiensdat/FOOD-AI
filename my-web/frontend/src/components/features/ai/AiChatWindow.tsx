@@ -37,6 +37,7 @@ export function AiChatWindow({ onViewDetail, initialMessage, onResetChat }: AiCh
     inputValue,
     setInputValue,
     isLoading,
+    loadingStatus,
     quickReplies,
     isSidebarOpen,
     setIsSidebarOpen,
@@ -169,6 +170,7 @@ export function AiChatWindow({ onViewDetail, initialMessage, onResetChat }: AiCh
         <ChatFeed
           messages={messages}
           isLoading={isLoading}
+          loadingStatus={loadingStatus}
           chatFeedRef={chatFeedRef}
           onViewDetail={onViewDetail}
           onFeedback={handleFeedback}

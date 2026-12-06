@@ -83,4 +83,8 @@ export const authService = {
   async deleteAccount(data: { password?: string }) {
     return apiClient.delete('/auth/delete-account', { body: data });
   },
+
+  async getSocketToken(): Promise<{ token?: string }> {
+    return apiClient.get('/auth/socket-token', { retries: 0 });
+  },
 };

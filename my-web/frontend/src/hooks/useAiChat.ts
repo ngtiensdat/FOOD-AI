@@ -70,6 +70,7 @@ export function useAiChat({ initialMessage, onResetChat }: UseAiChatParams) {
   });
   const [inputValue, setInputValue] = useState('');
   const [isLoading, setIsLoading] = useState(!!initialMessage);
+  const [loadingStatus, setLoadingStatus] = useState<string | null>(null);
   const [quickReplies, setQuickReplies] = useState<{ label: string; text: string }[]>([]);
   const [isHistoryLoaded, setIsHistoryLoaded] = useState(false);
   const [activeInitialMessage, setActiveInitialMessage] = useState<string | undefined>(initialMessage);
@@ -303,8 +304,13 @@ export function useAiChat({ initialMessage, onResetChat }: UseAiChatParams) {
           currentHour: resolvedHour,
         },
         {
+          onStatus: (stage) => {
+            if (!isActive()) return;
+            setLoadingStatus(stage);
+          },
           onToken: (delta) => {
             if (!isActive() || !delta) return;
+            setLoadingStatus(null);
             if (!hasCreatedStreamBubble) {
               hasCreatedStreamBubble = true;
               setIsLoading(false);
@@ -388,6 +394,7 @@ export function useAiChat({ initialMessage, onResetChat }: UseAiChatParams) {
       }
     } finally {
       if (isActive()) {
+        setLoadingStatus(null);
         setIsLoading(false);
       }
     }
@@ -548,6 +555,7 @@ export function useAiChat({ initialMessage, onResetChat }: UseAiChatParams) {
     inputValue,
     setInputValue,
     isLoading,
+    loadingStatus,
     quickReplies,
     isSidebarOpen,
     setIsSidebarOpen,

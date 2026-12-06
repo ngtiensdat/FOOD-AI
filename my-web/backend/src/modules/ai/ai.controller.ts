@@ -143,6 +143,10 @@ export class AiController {
       res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
     };
 
+    // Push immediate first SSE bytes so proxies/browsers start streaming without waiting for Intent/RAG
+    res.write(': connected\n\n');
+    writeEvent('status', { stage: 'searching' });
+
     try {
       const finalResult = await this.aiService.chatStream(
         userId,

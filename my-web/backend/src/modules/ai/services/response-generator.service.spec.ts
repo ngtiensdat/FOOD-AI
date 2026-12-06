@@ -100,4 +100,30 @@ describe('ResponseGeneratorService (SSE Streaming & Structured Output)', () => {
     expect(result.reply).toBeTruthy();
     expect(result.suggestedFoodIds).toEqual([]);
   });
+
+  it('strips leaked quickReplies JSON arrays from visible reply text and rescues quickReplies', async () => {
+    async function* leakedChunks() {
+      await Promise.resolve();
+      yield { content: 'Hãy thử ngay món Phở Bò Tái Lăn nhé!\n\n[\n' };
+      yield {
+        content:
+          '  { "label": "Thử Phở Bò 🍜", "text": "Tôi muốn ăn Phở Bò" }\n]',
+      };
+    }
+    mockStream.mockResolvedValueOnce(leakedChunks());
+
+    const tokens: string[] = [];
+    const result = await service.generateResponseStream(
+      'system prompt',
+      [{ role: 'user', content: 'ăn gì ngon?' }],
+      mockCandidates,
+      (delta) => tokens.push(delta),
+    );
+
+    expect(tokens.join('').trim()).toBe('Hãy thử ngay món Phở Bò Tái Lăn nhé!');
+    expect(result.reply).toBe('Hãy thử ngay món Phở Bò Tái Lăn nhé!');
+    expect(result.quickReplies).toEqual([
+      { label: 'Thử Phở Bò 🍜', text: 'Tôi muốn ăn Phở Bò' },
+    ]);
+  });
 });

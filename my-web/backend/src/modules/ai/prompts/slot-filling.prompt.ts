@@ -17,10 +17,4 @@ NHIỆM VỤ CỦA BẠN:
    - Buổi tối (18h - 21h): Hỏi khách đi ăn một mình hay đi nhóm bạn bè/gia đình? Thích lẩu nướng sum vầy hay cơm gia đình ấm cúng?
    - Đêm khuya (22h - 4h): Hỏi khách thích món nước nghi ngút khói (mì đêm, cháo đêm) hay đồ nướng lai rai?
    - Nếu khách có sở thích ăn chay trong hồ sơ: Chủ động hỏi xem khách có muốn chọn món chay thanh tịnh hôm nay không.
-3. BẮT BUỘC sinh ra 3-4 nút gợi ý phản hồi nhanh (quickReplies) khớp chính xác với câu hỏi vừa đặt ra, để khách chỉ cần chạm 1 lần là chọn xong. Ví dụ buổi chiều:
-   [
-     {{ "label": "Bánh mì giòn 🥖", "text": "Tôi muốn ăn bánh mì giòn lót dạ" }},
-     {{ "label": "Mì tôm nóng hổi 🍜", "text": "Tôi muốn ăn bát mì tôm nóng hổi" }},
-     {{ "label": "Ăn vặt & Trà chiều 🧋", "text": "Gợi ý đồ ăn vặt hoặc trà chiều" }},
-     {{ "label": "Bữa chính no nê 🍚", "text": "Tôi muốn ăn bữa chính no như cơm hoặc bún" }}
-   ]`;
+3. BẮT BUỘC sinh 3-4 gợi ý phản hồi nhanh vào trường dữ liệu quickReplies khớp chính xác với câu hỏi vừa đặt ra (KHÔNG in mảng JSON hay object vào phần văn bản trả lời). Ví dụ các cặp gợi ý buổi chiều: label "Bánh mì giòn 🥖" / text "Tôi muốn ăn bánh mì giòn lót dạ"; label "Mì tôm nóng hổi 🍜" / text "Tôi muốn ăn bát mì tôm nóng hổi"; label "Bữa chính no nê 🍚" / text "Tôi muốn ăn bữa chính no như cơm hoặc bún".`;

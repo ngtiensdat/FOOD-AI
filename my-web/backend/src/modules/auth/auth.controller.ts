@@ -186,6 +186,12 @@ export class AuthController {
     return { user };
   }
 
+  @Get('socket-token')
+  @UseGuards(JwtAuthGuard)
+  getSocketToken(@GetUser('id') userId: number) {
+    return { token: this.authService.generateSocketToken(userId) };
+  }
+
   private setCookies(res: Response, accessToken: string, refreshToken: string) {
     const isProd = process.env.NODE_ENV === 'production';
     const config = appConfig();

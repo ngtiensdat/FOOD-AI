@@ -21,6 +21,7 @@ import { Button } from '@/components/base/Button';
 interface ChatFeedProps {
   messages: ChatMessage[];
   isLoading: boolean;
+  loadingStatus?: string | null;
   chatFeedRef: React.RefObject<HTMLDivElement | null>;
   onViewDetail?: (food: FoodCardData) => void;
   onFeedback?: (foodId: number, type: 'LIKE' | 'DISLIKE') => void;
@@ -42,8 +43,21 @@ function SuggestedFoodsSection({
 }: SuggestedFoodsSectionProps) {
   const [showOtherTop5, setShowOtherTop5] = React.useState(false);
 
-  const hasPrimary = suggestions && suggestions.length > 0;
-  const hasOthers = otherSuggestions && otherSuggestions.length > 0;
+  const primaryList =
+    suggestions && suggestions.length > 0
+      ? suggestions
+      : otherSuggestions && otherSuggestions.length > 0
+        ? otherSuggestions.slice(0, 1)
+        : [];
+  const secondaryList =
+    suggestions && suggestions.length > 0
+      ? otherSuggestions || []
+      : otherSuggestions && otherSuggestions.length > 1
+        ? otherSuggestions.slice(1)
+        : [];
+
+  const hasPrimary = primaryList.length > 0;
+  const hasOthers = secondaryList.length > 0;
 
   if (!hasPrimary && !hasOthers) return null;
 
@@ -67,7 +81,7 @@ function SuggestedFoodsSection({
             <span>
               {showOtherTop5
                 ? 'Thu gọn lựa chọn Top 5'
-                : `Top 5 gợi ý: Xem thêm ${otherSuggestions.length} món khác`}
+                : `Top 5 gợi ý: Xem thêm ${secondaryList.length} món khác`}
             </span>
             <ChevronDown
               size={13}
@@ -82,7 +96,7 @@ function SuggestedFoodsSection({
       {/* Món ăn chính được AI lựa chọn và giới thiệu */}
       {hasPrimary && (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-2xl">
-          {suggestions.map((food: FoodCardData) => (
+          {primaryList.map((food: FoodCardData) => (
             <div key={food.id} className="flex flex-col gap-2">
               <MiniFoodCard food={food} onViewDetail={onViewDetail} />
               <div className="flex items-center gap-2 pl-1 select-none">
@@ -147,11 +161,11 @@ function SuggestedFoodsSection({
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {otherSuggestions.map((food: FoodCardData, idx: number) => (
+            {secondaryList.map((food: FoodCardData, idx: number) => (
               <div key={food.id} className="flex flex-col gap-1.5 relative">
                 <div className="relative">
                   <span className="absolute -top-1.5 -left-1.5 z-10 w-5 h-5 rounded-full bg-primary text-white text-[10px] font-black flex items-center justify-center shadow-xs">
-                    #{(suggestions?.length || 0) + idx + 1}
+                    #{primaryList.length + idx + 1}
                   </span>
                   <MiniFoodCard food={food} onViewDetail={onViewDetail} />
                 </div>
@@ -205,6 +219,7 @@ function SuggestedFoodsSection({
 export function ChatFeed({
   messages,
   isLoading,
+  loadingStatus,
   chatFeedRef,
   onViewDetail,
   onFeedback,
@@ -354,7 +369,13 @@ export function ChatFeed({
             />
           </div>
           <div className="flex items-center p-4 bg-white dark:bg-slate-900 border border-orange-50 dark:border-slate-800 rounded-2xl rounded-tl-none shadow-sm text-xs text-gray-400 dark:text-slate-400 italic">
-            <span>{LABELS.HERO.AI_THINKING}</span>
+            <span>
+              {loadingStatus === 'generating'
+                ? 'AI đang soạn câu trả lời...'
+                : loadingStatus === 'searching'
+                  ? 'Đang phân tích nhu cầu & tìm món...'
+                  : LABELS.HERO.AI_THINKING}
+            </span>
           </div>
         </div>
       )}
