@@ -56,7 +56,10 @@ import { DialogueStateManagerService } from './services/dialogue-state-manager.s
 import { IntentDetectorService } from './services/intent-detector.service';
 import { FoodKnowledgeService } from './services/food-knowledge.service';
 import { RecommendationService } from './services/recommendation.service';
-import { ResponseGeneratorService } from './services/response-generator.service';
+import {
+  ResponseGeneratorService,
+  GeneratedAiResponse,
+} from './services/response-generator.service';
 import { RedisService } from '../../common/redis/redis.service';
 import { AiLearningService } from './services/ai-learning.service';
 import { WeatherService, WeatherData } from './services/weather.service';
@@ -119,6 +122,71 @@ export class AiService implements OnModuleInit {
     offset = 0,
     currentHour?: number,
   ) {
+    return this.executeChatFlow(
+      userId,
+      message,
+      userLat,
+      userLng,
+      city,
+      district,
+      temperature,
+      isRaining,
+      conversationId,
+      offset,
+      currentHour,
+    );
+  }
+
+  async chatStream(
+    userId: number,
+    message: string,
+    callbacks: {
+      onStatus?: (stage: string) => void;
+      onToken: (delta: string) => void;
+    },
+    userLat?: number,
+    userLng?: number,
+    city?: string,
+    district?: string,
+    temperature?: number,
+    isRaining?: boolean,
+    conversationId?: number,
+    offset = 0,
+    currentHour?: number,
+  ) {
+    return this.executeChatFlow(
+      userId,
+      message,
+      userLat,
+      userLng,
+      city,
+      district,
+      temperature,
+      isRaining,
+      conversationId,
+      offset,
+      currentHour,
+      callbacks,
+    );
+  }
+
+  private async executeChatFlow(
+    userId: number,
+    message: string,
+    userLat?: number,
+    userLng?: number,
+    city?: string,
+    district?: string,
+    temperature?: number,
+    isRaining?: boolean,
+    conversationId?: number,
+    offset = 0,
+    currentHour?: number,
+    streamCallbacks?: {
+      onStatus?: (stage: string) => void;
+      onToken: (delta: string) => void;
+    },
+  ) {
     const cleanMessage = message.trim();
     const rateLimitKey = `ratelimit:chat:${userId}`;
 
@@ -129,10 +197,12 @@ export class AiService implements OnModuleInit {
       AI_CONSTANTS.RATE_LIMIT.CHAT_MS,
     );
     if (isLimited) {
-      return {
+      const rateLimitRes = {
         reply: MESSAGES.AI.RATE_LIMIT_FAST,
         suggestions: [],
       };
+      streamCallbacks?.onToken(rateLimitRes.reply);
+      return rateLimitRes;
     }
 
     // 2. Client verification
@@ -141,10 +211,12 @@ export class AiService implements OnModuleInit {
       select: { role: true },
     });
     if (!user) {
-      return {
+      const notFoundRes = {
         reply: 'Người dùng không tồn tại.',
         suggestions: [],
       };
+      streamCallbacks?.onToken(notFoundRes.reply);
+      return notFoundRes;
     }
 
     // Resolve conversation
@@ -209,6 +281,9 @@ export class AiService implements OnModuleInit {
             parsedCached.reply,
           );
         }
+        if (parsedCached?.reply) {
+          streamCallbacks?.onToken(parsedCached.reply);
+        }
         return parsedCached;
       }
     } catch (err) {
@@ -262,10 +337,12 @@ export class AiService implements OnModuleInit {
           MessageRole.SYSTEM,
           localReply,
         );
-        return {
+        const localRes = {
           reply: localReply,
           suggestions: [],
         };
+        streamCallbacks?.onToken(localReply);
+        return localRes;
       } finally {
         await releaseLock();
       }
@@ -342,6 +419,7 @@ export class AiService implements OnModuleInit {
       }
 
       // 5. Intent and Slot Detection Layer
+      streamCallbacks?.onStatus?.('searching');
       const {
         intent,
         slots: llmSlots,
@@ -699,12 +777,20 @@ NGUYÊN TẮC PHẢN HỒI BẮT BUỘC:
         user.role,
       );
 
-      // 10. Generate response in single OpenAI Completion (delegated to ResponseGeneratorService)
-      const parsedResponse = await this.responseGenerator.generateResponse(
-        systemPrompt,
-        chatHistory,
-        selectedRecommendationFoods,
-      );
+      // 10. Generate response (SSE streaming or single structured completion)
+      streamCallbacks?.onStatus?.('generating');
+      const parsedResponse: GeneratedAiResponse = streamCallbacks
+        ? await this.responseGenerator.generateResponseStream(
+            systemPrompt,
+            chatHistory,
+            selectedRecommendationFoods,
+            streamCallbacks.onToken,
+          )
+        : await this.responseGenerator.generateResponse(
+            systemPrompt,
+            chatHistory,
+            selectedRecommendationFoods,
+          );
 
       // 11. Save AI Response & State safely (handles deletion during generation)
       try {
@@ -850,13 +936,15 @@ NGUYÊN TẮC PHẢN HỒI BẮT BUỘC:
         'Lỗi trong luồng AiService.chat:',
         error instanceof Error ? error.stack : error,
       );
-      return {
+      const errRes = {
         reply: MESSAGES.AI.SYSTEM_ERROR,
         suggestions: [],
         quickReplies: [],
         assessment: null,
         weather: null,
       };
+      streamCallbacks?.onToken(errRes.reply);
+      return errRes;
     } finally {
       await releaseLock();
     }

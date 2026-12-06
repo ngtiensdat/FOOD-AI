@@ -14,7 +14,9 @@ import {
   Param,
   ParseIntPipe,
   Query,
+  Res,
 } from '@nestjs/common';
+import type { Response } from 'express';
 import { AiService } from './ai.service';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { GetUser } from '../../common/decorators/get-user.decorator';
@@ -116,6 +118,59 @@ export class AiController {
       dto.offset,
       dto.currentHour,
     );
+  }
+
+  @Throttle({ default: { limit: 30, ttl: 60000 } })
+  @Post('chat/stream')
+  async chatStream(
+    @GetUser('id') userId: number,
+    @Body() dto: AiChatDto,
+    @Res() res: Response,
+  ) {
+    res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-cache, no-transform');
+    res.setHeader('Connection', 'keep-alive');
+    res.setHeader('X-Accel-Buffering', 'no');
+    res.flushHeaders?.();
+
+    let closed = false;
+    res.on('close', () => {
+      closed = true;
+    });
+
+    const writeEvent = (event: string, data: unknown) => {
+      if (closed || res.writableEnded) return;
+      res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
+    };
+
+    try {
+      const finalResult = await this.aiService.chatStream(
+        userId,
+        dto.message,
+        {
+          onStatus: (stage) => writeEvent('status', { stage }),
+          onToken: (delta) => writeEvent('token', { delta }),
+        },
+        dto.lat,
+        dto.lng,
+        dto.city,
+        dto.district,
+        dto.temperature,
+        dto.isRaining,
+        dto.conversationId,
+        dto.offset,
+        dto.currentHour,
+      );
+      writeEvent('done', finalResult);
+    } catch (err) {
+      writeEvent('error', {
+        message: err instanceof Error ? err.message : 'Lỗi kết nối luồng SSE.',
+      });
+    } finally {
+      if (!closed && !res.writableEnded) {
+        res.end();
+      }
+    }
   }
 
   @Get('conversations')
