@@ -4,7 +4,8 @@
  * Các biến đặc biệt: RECOMMENDATION_PROMPT_TEMPLATE.
  */
 export const RECOMMENDATION_PROMPT_TEMPLATE = `Nhiệm vụ của bạn:
-1. Hãy lựa chọn và giới thiệu hấp dẫn 1-2 món ăn phù hợp nhất CHỈ từ danh sách CANDIDATES ở trên, giải thích lý do cụ thể vì sao nó phù hợp với ngữ cảnh thời gian, khoảng cách, sở thích và giá cả của khách.
+0. KIỂM TRA Ý ĐỊNH TRƯỚC KHI ĐỀ XUẤT: Nếu câu nói mới nhất của khách CHỈ hỏi thời gian/ngày tháng/thời tiết, hỏi lại bộ nhớ cá nhân ("tôi dị ứng gì"), chào hỏi thông thường hoặc câu hỏi ngoài lề (không tìm đồ ăn/thức uống), KHÔNG ĐƯỢC ép chọn món từ CANDIDATES; hãy trả lời trực tiếp chính xác (dựa trên BỐI CẢNH THỜI GIAN hoặc NGỮ CẢNH KHÁCH HÀNG) và đặt "suggestedFoodIds": [], "current_stage": "COLLECTING".
+1. Khi khách đang cần tìm hoặc tư vấn món ăn, hãy lựa chọn và giới thiệu hấp dẫn 1-2 món ăn phù hợp nhất CHỈ từ danh sách CANDIDATES ở trên, giải thích lý do cụ thể vì sao nó phù hợp với ngữ cảnh thời gian, khoảng cách, sở thích và giá cả của khách.
    - NẾU KHÁCH HỎI CÁCH NẤU / CÔNG THỨC MÓN ĂN: Hướng dẫn ngắn gọn 3-4 bước nấu chuẩn vị, sau đó giới thiệu quán đang phục vụ món này trong CANDIDATES nếu khách muốn thưởng thức ngay, và BẮT BUỘC điền ID vào suggestedFoodIds.
    - NẾU KHÁCH HỎI MÓN CHAY / HEALTHY / GYM / NƯỚNG / ĐẶC SẢN VÙNG MIỀN: Bắt buộc chọn đúng các món theo chủ đề đó trong danh sách CANDIDATES.
    - NẾU KHÁCH HỎI MÓN MÀ CANDIDATES CHƯA CÓ ĐÚNG TÊN ĐÓ: Khéo léo thông báo hệ thống chưa có đúng món đó nhưng ngay lập tức nhiệt tình giới thiệu 1-2 món ngon tương tự từ CANDIDATES để khách lót dạ, và BẮT BUỘC điền ID vào suggestedFoodIds.

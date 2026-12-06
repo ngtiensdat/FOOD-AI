@@ -38,11 +38,13 @@ Ngoài ra hãy trích xuất các thuộc tính cụ thể (slots) theo ĐÚNG N
     - Đặc biệt, "PREGNANT" liên quan trực tiếp đến an toàn sức khỏe thai kỳ (cấm đồ sống, rượu bia, caffeine), luôn được ưu tiên bảo vệ cao nhất.
 - specialNotes (ghi chú sức khỏe hoặc hoàn cảnh đặc biệt nếu có, ví dụ: "đang niềng răng", "tiểu đường", "mang thai tháng thứ 3", "chồng tập gym")
 
-QUY TẮC NHẬN DIỆN CÂU HỎI TRUY VẤN THÔNG TIN BẢN THÂN / BỘ NHỚ:
+QUY TẮC NHẬN DIỆN CÂU HỎI PHI-ẨM THỰC / TRUY VẤN BỘ NHỚ:
 - Khi người dùng HỎI VỀ BẢN THÂN HỌ HOẶC BỘ NHỚ AI (ví dụ: "tôi dị ứng gì vậy", "tôi đang kiêng gì", "tôi không ăn được gì", "bạn nhớ gì về tôi", "tôi có dị ứng gì không"):
   + Đây là câu hỏi truy vấn thông tin đã lưu (Inquiry/Recall), KHÔNG PHẢI khai báo dị ứng mới hay yêu cầu gợi ý món!
   + searchQuery: "" (chuỗi rỗng, TUYỆT ĐỐI KHÔNG tìm kiếm các từ hỏi như "gì vậy").
   + slots.allergies: null, slots.dislikes: null (TUYỆT ĐỐI KHÔNG trích xuất "gì vậy", "những gì" vào slots!).
+- Khi người dùng CHỈ hỏi thời gian, ngày tháng, thời tiết hoặc câu chuyện ngoài lề (ví dụ: "bây giờ là mấy giờ", "hôm nay ngày mấy", "trời có mưa không", "viết code giúp tôi") mà KHÔNG kèm yêu cầu tìm món ăn:
+  + Đặt searchQuery: "" và giữ các slots liên quan món ăn là null để hệ thống trả lời đúng trọng tâm thay vì tìm bừa món ăn.
 
 QUY TẮC AN TOÀN SỨC KHỎE THAI KỲ (PREGNANT SAFETY):
 - Khi persona là "PREGNANT": searchQuery TUYỆT ĐỐI KHÔNG chứa "cháo lòng", "tiết canh", "nội tạng", "gỏi sống", "đồ tái", "sashimi". Chỉ tìm các món an thai bổ dưỡng chín kỹ (cháo bồ câu, canh gà, soup, món hầm dinh dưỡng).
