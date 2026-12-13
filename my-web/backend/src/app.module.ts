@@ -6,6 +6,7 @@
 
 import { Module, NestModule, MiddlewareConsumer } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { ShowcaseModule } from './modules/showcase/showcase.module';
 import { APP_GUARD } from '@nestjs/core';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
@@ -61,6 +62,7 @@ import { HistoryModule } from './modules/history/history.module';
     OrderModule,
     PosTerminalModule,
     HistoryModule,
+    ShowcaseModule,
     ThrottlerModule.forRoot([
       {
         name: 'default',

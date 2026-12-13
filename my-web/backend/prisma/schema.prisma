@@ -781,3 +781,12 @@ model PosTerminalLog {
 
   @@map("pos_terminal_logs")
 }
+
+/// Nội dung khung ảnh trượt bên phải trang chủ, do admin chỉnh sửa (một dòng duy nhất)
+model ShowcaseConfig {
+  id        String   @id @default("singleton")
+  slides    Json     @default("[]")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("showcase_configs")
+}

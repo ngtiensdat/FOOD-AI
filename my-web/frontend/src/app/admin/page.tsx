@@ -30,6 +30,7 @@ import { FileUp } from 'lucide-react';
 import { ModerationTab } from '@/components/features/admin/ModerationTab';
 import { LevelBadgeManagerTab } from '@/components/features/admin/LevelBadgeManagerTab';
 import { AdminNotificationTab } from '@/components/features/admin/AdminNotificationTab';
+import { ShowcaseTab } from '@/components/features/admin/ShowcaseTab';
 
 export default function AdminDashboard() {
   const { user, logout, isAdmin, isRestaurant, loading: authLoading } = useAuth();
@@ -138,6 +139,11 @@ export default function AdminDashboard() {
       label: LABELS.ADMIN.SEND_NOTIFICATION,
       active: activeTab === 'notifications',
       onClick: () => setActiveTab('notifications')
+    },
+    {
+      label: LABELS.SHOWCASE_ADMIN.MENU,
+      active: activeTab === 'showcase',
+      onClick: () => setActiveTab('showcase')
     }
   ];
 
@@ -169,7 +175,7 @@ export default function AdminDashboard() {
           <SidebarItem 
             icon={Award} 
             label={LABELS.ADMIN.SYSTEM_CONFIG_TITLE} 
-            active={activeTab === 'levels' || activeTab === 'notifications'} 
+            active={activeTab === 'levels' || activeTab === 'notifications' || activeTab === 'showcase'} 
             subItems={systemSubItems} 
           />
           <SidebarItem icon={ArrowLeft} label={LABELS.COMMON.BACK_HOME} href="/" />
@@ -187,6 +193,8 @@ export default function AdminDashboard() {
             <ModerationTab />
           ) : activeTab === 'levels' ? (
             <LevelBadgeManagerTab />
+          ) : activeTab === 'showcase' ? (
+            <ShowcaseTab />
           ) : activeTab === 'notifications' ? (
             <AdminNotificationTab allUsers={adminData.allUsers} adminAvatar={user?.avatar || undefined} />
           ) : (
