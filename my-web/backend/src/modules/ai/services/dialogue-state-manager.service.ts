@@ -30,14 +30,15 @@ export class DialogueStateManagerService {
     conversationId: number,
     role: MessageRole,
     content: string,
-  ): Promise<void> {
-    await this.prisma.message.create({
+  ): Promise<number> {
+    const message = await this.prisma.message.create({
       data: {
         conversationId,
         role,
         content,
       },
     });
+    return message.id;
   }
 
   async getChatHistory(

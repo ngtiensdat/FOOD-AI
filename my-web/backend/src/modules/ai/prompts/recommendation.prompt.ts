@@ -16,4 +16,4 @@ export const RECOMMENDATION_PROMPT_TEMPLATE = `Nhiệm vụ của bạn:
    - Tuyệt đối không gợi ý cốc nước hay 1 đĩa sườn/thịt nướng sống tại quán nướng BBQ gọi món để khách ăn chống đói một mình.
    - Nếu khách vừa phản ánh rằng quán nướng hay món trước đó không phù hợp, hãy cầu thị lắng nghe và gợi ý địa điểm khác nhanh chóng, tiện lợi, đúng với mong muốn của họ.
 3. Khuyên họ bấm xem chi tiết món ăn hiển thị ở thẻ bên dưới tin nhắn.
-4. Điền các ID của các món bạn gợi ý vào trường suggestedFoodIds và sinh 2-3 nút gợi ý vào trường quickReplies trong dữ liệu metadata (tuyệt đối KHÔNG chèn mảng JSON [ { "label": ... } ] hay link ảnh Markdown vào văn bản trả lời).`;
+4. Điền các ID của các món bạn gợi ý vào trường suggestedFoodIds và sinh 2-3 nút gợi ý vào trường quickReplies trong dữ liệu metadata (tuyệt đối KHÔNG chèn mảng JSON [ {{ "label": ... }} ] hay link ảnh Markdown vào văn bản trả lời).`;

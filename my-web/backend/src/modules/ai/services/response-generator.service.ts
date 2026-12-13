@@ -40,6 +40,7 @@ export type GeneratedAiResponse = {
     confidence: number;
     explanation: string;
   };
+  isFallback?: boolean;
 };
 
 const META_OPEN_TAG = '<META>';
@@ -296,9 +297,11 @@ export class ResponseGeneratorService {
     const messages = this.formatMessages(systemPrompt, chatHistory);
 
     let parsed: ParsedOpenAiResponse;
+    let isFallback = false;
     try {
       parsed = await structuredLlm.invoke(messages);
     } catch (err) {
+      isFallback = true;
       this.logger.error(
         'Failed to generate response using LangChain structured LLM, falling back to empty response.',
         err,
@@ -313,7 +316,7 @@ export class ResponseGeneratorService {
       };
     }
 
-    return this.normalizeResponse(parsed, candidates);
+    return { ...this.normalizeResponse(parsed, candidates), isFallback };
   }
 
   /**
@@ -445,7 +448,10 @@ export class ResponseGeneratorService {
         onToken(fallback);
         replyText = fallback;
       }
-      return this.normalizeResponse({}, candidates, replyText);
+      return {
+        ...this.normalizeResponse({}, candidates, replyText),
+        isFallback: true,
+      };
     }
 
     let parsedMeta: ParsedOpenAiResponse = {};
