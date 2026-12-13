@@ -82,7 +82,7 @@ export const ProfileHeader = ({
   return (
     <div className="card-container !p-0 overflow-hidden">
       {/* Cover Photo */}
-      <div className="h-64 md:h-96 relative group cursor-pointer overflow-hidden">
+      <div className="h-40 md:h-56 relative group cursor-pointer overflow-hidden">
         {profile?.profile?.coverImage ? (
           <SafeImage
             src={getSharpCoverUrl(profile.profile.coverImage)}
@@ -98,7 +98,7 @@ export const ProfileHeader = ({
         {me?.id === user?.id && (
           <Button
             variant="outline"
-            className="absolute bottom-4 right-4 bg-white/90 backdrop-blur-sm z-10"
+            className="absolute top-3 right-3 md:top-auto md:bottom-4 md:right-4 bg-white/90 backdrop-blur-sm z-10"
             onClick={onEdit}
           >
             <Camera size={18} className="mr-2" /> {LABELS.SETTINGS.PROFILE.EDIT_COVER}
@@ -106,10 +106,10 @@ export const ProfileHeader = ({
         )}
       </div>
 
-      <div className="px-6 md:px-12 pb-10 pt-8">
+      <div className="px-5 md:px-8 pb-6 pt-4">
         {/* Warning Banner if closed */}
         {user?.role === UserRole.RESTAURANT && restaurant && !isOpen && (
-          <div className="alert-box-rose mb-8">
+          <div className="alert-box-rose mb-4">
             <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" />
             <div>
               <p className="font-bold text-sm">{LABELS.RESTAURANT.CLOSED_WARNING_TITLE}</p>
@@ -122,10 +122,10 @@ export const ProfileHeader = ({
           </div>
         )}
 
-        <div className="relative flex flex-col md:flex-row items-center gap-8 mb-10">
+        <div className="relative flex flex-col md:flex-row items-center md:items-start gap-4 md:gap-6">
           {/* Avatar Section */}
-          <div className="relative group -mt-24 md:-mt-32">
-            <div className="relative overflow-hidden w-40 h-40 md:w-48 md:h-48 rounded-full border-[6px] border-white shadow-2xl bg-white transition-transform hover:scale-[1.02]">
+          <div className="relative group shrink-0 -mt-16 md:-mt-20">
+            <div className="relative overflow-hidden w-32 h-32 md:w-40 md:h-40 rounded-full border-[6px] border-white shadow-2xl bg-white transition-transform hover:scale-[1.02]">
               <Avatar
                 src={profile?.profile?.avatar}
                 name={user?.name}
@@ -181,7 +181,7 @@ export const ProfileHeader = ({
                 </Button>
               </div>
             )}
-            <div className="flex flex-wrap justify-center md:justify-start items-center gap-4 text-small font-bold text-gray-500 mb-4">
+            <div className="flex flex-wrap justify-center md:justify-start items-center gap-4 text-small font-bold text-gray-500">
               {user?.role === UserRole.ADMIN ? (
                 <span className="flex items-center gap-1.5"><Shield size={18} className="text-primary" /> {LABELS.AUTH.ADMIN}</span>
               ) : (
@@ -262,9 +262,6 @@ export const ProfileHeader = ({
                 </div>
               )}
             </div>
-            <p className="text-body text-gray-600 max-w-lg">
-              {profile?.profile?.bio || LABELS.SETTINGS.PROFILE.BIO_EMPTY}
-            </p>
           </div>
 
           <div className="flex flex-wrap justify-center gap-3">
