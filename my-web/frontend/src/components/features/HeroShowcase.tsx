@@ -12,19 +12,10 @@ import { Button } from '@/components/base/Button';
 import { FoodCardData } from '@/components/features/food/FoodCard';
 import { Restaurant } from '@/types/restaurant';
 import { LABELS } from '@/constants/labels';
+import { showcaseService, ShowcaseSlide } from '@/services/showcase.service';
+import { buildAutomaticSlides, AutomaticSlide, MASCOT_IMAGE } from '@/utils/showcase-slides';
 
 const SLIDE_INTERVAL_MS = 4000;
-const MAX_FOOD_SLIDES = 2;
-
-interface Slide {
-  key: string;
-  image: string;
-  tag: string;
-  title: string;
-  subtitle?: string;
-  onClick: () => void;
-  isMascot?: boolean;
-}
 
 interface HeroShowcaseProps {
   foods: FoodCardData[];
@@ -37,42 +28,27 @@ export const HeroShowcase = ({ foods, restaurants, onViewFood, onOpenChat }: Her
   const router = useRouter();
   const [index, setIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+  const [customSlides, setCustomSlides] = useState<ShowcaseSlide[]>([]);
 
-  const foodSlides: Slide[] = foods
-    .filter((food) => food.image)
-    .slice(0, MAX_FOOD_SLIDES)
-    .map((food) => ({
-      key: `food-${food.id}`,
-      image: food.image as string,
-      tag: LABELS.HERO.SHOWCASE.FOOD_TAG,
-      title: food.name,
-      subtitle: food.restaurant?.name || food.restaurantName,
-      onClick: () => onViewFood(food),
-    }));
+  useEffect(() => {
+    showcaseService.getSlides().then(setCustomSlides);
+  }, []);
 
-  const restaurant = restaurants.find((item) => item.profile?.coverImage);
-  const slides: Slide[] = [
-    ...foodSlides,
-    ...(restaurant
-      ? [{
-          key: `restaurant-${restaurant.id}`,
-          image: restaurant.profile?.coverImage as string,
-          tag: LABELS.HERO.SHOWCASE.RESTAURANT_TAG,
-          title: restaurant.name,
-          subtitle: restaurant.address,
-          onClick: () => router.push(`/restaurant/${restaurant.id}`),
-        }]
-      : []),
-    {
-      key: 'assistant',
-      image: '/chibi linh vật/xin chào.png',
-      tag: LABELS.HERO.SHOWCASE.ASSISTANT_TAG,
-      title: LABELS.HERO.SHOWCASE.ASSISTANT_TITLE,
-      subtitle: LABELS.HERO.SHOWCASE.ASSISTANT_SUBTITLE,
-      onClick: onOpenChat,
-      isMascot: true,
-    },
-  ];
+  const openLink = (link?: string) => {
+    if (link === 'chat') onOpenChat();
+    else if (link) router.push(link);
+  };
+  // Ưu tiên nội dung admin đã cấu hình, chưa có thì dùng nội dung tự động
+  const source: AutomaticSlide[] = customSlides.length ? customSlides : buildAutomaticSlides(foods, restaurants);
+  const slides = source.map((slide, i) => ({
+    key: `${i}-${slide.title}`,
+    image: slide.image,
+    tag: slide.tag || '',
+    title: slide.title,
+    subtitle: slide.subtitle,
+    isMascot: slide.image === MASCOT_IMAGE,
+    onClick: () => (slide.food ? onViewFood(slide.food) : openLink(slide.link)),
+  }));
 
   const count = slides.length;
   const active = index % count;
@@ -110,7 +86,7 @@ export const HeroShowcase = ({ foods, restaurants, onViewFood, onOpenChat }: Her
               className={slide.isMascot ? 'object-contain p-10 pb-28' : 'object-cover'}
             />
             <span className="absolute inset-x-0 bottom-0 block bg-gradient-to-t from-black/80 via-black/50 to-transparent px-6 pt-16 pb-10 text-white">
-              <span className="inline-block rounded-full bg-orange-700 px-3 py-1 text-xs font-bold mb-2">{slide.tag}</span>
+              {slide.tag && <span className="inline-block rounded-full bg-orange-700 px-3 py-1 text-xs font-bold mb-2">{slide.tag}</span>}
               <span className="block text-lg font-black truncate">{slide.title}</span>
               {slide.subtitle && <span className="block text-sm text-white/80 truncate">{slide.subtitle}</span>}
             </span>
