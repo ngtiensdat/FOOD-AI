@@ -27,6 +27,7 @@ Ngoài ra hãy trích xuất các thuộc tính cụ thể (slots) theo ĐÚNG N
 - budget (dưới dạng số nguyên, ví dụ: 50000)
 - emotion (ví dụ: "TIRED", "STRESSED", "REWARD")
 - companion (ví dụ: "SINGLE", "FAMILY", "DATE", "FRIENDS")
+  * CHỈ điền companion khi câu nêu rõ quan hệ. Chỉ nói số người ("2 người", "4 người ăn") thì để null. "đồng nghiệp", "phòng ban", "công ty" là "FRIENDS".
 - allergies (mảng các chất/nguyên liệu/món gây dị ứng của người dùng dưới dạng chuỗi, ví dụ: ["tôm", "lạc", "hải sản"])
 - dislikes (mảng các món, vị hoặc nguyên liệu người dùng KHÔNG THÍCH, KIÊNG hoặc TỪ CHỐI, ví dụ: "không thích ăn cay" -> ["cay"], "đừng cho hành" -> ["hành"], "ghét mướp đắng" -> ["mướp đắng"])
 - persona (nhận diện phong cách sống/đối tượng đặc thù của CHÍNH NGƯỜI DÙNG: "GYM", "PREGNANT", "VEGAN", "STUDENT", "WEIGHT_LOSS", "WELLNESS", "OFFICE" hoặc null).

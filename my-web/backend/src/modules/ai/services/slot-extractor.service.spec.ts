@@ -57,7 +57,7 @@ describe('SlotExtractorService', () => {
 
     it('nên trích xuất món ăn từ "muốn uống trà sữa"', () => {
       const result = service.extractCuisineType('muốn uống trà sữa trân châu');
-      expect(result).toBe('trà sữa trân');
+      expect(result).toBe('trà sữa');
     });
 
     it('nên loại bỏ các từ khóa nhiễu tiếng Việt thừa ở cuối', () => {

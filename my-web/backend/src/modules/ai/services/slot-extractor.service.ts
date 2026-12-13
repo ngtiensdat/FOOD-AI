@@ -6,6 +6,115 @@ import {
   SlotExtractionResult,
 } from '../interfaces/dialogue-state.interface';
 import { AI_RULES } from '../constants/ai-rules.constant';
+import { DISH_LEXICON } from '../constants/dish-lexicon.constant';
+import {
+  hasPhrase,
+  mentionsPregnancy,
+  stripDiacritics,
+  viPhraseSource,
+} from '../utils/vi-match';
+
+const MONEY_UNIT = '(k|triệu|tr|nghìn|ngàn|cành|đồng|vnd|đ)(?![\\p{L}])';
+// Con số đi kèm các đơn vị này không phải là tiền
+const NON_MONEY_UNIT =
+  /^\s*(?:calo|kcal|cal|km|m|g|gram|kg|người|phút|giờ|h|độ|tuổi|tháng|tuần|ngày|%|°)(?![\p{L}])/u;
+
+// Cụm mở đầu bằng các từ này không phải tên món
+const NON_DISH_STARTS = [
+  'gì',
+  'cái',
+  'no',
+  'cho',
+  'người',
+  'tăng',
+  'nhẹ',
+  'một',
+  'để',
+  'được',
+  'sau',
+  'cùng',
+  'khi',
+  'với',
+  'của',
+  'ở',
+  'tại',
+  'đồ',
+  'chill',
+  'keto',
+  'thanh',
+  'món',
+  'quán',
+  'rẻ',
+  'phòng',
+  'dưới',
+  'trên',
+  'khoảng',
+  'tầm',
+  'trưa',
+  'sáng',
+  'tối',
+  'chiều',
+  'kiêng',
+  'mềm',
+  'ít',
+];
+
+const ALLERGEN_STOP_WORDS = [
+  'là',
+  'thì',
+  'nên',
+  'có',
+  'gợi ý',
+  'tìm',
+  'cho',
+  'muốn',
+  'cần',
+  'ăn',
+  'uống',
+  'nhưng',
+  'mà',
+  'quán',
+  'món nào',
+  'được',
+  'không',
+  'gì',
+  'những',
+  'vậy',
+  'thế',
+  'nhé',
+  'nha',
+  'ạ',
+  'đó',
+  'lắm',
+  'nặng',
+  'bạn',
+  'hãy',
+  'giúp',
+];
+
+const AVOIDABLE_TASTES = [
+  'cay',
+  'hành',
+  'tỏi',
+  'ớt',
+  'mặn',
+  'ngọt',
+  'chua',
+  'béo',
+  'dầu mỡ',
+  'mỡ',
+  'rau mùi',
+  'rau thơm',
+  'giá',
+  'đá',
+  'đường',
+  'mì chính',
+  'bột ngọt',
+  'tiêu',
+  'thịt bò',
+  'đồ chiên',
+  'nội tạng',
+];
 
 @Injectable()
 export class SlotExtractorService {
@@ -95,54 +204,58 @@ export class SlotExtractorService {
   }
 
   parseBudget(text: string): number | undefined {
-    const msgLower = text.toLowerCase().trim();
-    // Regex trích xuất ngân sách cao cấp hỗ trợ các ký tự phân tách hàng nghìn và phần thập phân tiếng Việt
-    const budgetMatch = msgLower.match(
-      /(?:dưới|tầm|khoảng|<|ngân sách)\s*([\d.,]+)\s*(k|triệu|tr|nghìn|ngàn|đ|đồng|vnd)?/i,
+    const msgLower = text.normalize('NFC').toLowerCase().trim();
+    const pattern = new RegExp(
+      `(?<![\\d.,])(\\d[\\d.,]*)(?:\\s*(?:đến|tới|-)\\s*(\\d[\\d.,]*))?(?:\\s*${MONEY_UNIT})?`,
+      'gu',
     );
-    if (!budgetMatch) return undefined;
+    const keyword = /(?:dưới|tầm|khoảng|<|ngân sách)\s*$/u;
 
-    let numStr = budgetMatch[1];
-    const unit = budgetMatch[2]?.toLowerCase() || '';
-
-    // Thuật toán phát hiện và chuẩn hóa số thập phân/hàng nghìn cực kỳ thông minh
-    let isDecimal = false;
-    if (
-      (unit === 'triệu' || unit === 'tr') &&
-      (numStr.includes('.') || numStr.includes(','))
-    ) {
-      isDecimal = true;
+    for (const match of msgLower.matchAll(pattern)) {
+      const [whole, first, second, unit = ''] = match;
+      const start = match.index ?? 0;
+      const after = msgLower.slice(start + whole.length);
+      // Phải có đơn vị tiền, hoặc từ chỉ ngân sách đứng trước và không kèm đơn vị khác
+      if (
+        !unit &&
+        (!keyword.test(msgLower.slice(0, start)) || NON_MONEY_UNIT.test(after))
+      ) {
+        continue;
+      }
+      // Khoảng giá "20 đến 30" lấy cận trên làm ngân sách tối đa
+      const value = this.toVnd(second || first, unit);
+      if (value !== undefined) return value;
     }
+    return undefined;
+  }
 
-    if (isDecimal) {
-      numStr = numStr.replace(/,/g, '.'); // Chuyển phần thập phân sang dấu chấm của JS
-    } else {
-      numStr = numStr.replace(/[.,]/g, ''); // Bỏ dấu phân cách hàng nghìn (ví dụ "50.000" -> "50000")
-    }
-
-    let val = parseFloat(numStr);
+  private toVnd(raw: string, unit: string): number | undefined {
+    const isMillion = unit === 'triệu' || unit === 'tr';
+    const numStr =
+      isMillion && /[.,]/.test(raw)
+        ? raw.replace(/,/g, '.') // phần thập phân: "1,5 triệu"
+        : raw.replace(/[.,]/g, ''); // phân cách hàng nghìn: "50.000"
+    const val = parseFloat(numStr);
     if (isNaN(val)) return undefined;
-
-    if (unit === 'k' || unit === 'nghìn' || unit === 'ngàn') {
-      val = val * 1000;
-    } else if (unit === 'triệu' || unit === 'tr') {
-      val = val * 1000000;
-    } else if (val < 1000) {
-      val = val * 1000; // Fallback "50" -> 50000
+    if (isMillion) return val * 1000000;
+    if (['k', 'nghìn', 'ngàn', 'cành'].includes(unit) || val < 1000) {
+      return val * 1000;
     }
-
     return val;
   }
 
   extractCuisineType(text: string): string | undefined {
-    const msgLower = text.toLowerCase().trim();
+    const msgLower = text.normalize('NFC').toLowerCase().trim();
+    const dish = this.findDish(msgLower);
+    if (dish) return dish;
+
     const triggersWithoutMon = AI_RULES.CUISINE_TRIGGERS.filter(
       (t) => t !== 'món',
     );
     const triggersPattern = triggersWithoutMon.join('|');
     const cuisineRegex = new RegExp(
-      `(?:${triggersPattern})\\s+([^,.\\s]+(?:\\s+[^,.\\s]+){0,2})`,
-      'gi',
+      `(?<![\\p{L}])(?:${triggersPattern})\\s+([^,.\\s]+(?:\\s+[^,.\\s]+){0,2})`,
+      'giu',
     );
 
     const noiseWords = this.getParam<string[]>(
@@ -173,12 +286,39 @@ export class SlotExtractorService {
       // Loại bỏ từ thừa ở đầu
       filtered = filtered.replace(replaceRegex, '').trim();
 
-      if (filtered && filtered.length > 2 && !noiseWords.includes(filtered)) {
+      if (
+        filtered &&
+        filtered.length > 2 &&
+        !noiseWords.includes(filtered) &&
+        !/\d/.test(filtered) &&
+        !NON_DISH_STARTS.includes(filtered.split(/\s+/)[0])
+      ) {
         return filtered;
       }
     }
 
     return undefined;
+  }
+
+  /** Món trong từ điển xuất hiện sớm nhất và không bị phủ định; trùng vị trí thì lấy cụm dài hơn. */
+  private findDish(msgLower: string): string | undefined {
+    let best: { index: number; length: number; name: string } | undefined;
+    for (const name of DISH_LEXICON) {
+      const regex = new RegExp(viPhraseSource(name), 'gu');
+      for (const match of msgLower.matchAll(regex)) {
+        const index = match.index ?? 0;
+        if (this.isNegated(msgLower, index)) continue;
+        if (
+          !best ||
+          index < best.index ||
+          (index === best.index && match[0].length > best.length)
+        ) {
+          best = { index, length: match[0].length, name };
+        }
+        break;
+      }
+    }
+    return best?.name;
   }
 
   isNegated(fullText: string, matchIndex: number): boolean {
@@ -225,7 +365,7 @@ export class SlotExtractorService {
   }
 
   private isQuestionWord(term: string): boolean {
-    const clean = this.stripDiacritics(term.toLowerCase().trim());
+    const clean = stripDiacritics(term.toLowerCase().trim());
     return (
       /^(?:gi|cai gi|nhung gi|thu gi|mon gi|sao|the nao|khong|chua|dau|ha|nhi|chi|mon nao|nao)(?:\s+(?:vay|the|ne|nao|ha|nhi|do|a))?$/.test(
         clean,
@@ -236,57 +376,77 @@ export class SlotExtractorService {
   }
 
   extractDislikes(text: string): string[] {
-    if (this.isQuestionOrInterrogative(text)) {
-      return [];
+    const value = text.normalize('NFC').toLowerCase();
+    const dislikesSet = new Set<string>();
+
+    // "không cay", "đừng cho đá": nêu thẳng vị hoặc nguyên liệu, kể cả khi câu là câu hỏi
+    const tastes = AVOIDABLE_TASTES.map(viPhraseSource).join('|');
+    const tasteRegex = new RegExp(
+      `(?<![\\p{L}])(?:không|ko|đừng(?:\\s+(?:cho|lấy|bỏ|thêm))?)\\s+(?:ăn\\s+(?:được\\s+)?)?(${tastes})(?!\\s+(?:không được|không chịu|hóa|hoá))`,
+      'gu',
+    );
+    for (const match of value.matchAll(tasteRegex)) {
+      // "ăn không tiêu" là khó tiêu, không phải kiêng hạt tiêu
+      if (match[1] === 'tiêu' && /ăn\s*$/u.test(value.slice(0, match.index)))
+        continue;
+      dislikesSet.add(match[1]);
     }
 
-    const dislikesSet = new Set<string>();
+    if (this.isQuestionOrInterrogative(value)) {
+      return Array.from(dislikesSet);
+    }
+
     const clauseBreak =
       /(?:[.;!?\n]|\s*,\s*(?=(?:tìm|muốn|thèm|cho tôi|quán|đừng|không|nhưng|hãy|gợi ý|né|tránh)\b))/i;
-    const clauses = text.split(clauseBreak);
     const pattern =
-      /(?:không thích|chẳng thích|chả thích|không ăn|chẳng ăn|đừng cho|đừng ăn|né|tránh|ghét|kiêng|sợ|ko ăn|k ăn|không dùng)\s+(?:ăn\s+|món\s+)?([^.;!?\n]+)/i;
+      /(?<![\p{L}])(?:không thích|chẳng thích|chả thích|không ăn|chẳng ăn|đừng cho|đừng lấy|đừng bỏ|đừng thêm|đừng ăn|(?<!bò )né|tránh|ghét|kiêng|sợ|ko ăn|k ăn|không dùng)\s+(?:ăn\s+|món\s+|được\s+)?([^.;!?\n]+)/u;
 
-    for (const clause of clauses) {
+    for (const clause of value.split(clauseBreak)) {
       const match = clause.match(pattern);
-      if (match) {
-        const raw = match[1].trim();
-        const items = raw.split(/\s+(?:và|với|hoặc)\s+|,\s*/i);
-        for (const item of items) {
-          const words = item.trim().split(/\s+/).slice(0, 3).join(' ');
-          const cleaned = words.replace(/^(gì|món|quán|đồ)\s+/i, '').trim();
-          if (cleaned.length >= 2 && !this.isQuestionWord(cleaned)) {
-            dislikesSet.add(cleaned);
-          }
+      if (!match) continue;
+      for (const item of match[1].trim().split(/\s+(?:và|với|hoặc)\s+|,\s*/)) {
+        const head = item.split(
+          /\s+(?:mà|nhưng|thì|vào|nhé|nha|ạ|đâu)(?![\p{L}])/u,
+        )[0];
+        const words = head.trim().split(/\s+/).slice(0, 3).join(' ');
+        const cleaned = words.replace(/^(gì|món|quán|đồ)\s+/, '').trim();
+        if (cleaned.length >= 2 && !this.isQuestionWord(cleaned)) {
+          dislikesSet.add(cleaned);
         }
       }
     }
     return Array.from(dislikesSet);
   }
 
+  /**
+   * Dị ứng là thông tin an toàn: vẫn đọc khi câu kết thúc bằng câu hỏi
+   * ("tôi dị ứng tôm, ăn gì"). Từ để hỏi bị loại ở từng cụm, không loại cả câu.
+   */
   extractAllergies(text: string): string[] {
-    if (this.isQuestionOrInterrogative(text)) {
-      return [];
-    }
+    const value = text.normalize('NFC').toLowerCase();
+    const trigger = new RegExp(
+      `${viPhraseSource('dị ứng')}(?:\\s+${viPhraseSource('với')})?\\s+([^.;!?\\n]+)`,
+      'gu',
+    );
+    // Tên chất gây dị ứng kết thúc khi gặp một trong các từ này
+    const stop = new RegExp(
+      `(?:^|\\s+)(?:${ALLERGEN_STOP_WORDS.map(viPhraseSource).join('|')})`,
+      'u',
+    );
 
     const allergiesSet = new Set<string>();
-    const clauseBreak =
-      /(?:[.;!?\n]|\s*,\s*(?=(?:tìm|muốn|thèm|cho tôi|quán|đừng|không|nhưng|hãy|gợi ý|né|tránh)\b))/i;
-    const clauses = text.split(clauseBreak);
-    const pattern = /(?:dị ứng|dị ứng với|bị dị ứng)\s+([^.;!?\n]+)/i;
-
-    for (const clause of clauses) {
-      const match = clause.match(pattern);
-      if (match) {
-        const raw = match[1].trim();
-        const items = raw.split(/\s+(?:và|với|hoặc)\s+|,\s*/i);
-        for (const item of items) {
-          const words = item.trim().split(/\s+/).slice(0, 3).join(' ');
-          const cleaned = words.replace(/^(đồ|món)\s+/i, '').trim();
-          if (cleaned.length >= 2 && !this.isQuestionWord(cleaned)) {
-            allergiesSet.add(cleaned);
-          }
-        }
+    for (const match of value.matchAll(trigger)) {
+      for (const item of match[1].split(/\s+(?:và|với|hoặc)\s+|,\s*/)) {
+        const head = item.trim().replace(/^(?:(?:đồ|món|các|loại)\s+)+/, '');
+        const name = head
+          .slice(0, stop.exec(head)?.index ?? head.length)
+          .trim()
+          .split(/\s+/)
+          .slice(0, 3)
+          .join(' ');
+        // Cụm mở đầu bằng từ dừng nghĩa là đã sang ý khác, không còn liệt kê nữa
+        if (name.length < 2 || this.isQuestionWord(name)) break;
+        allergiesSet.add(name);
       }
     }
     return Array.from(allergiesSet);
@@ -299,18 +459,37 @@ export class SlotExtractorService {
       /(?:[.,;!?\n]|\s+(?:và|còn|nhưng|mà|trong khi|song)\s+)/i,
     );
 
-    // Regex bắt các cụm từ chỉ chủ thể là người khác (Third Party / Companion)
-    // bao gồm cả quan hệ sở hữu như "chồng tôi", "vợ em", "bạn tôi", "con mình"
+    // Cụm chỉ chủ thể là người khác, gồm cả dạng sở hữu như "chồng tôi", "vợ em"
+    const owner =
+      '(?:\\s+(?:' +
+      ['tôi', 'em', 'mình', 'nhà mình'].map(viPhraseSource).join('|') +
+      '))?';
+    // "mẹ bầu", "mẹ bỉm" là nói về chính người hỏi
+    const selfTitles = ['bầu', 'bỉm', 'bú'].map(viPhraseSource).join('|');
     const thirdPartyPatterns = [
-      /\b(chong|ong xa|anh xa|anh nha)(?:\s+(?:toi|em|minh|nha minh))?\b/gi,
-      /\b(vo|ba xa|chi nha)(?:\s+(?:toi|em|minh|anh|nha minh))?\b/gi,
-      /\b(nguoi yeu|ban gai|ban trai|crush|ny|anh ay|co ay)(?:\s+(?:toi|em|minh))?\b/gi,
-      /\b(ban than|ban cung phong|dong nghiep|sep|ban toi|ban em|ban minh)\b/gi,
-      /\b(con|be nha|cac chau|con gai|con trai)(?:\s+(?:toi|em|minh))?\b/gi,
-      /\b(bo|me|bo me|ba ngoai|ba noi|ong ba)(?:\s+(?:toi|em|minh))?\b/gi,
-    ];
+      ['chồng', 'ông xã', 'anh xã', 'anh nhà'],
+      ['vợ', 'bà xã', 'chị nhà'],
+      ['người yêu', 'bạn gái', 'bạn trai', 'crush', 'ny', 'anh ấy', 'cô ấy'],
+      [
+        'bạn thân',
+        'bạn cùng phòng',
+        'đồng nghiệp',
+        'sếp',
+        'bạn tôi',
+        'bạn em',
+        'bạn mình',
+      ],
+      ['con', 'bé nhà', 'các cháu', 'con gái', 'con trai'],
+      ['bố', 'mẹ', 'bố mẹ', 'bà ngoại', 'bà nội', 'ông bà'],
+    ].map(
+      (group) =>
+        new RegExp(
+          `(?:${group.map(viPhraseSource).join('|')})(?!\\s+(?:${selfTitles}))${owner}`,
+          'gu',
+        ),
+    );
 
-    const selfRegex = /\b(toi|minh|em|chi|to|ban than|ta)\b/i;
+    const selfWords = ['tôi', 'mình', 'em', 'chị', 'tớ', 'ta', 'bản thân'];
 
     const userCandidatePersonas: Set<DialogueState['slots']['persona']> =
       new Set();
@@ -320,16 +499,16 @@ export class SlotExtractorService {
     for (const rawClause of rawClauses) {
       const clause = rawClause.trim();
       if (!clause) continue;
-      const cleanClause = this.stripDiacritics(clause.toLowerCase());
+      const lowerClause = clause.normalize('NFC').toLowerCase();
 
-      const clausePersona = this.matchPersonaFromCleanText(cleanClause);
+      const clausePersona = this.matchPersona(lowerClause);
       if (!clausePersona) continue;
 
       // Kiểm tra sự xuất hiện của đối tượng người khác
       let hasThirdParty = false;
-      let strippedClause = cleanClause;
+      let strippedClause = lowerClause;
       for (const pattern of thirdPartyPatterns) {
-        if (pattern.test(strippedClause)) {
+        if (strippedClause.match(pattern)) {
           hasThirdParty = true;
           // Thay thế cụm từ người khác bằng placeholder để tránh "chồng tôi" bị nhận diện nhầm "tôi" là chủ ngữ
           strippedClause = strippedClause.replace(pattern, ' __companion__ ');
@@ -337,7 +516,7 @@ export class SlotExtractorService {
       }
 
       // Kiểm tra xem sau khi loại bỏ các cụm sở hữu người khác, mệnh đề còn chủ ngữ người dùng không
-      const hasSelf = selfRegex.test(strippedClause);
+      const hasSelf = hasPhrase(strippedClause, selfWords);
 
       if (hasThirdParty && !hasSelf) {
         // Mệnh đề chỉ nói về người khác (ví dụ: "chồng tôi tập gym", "vợ tôi có bầu")
@@ -360,111 +539,99 @@ export class SlotExtractorService {
     }
 
     // Fallback toàn câu nếu không có phân tách mệnh đề
-    const fullClean = this.stripDiacritics(text.toLowerCase());
-    return this.matchPersonaFromCleanText(fullClean);
+    return this.matchPersona(text.normalize('NFC').toLowerCase());
   }
 
-  private matchPersonaFromCleanText(
-    clean: string,
+  private matchPersona(
+    clause: string,
   ): DialogueState['slots']['persona'] | undefined {
-    // Thứ tự kiểm tra BẮT BUỘC theo cấp bậc An toàn sức khỏe (Safety Priority Hierarchy):
-    // 1. PREGNANT (An toàn thai kỳ - Cao nhất)
+    // Thứ tự kiểm tra BẮT BUỘC theo cấp bậc an toàn sức khỏe
+    if (mentionsPregnancy(clause)) return 'PREGNANT';
     if (
-      clean.includes('mang thai') ||
-      clean.includes('co thai') ||
-      clean.includes('dang co thai') ||
-      clean.includes('me bau') ||
-      clean.includes('thai ky') ||
-      clean.includes('co em be') ||
-      clean.includes('co bau') ||
-      clean.includes('dang bau') ||
-      clean.includes('mang bau') ||
-      clean.includes('sau sinh') ||
-      clean.includes('o cu') ||
-      clean.includes('cho con bu') ||
-      clean.includes('me bim') ||
-      /\bbau\b/.test(clean)
-    ) {
-      return 'PREGNANT';
-    }
-
-    // 2. WELLNESS (Ốm đau, bồi bổ, phục hồi - Dùng word boundary tránh bắt nhầm 'hôm nay', 'tôm')
-    if (
-      /\b(?:om|bi om|om dau|cam cum|dau dau|sot|dau da day|tieu hoa kem|duong sinh|nguoi gia)\b/.test(
-        clean,
-      ) ||
-      clean.includes('boi bo co the') ||
-      clean.includes('phuc hoi suc khoe')
+      hasPhrase(clause, [
+        'ốm',
+        'bị ốm',
+        'ốm đau',
+        'cảm cúm',
+        'đau đầu',
+        'bị sốt',
+        'đang sốt',
+        'đau dạ dày',
+        'tiêu hóa kém',
+        'dưỡng sinh',
+        'người già',
+        'bồi bổ cơ thể',
+        'phục hồi sức khỏe',
+      ])
     ) {
       return 'WELLNESS';
     }
-
-    // 3. VEGAN (Ăn chay / Người tu hành)
     if (
-      clean.includes('an chay') ||
-      clean.includes('chay truong') ||
-      clean.includes('thuan chay') ||
-      clean.includes('vegan') ||
-      clean.includes('thanh tinh') ||
-      clean.includes('nha su') ||
-      clean.includes('thay chua') ||
-      clean.includes('tu si') ||
-      clean.includes('xuat gia') ||
-      clean.includes('su thay')
+      hasPhrase(clause, [
+        'ăn chay',
+        'chay trường',
+        'thuần chay',
+        'vegan',
+        'thanh tịnh',
+        'nhà sư',
+        'thầy chùa',
+        'tu sĩ',
+        'xuất gia',
+        'sư thầy',
+      ])
     ) {
       return 'VEGAN';
     }
-
-    // 4. WEIGHT_LOSS (Giảm cân / Eat clean)
     if (
-      clean.includes('giam can') ||
-      clean.includes('eat clean') ||
-      clean.includes('low carb') ||
-      clean.includes('keto') ||
-      clean.includes('giam mo') ||
-      clean.includes('it calo')
+      hasPhrase(clause, [
+        'giảm cân',
+        'eat clean',
+        'low carb',
+        'keto',
+        'giảm mỡ',
+        'ít calo',
+      ])
     ) {
       return 'WEIGHT_LOSS';
     }
-
-    // 5. GYM (Thể thao / Thể hình)
     if (
-      clean.includes('tap gym') ||
-      clean.includes('gym') ||
-      clean.includes('tang co') ||
-      clean.includes('the hinh') ||
-      clean.includes('fitness') ||
-      clean.includes('workout') ||
-      clean.includes('bulking') ||
-      clean.includes('cutting') ||
-      clean.includes('do body') ||
-      clean.includes('tap ta')
+      hasPhrase(clause, [
+        'gym',
+        'gymer',
+        'tăng cơ',
+        'thể hình',
+        'fitness',
+        'workout',
+        'bulking',
+        'cutting',
+        'độ body',
+        'tập tạ',
+      ])
     ) {
       return 'GYM';
     }
-
-    // 6. STUDENT (Sinh viên / Học sinh)
     if (
-      clean.includes('sinh vien') ||
-      clean.includes('hoc sinh') ||
-      clean.includes('ngon bo re') ||
-      clean.includes('cuoi thang') ||
-      clean.includes('chay tui') ||
-      clean.includes('hat de')
+      hasPhrase(clause, [
+        'sinh viên',
+        'học sinh',
+        'ngon bổ rẻ',
+        'cuối tháng',
+        'cháy túi',
+        'hạt dẻ',
+      ])
     ) {
       return 'STUDENT';
     }
-
-    // 7. OFFICE (Dân văn phòng)
     if (
-      clean.includes('van phong') ||
-      clean.includes('cong so') ||
-      clean.includes('an trua cong ty') ||
-      clean.includes('dong nghiep')
+      hasPhrase(clause, [
+        'văn phòng',
+        'công sở',
+        'ăn trưa công ty',
+        'đồng nghiệp',
+      ])
     ) {
       return 'OFFICE';
     }
-
     return undefined;
   }
 
@@ -486,32 +653,27 @@ export class SlotExtractorService {
     return undefined;
   }
 
-  private stripDiacritics(str: string): string {
-    return str
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .replace(/đ/g, 'd');
-  }
-
   private findFuzzySlot<T extends string>(
     message: string,
     mapping: Record<T, string[]>,
   ): T | undefined {
-    const msgLower = message.toLowerCase();
-    const msgClean = this.stripDiacritics(msgLower);
+    const msgLower = message.normalize('NFC').toLowerCase();
 
-    // 1. Khớp chính xác hoặc tìm cụm từ đồng nghĩa hoàn chỉnh trước (hỗ trợ cả gõ không dấu, có kiểm tra biên từ)
+    // 1. Khớp nguyên cụm từ đồng nghĩa. Từ đơn rất ngắn ("bồ", "vợ") bắt buộc đúng dấu
     for (const key of Object.keys(mapping) as T[]) {
-      const synonyms = mapping[key];
-      for (const syn of synonyms) {
-        const synClean = this.stripDiacritics(syn.toLowerCase());
-        const regex = new RegExp(
-          `(?:^|[\\s,.!?;:])${synClean.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?:[\\s,.!?;:]|$)`,
-          'i',
-        );
-        if (regex.test(msgClean)) {
-          return key;
-        }
+      for (const syn of mapping[key]) {
+        const word = syn.normalize('NFC').toLowerCase();
+        const needsAccent =
+          !word.includes(' ') &&
+          (word.length <= 3 || word === 'đuối') && // "duoi" là "dưới"
+          stripDiacritics(word) !== word;
+        const found = needsAccent
+          ? new RegExp(
+              `(?<![\\p{L}\\p{N}])${word}(?![\\p{L}\\p{N}])`,
+              'u',
+            ).test(msgLower)
+          : hasPhrase(msgLower, [word]);
+        if (found) return key;
       }
     }
 
@@ -524,7 +686,9 @@ export class SlotExtractorService {
         const synWords = syn.toLowerCase().split(/\s+/);
         if (synWords.length === 1) {
           for (const msgWord of msgWords) {
+            // Từ quá ngắn chỉ khác dấu là khác nghĩa ("bò" và "bồ")
             if (
+              msgWord.length >= 5 &&
               this.calculateSimilarity(msgWord, synWords[0]) >= FUZZY_THRESHOLD
             ) {
               this.logger.debug(
@@ -541,10 +705,10 @@ export class SlotExtractorService {
   }
 
   private calculateSimilarity(s1: string, s2: string): number {
-    const s1Clean = this.stripDiacritics(
+    const s1Clean = stripDiacritics(
       s1.toLowerCase().replace(/[.,]/g, ''),
     ).trim();
-    const s2Clean = this.stripDiacritics(
+    const s2Clean = stripDiacritics(
       s2.toLowerCase().replace(/[.,]/g, ''),
     ).trim();
     if (s1Clean === s2Clean) return 1.0;
