@@ -1,7 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
-import { AiService } from './modules/ai/ai.service';
 import { PrismaService } from './database/prisma.service';
 import { RedisService } from './common/redis/redis.service';
 import { Response } from 'express';
@@ -16,12 +15,6 @@ describe('AppController', () => {
       controllers: [AppController],
       providers: [
         AppService,
-        {
-          provide: AiService,
-          useValue: {
-            getEmbedding: jest.fn().mockResolvedValue(new Array(1536).fill(0)),
-          },
-        },
         {
           provide: PrismaService,
           useValue: {

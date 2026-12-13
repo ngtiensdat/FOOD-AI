@@ -5,6 +5,10 @@ import { OpenAIService } from './openai.service';
 import { RetryQueueService } from '../../../common/services/retry-queue.service';
 import { retry } from '../../../common/utils/retry.helper';
 import { AI_CONSTANTS } from '../../../common/constants/ai.constant';
+import {
+  buildFeedbackProfile,
+  buildUserEmbeddingText,
+} from './user-embedding-text';
 
 @Injectable()
 export class VectorSyncService {
@@ -78,7 +82,16 @@ export class VectorSyncService {
         where: { userId },
       });
 
-      if (!profile || !profile.preferences) {
+      const feedbacks = await this.prisma.aiFeedback.findMany({
+        where: { userId },
+        include: {
+          food: {
+            select: { name: true, category: { select: { name: true } } },
+          },
+        },
+      });
+
+      if (!profile || (!profile.preferences && feedbacks.length === 0)) {
         await this.vectorRepository
           .clearUserEmbedding(userId)
           .catch((clearErr) => {
@@ -90,11 +103,10 @@ export class VectorSyncService {
         return;
       }
 
-      const prefs = profile.preferences as Record<string, string>;
-      const goalStr = prefs.goal
-        ? AI_CONSTANTS.GOAL_MAP[prefs.goal] || prefs.goal
-        : AI_CONSTANTS.EMBEDDING_LABELS.NO_GOAL;
-      const textToEmbed = `Người dùng thích ${prefs.cuisine || AI_CONSTANTS.EMBEDDING_LABELS.DEFAULT_CUISINE}. Ngân sách ${prefs.budget || AI_CONSTANTS.EMBEDDING_LABELS.DEFAULT_BUDGET}. Mục tiêu sức khỏe: ${goalStr}.`;
+      const textToEmbed = buildUserEmbeddingText(
+        (profile.preferences as Record<string, unknown>) || {},
+        buildFeedbackProfile(feedbacks),
+      );
 
       await retry(
         async () => {

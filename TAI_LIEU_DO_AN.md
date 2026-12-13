@@ -9,7 +9,7 @@
 |---|---|
 | [Đặc tả yêu cầu phần mềm (SRS)](documents/01-requirements/srs.md) | Tác nhân, chức năng, quy tắc AI, yêu cầu phi chức năng |
 | [Sơ đồ thực thể liên kết (ERD)](documents/03-database/erd.md) | 39 bảng PostgreSQL và 7 bảng SQLite |
-| [Đặc tả API](documents/04-api/endpoints.md) | 181 endpoint, quyền truy cập và đầu vào |
+| [Đặc tả API](documents/04-api/endpoints.md) | 180 endpoint, quyền truy cập và đầu vào |
 
 ## Đối chiếu với phiếu giao đề tài
 
@@ -19,7 +19,7 @@
 | Giao diện Web Client, Merchant Hub (Next.js, TypeScript), dùng được trên máy tính và di động | Có giao diện; chưa kiểm thử lại trên di động trong đợt rà soát này |
 | API Backend có phân quyền vai trò và bảo mật | Có |
 | CSDL hỗ trợ truy vấn vector | Có; chỉ mục HNSW cần được tạo trên database triển khai |
-| Gợi ý theo vector và học ngầm từ hành vi | **Một phần:** thích, bình luận, yêu thích được ghi thành phản hồi và dùng khi xếp hạng; vector sở thích bị dựng lại thiếu dữ liệu hành vi sau các thao tác này |
+| Gợi ý theo vector và học ngầm từ hành vi | Có: thích, bình luận, yêu thích được ghi thành phản hồi, dùng khi xếp hạng và khi dựng lại vector sở thích |
 | Gợi ý theo GPS, ngân sách, thời tiết | Có |
 | Chatbot tư vấn bằng ngôn ngữ tự nhiên | Có |
 | Độ chính xác phân tích ý định trên 85% | **Chưa có minh chứng trong mã nguồn** (chưa có bộ câu chuẩn và script đánh giá) |

@@ -129,6 +129,9 @@ describe('QA Customer & AI Simulation Suite (Kiểm thử Toàn diện Khách h�
       const reranked = rerankingService.contextReranking(
         [chaoLongDish, chaoBoCauDish],
         mockState,
+        undefined,
+        undefined,
+        undefined,
         'tìm cháo bổ dưỡng cho mẹ bầu',
       );
 

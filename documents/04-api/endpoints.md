@@ -1,6 +1,6 @@
 # Đặc tả API – FOOD AI
 
-181 endpoint, trích từ các controller của backend ngày 13/12/2026.
+180 endpoint, trích từ các controller của backend ngày 13/12/2026.
 
 ## Quy ước
 
@@ -20,7 +20,6 @@
 | GET | `/health` | Kiểm tra sức khỏe (PostgreSQL, Redis) | Công khai |  |
 | GET | `/health/live` | Kiểm tra tiến trình còn sống | Công khai |  |
 | GET | `/health/ready` | Kiểm tra sẵn sàng nhận yêu cầu | Công khai |  |
-| GET | `/test-ai` | Thử sinh embedding (route thử nghiệm) | Công khai | query: text |
 
 ## Quản trị
 
@@ -234,22 +233,22 @@
 
 | Method | Đường dẫn | Chức năng | Quyền | Đầu vào |
 |---|---|---|---|---|
-| POST | `/orders` | Tạo đơn | Đã đăng nhập | body: restaurantId, tableId?, posTerminalId?, voucherCode?, subtotal, discount, total, paymentMethod?, items |
-| GET | `/orders/restaurant/:restaurantId` | Đơn của quán | Đã đăng nhập |  |
-| POST | `/orders/payment-link` | Tạo liên kết thanh toán PayOS | Đã đăng nhập | body: amount; body: description |
-| GET | `/orders/payment-link/:orderCode` | Tra cứu thanh toán | Đã đăng nhập |  |
+| POST | `/orders` | Tạo đơn | RESTAURANT, STAFF, ADMIN | body: restaurantId, tableId?, posTerminalId?, voucherCode?, subtotal, discount, total, paymentMethod?, items |
+| GET | `/orders/restaurant/:restaurantId` | Đơn của quán | RESTAURANT, STAFF, ADMIN |  |
+| POST | `/orders/payment-link` | Tạo liên kết thanh toán PayOS | RESTAURANT, STAFF, ADMIN | body: amount; body: description |
+| GET | `/orders/payment-link/:orderCode` | Tra cứu thanh toán | RESTAURANT, STAFF, ADMIN |  |
 
 ## Máy POS
 
 | Method | Đường dẫn | Chức năng | Quyền | Đầu vào |
 |---|---|---|---|---|
-| POST | `/pos-terminals` | Tạo máy POS | Đã đăng nhập | body: name, code, password, restaurantId |
-| PATCH | `/pos-terminals/:id` | Sửa máy POS | Đã đăng nhập | body: name?, password?, isActive? |
-| DELETE | `/pos-terminals/:id` | Xóa máy POS | Đã đăng nhập |  |
-| GET | `/pos-terminals/restaurant/:restaurantId` | Máy POS của quán | Đã đăng nhập |  |
-| GET | `/pos-terminals/logs/:restaurantId` | Nhật ký máy POS | Đã đăng nhập |  |
-| POST | `/pos-terminals/login` | Đăng nhập máy POS | Đã đăng nhập | body: code, password |
-| POST | `/pos-terminals/logout/:id` | Đăng xuất máy POS | Đã đăng nhập |  |
+| POST | `/pos-terminals` | Tạo máy POS | RESTAURANT, ADMIN | body: name, code, password, restaurantId |
+| PATCH | `/pos-terminals/:id` | Sửa máy POS | RESTAURANT, ADMIN | body: name?, password?, isActive? |
+| DELETE | `/pos-terminals/:id` | Xóa máy POS | RESTAURANT, ADMIN |  |
+| GET | `/pos-terminals/restaurant/:restaurantId` | Máy POS của quán | RESTAURANT, STAFF, ADMIN |  |
+| GET | `/pos-terminals/logs/:restaurantId` | Nhật ký máy POS | RESTAURANT, STAFF, ADMIN |  |
+| POST | `/pos-terminals/login` | Đăng nhập máy POS | RESTAURANT, STAFF, ADMIN | body: code, password |
+| POST | `/pos-terminals/logout/:id` | Đăng xuất máy POS | RESTAURANT, STAFF, ADMIN |  |
 
 ## Báo cáo vi phạm
 
