@@ -102,6 +102,11 @@ export class BusinessRuleEngineService {
     return boost;
   }
 
+  /** Ngưỡng dung sai T của điểm ngân sách. */
+  getPriceTolerance(budget: number): number {
+    return budget <= 100000 ? 20000 : Math.max(25000, budget * 0.25);
+  }
+
   // Price match score
   getPriceScore(price: number, budget?: number): number {
     if (!budget) return 1.0;
@@ -111,7 +116,7 @@ export class BusinessRuleEngineService {
     // - Với người dùng ít tiền / ngân sách bình dân (<= 100k): dung sai cho phép chênh 20.000đ
     //   (Ví dụ: khách hỏi 40k thì món 45k - 60k vẫn đạt điểm rất tốt 0.8 - 0.95, không bị triệt tiêu)
     // - Với người dùng có xu hướng nhiều tiền (> 100k): dung sai mở rộng theo tỷ lệ 25% (tối thiểu 25.000đ)
-    const tolerance = budget <= 100000 ? 20000 : Math.max(25000, budget * 0.25);
+    const tolerance = this.getPriceTolerance(budget);
 
     const diff = price - budget;
 

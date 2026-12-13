@@ -62,6 +62,7 @@ export class VectorRepository {
     maxDistanceKm: number | null = null,
     offset = 0,
     preferenceVector?: number[] | null,
+    maxPrice: number | null = null,
   ): Promise<SearchResult[]> {
     const queryStr = `[${vector.join(',')}]`;
     const searchStr = `[${this.blendVectors(vector, preferenceVector).join(',')}]`;
@@ -103,6 +104,7 @@ export class VectorRepository {
             (CAST(${categoryFilter} AS text) = 'FOOD' AND (c.name IS NULL OR (c.name NOT ILIKE '%uống%' AND c.name NOT ILIKE '%tráng miệng%' AND c.name NOT ILIKE '%giải khát%' AND c.name NOT ILIKE '%nước%' AND c.name NOT ILIKE '%trà%' AND c.name NOT ILIKE '%ăn kèm%')))
           )
           AND (CAST(${maxDistanceKm} AS float) IS NULL OR ${distanceKm} IS NULL OR ${distanceKm} <= CAST(${maxDistanceKm} AS float))
+          AND (CAST(${maxPrice} AS float) IS NULL OR f.price <= CAST(${maxPrice} AS float))
         ORDER BY f.embedding <=> CAST(${searchStr} AS vector)
         LIMIT ${limit}
         OFFSET ${offset}

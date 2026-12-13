@@ -11,6 +11,15 @@ import { FoodRetrievalService } from './food-retrieval.service';
 import { DialogueState } from '../interfaces/dialogue-state.interface';
 import { AI_PARAMETERS } from '../constants/ai-parameters.constant';
 import { FoodIntent } from '../constants/food-intent.enum';
+import { BusinessRuleEngineService } from './business-rule-engine.service';
+import {
+  buildTiers,
+  fitsTier,
+  MIN_USABLE_RESULTS,
+  NEARBY_RADIUS_KM,
+  wantsNearby,
+  WIDE_POOL_SIZE,
+} from './candidate-constraints';
 
 @Injectable()
 export class RecommendationService {
@@ -18,6 +27,7 @@ export class RecommendationService {
     private readonly rerankingService: RerankingService,
     private readonly retrievalService: FoodRetrievalService,
     private readonly configService: ConfigService,
+    private readonly businessRules: BusinessRuleEngineService,
   ) {}
 
   private getParam<T>(path: string, defaultValue: T): T {
@@ -44,33 +54,21 @@ export class RecommendationService {
     currentHour?: number,
     preferenceVector?: number[] | null,
   ): Promise<{ foods: SearchResult[]; shouldRecommend: boolean }> {
-    // 1. Retrieve candidates (uses relational fallback inside if vector results are empty)
-    const rawFoods = await this.retrievalService.retrieveCandidates(
+    // 1 + 2. Lấy ứng viên theo từng nấc điều kiện và xếp hạng lại
+    const reRanked = await this.rankCandidates(
       userVector,
+      state,
       userLat,
       userLng,
       city,
       district,
-      state.slots.category || 'ALL',
-      null, // maxDistanceKm
-      intent,
-      state,
-      message,
-      offset,
-      preferenceVector,
-    );
-
-    // 2. Run Context Reranking (passing intent, needs, and feedbackProfile parameters)
-    const reRanked = this.rerankingService.contextReranking(
-      rawFoods,
-      state,
-      userLat,
-      userLng,
       weather,
       message,
       intent,
       feedbackProfile,
+      offset,
       currentHour,
+      preferenceVector,
     );
 
     // 3. Evaluate eligibility thresholds
@@ -161,6 +159,86 @@ export class RecommendationService {
       foods,
       shouldRecommend,
     };
+  }
+
+  /**
+   * Bắt đầu với điều kiện chặt (đúng ngân sách, trong bán kính). Chưa đủ món dùng được
+   * thì lấy tập ứng viên rộng hơn, rồi mới nới điều kiện. Món của nấc chặt đứng trước.
+   */
+  async rankCandidates(
+    userVector: number[],
+    state: DialogueState,
+    userLat?: number,
+    userLng?: number,
+    city?: string,
+    district?: string,
+    weather?: { temperature: number; isRaining: boolean },
+    message?: string,
+    intent?: FoodIntent,
+    feedbackProfile?: {
+      likedFoods: string[];
+      likedCategories: string[];
+      dislikedFoods: string[];
+      dislikedCategories: string[];
+    },
+    offset = 0,
+    currentHour?: number,
+    preferenceVector?: number[] | null,
+  ): Promise<SearchResult[]> {
+    const budget = state.slots.budget;
+    const hasLocation = userLat !== undefined && userLng !== undefined;
+    const tiers = buildTiers(
+      budget,
+      budget ? this.businessRules.getPriceTolerance(budget) : 0,
+      hasLocation && wantsNearby(message, intent) ? NEARBY_RADIUS_KM : null,
+    );
+
+    const picked: SearchResult[] = [];
+    const pickedIds = new Set<SearchResult['id']>();
+    let lastRanked: SearchResult[] = [];
+
+    for (const tier of tiers) {
+      for (const limit of [undefined, WIDE_POOL_SIZE]) {
+        // Uses relational fallback inside if vector results are empty
+        const raw = await this.retrievalService.retrieveCandidates(
+          userVector,
+          userLat,
+          userLng,
+          city,
+          district,
+          state.slots.category || 'ALL',
+          tier.maxDistanceKm,
+          intent,
+          state,
+          message,
+          offset,
+          preferenceVector,
+          tier.maxPrice,
+          limit,
+        );
+        const ranked = this.rerankingService.contextReranking(
+          raw.filter((food) => fitsTier(food, tier)),
+          state,
+          userLat,
+          userLng,
+          weather,
+          message,
+          intent,
+          feedbackProfile,
+          currentHour,
+        );
+        if (ranked.length > 0) lastRanked = ranked;
+        for (const food of ranked) {
+          if (food.similarity > 0 && !pickedIds.has(food.id)) {
+            picked.push(food);
+            pickedIds.add(food.id);
+          }
+        }
+        if (picked.length >= MIN_USABLE_RESULTS) return picked;
+      }
+    }
+
+    return picked.length > 0 ? picked : lastRanked;
   }
 
   private hasSpecificDishMention(message: string): boolean {
