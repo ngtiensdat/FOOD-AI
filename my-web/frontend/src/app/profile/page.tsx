@@ -152,14 +152,14 @@ function ProfileContent() {
     <div className="page-container min-h-screen">
       <Navbar activeTab="profile" setActiveTab={() => { }} />
 
-      <div className="max-w-5xl mx-auto pt-24 pb-20 px-4 md:px-6">
+      <div className="max-w-6xl mx-auto pt-24 pb-20 px-4 md:px-6">
         {/* Nút Quay lại điều hướng */}
         <div className="mb-4">
           <Button
             variant="none"
             size="none"
             onClick={() => router.back()}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 text-gray-700 dark:text-slate-200 hover:text-primary dark:hover:text-primary hover:border-primary/50 font-bold text-xs shadow-2xs transition-all cursor-pointer group"
+            className="inline-flex items-center gap-2 px-3.5 py-2 card-container !rounded-xl !px-3.5 !py-2 text-gray-700 dark:text-slate-200 hover:text-primary dark:hover:text-primary hover:border-primary/50 font-bold text-xs shadow-2xs transition-all cursor-pointer group"
             aria-label="Quay lại"
           >
             <ArrowLeft size={16} className="transition-transform group-hover:-translate-x-0.5" />
@@ -179,7 +179,7 @@ function ProfileContent() {
         />
 
         {/* Tab Selection Row */}
-        <div className="flex items-center mt-6 border-b border-gray-100 dark:border-gray-200 bg-white dark:bg-gray-100 rounded-t-card px-4 md:px-8 transition-colors duration-300">
+        <div className="card-container !p-0 !px-2 md:!px-4 flex items-center mt-4 overflow-x-auto">
           {[
             { id: 'posts', label: LABELS.SETTINGS.PROFILE.TABS.POSTS },
             { id: 'about', label: LABELS.SETTINGS.PROFILE.TABS.ABOUT },
@@ -192,10 +192,10 @@ function ProfileContent() {
                 onClick={() => setActiveTab(tab.id)}
                 variant="none"
                 size="none"
-                className={`px-4 md:px-8 py-4 font-bold text-small transition-all border-b-4 ${
+                className={`px-4 md:px-6 py-3 whitespace-nowrap font-bold text-small transition-all border-b-4 ${
                   activeTab === tab.id 
                     ? 'border-primary text-primary' 
-                    : 'border-transparent text-gray-500 hover:bg-gray-50'
+                    : 'border-transparent text-gray-500 hover:text-primary'
                 }`}
               >
                 {tab.label}
@@ -213,14 +213,14 @@ function ProfileContent() {
             />
           </div>
         ) : activeTab === 'posts' ? (
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-6 mt-6">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-4 mt-4">
             {/* Left Column: Intro */}
-            <div className="md:col-span-5 space-y-6">
+            <div className="md:col-span-4 space-y-4 md:sticky md:top-24 md:self-start">
               <ProfileIntro profile={profile} user={user} me={me as User | null} onEdit={() => setIsEditing(true)} />
             </div>
 
             {/* Right Column: Social Feed */}
-            <div className="md:col-span-7 space-y-6">
+            <div className="md:col-span-8 space-y-4">
               {/* Write Post Trigger Card */}
               {me?.id === user.id && (
                 <div className="card-container !p-6">
@@ -249,7 +249,7 @@ function ProfileContent() {
                     <p className="text-gray-400 text-small">{LABELS.SETTINGS.PROFILE.POSTS.EMPTY_DESC}</p>
                   </div>
                 ) : (
-                  <div className="space-y-6">
+                  <div className="space-y-4">
                     {profilePosts.map((post) => (
                       <PostCard
                         key={post.id}
@@ -272,11 +272,11 @@ function ProfileContent() {
           </div>
         ) : (
           /* Placeholder for other tabs */
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-6 mt-6">
-            <div className="md:col-span-5 space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-4 mt-4">
+            <div className="md:col-span-4 space-y-4 md:sticky md:top-24 md:self-start">
               <ProfileIntro profile={profile} user={user} me={me as User | null} onEdit={() => setIsEditing(true)} />
             </div>
-            <div className="md:col-span-7">
+            <div className="md:col-span-8">
               <div className="card-container !p-12 text-center border-2 border-dashed !border-gray-100">
                 <Info size={48} className="mx-auto text-gray-200 mb-4" />
                 <h3 className="text-lg font-bold text-gray-400">{LABELS.COMMON.DEVELOPING}</h3>

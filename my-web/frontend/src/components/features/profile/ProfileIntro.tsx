@@ -66,17 +66,6 @@ export const ProfileIntro = ({ profile, user, me, onEdit }: ProfileIntroProps) =
         <h2 className="text-sm font-black text-gray-900 dark:text-white uppercase tracking-wider">
           {LABELS.SETTINGS.PROFILE.INTRO.TITLE}
         </h2>
-        {isOwner && (
-          <Button
-            variant="none"
-            size="none"
-            onClick={onEdit}
-            className="flex items-center gap-1 text-xs text-gray-400 hover:text-primary transition-colors"
-          >
-            <Edit3 size={12} />
-            {LABELS.SETTINGS.PROFILE.INTRO.EDIT_BTN}
-          </Button>
-        )}
       </div>
 
       {/* Items */}
