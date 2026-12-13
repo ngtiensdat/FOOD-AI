@@ -57,7 +57,7 @@ export class VectorSyncService {
           const embedding = await this.getEmbedding(textToEmbed);
           await this.vectorRepository.updateFoodEmbedding(foodId, embedding);
         },
-        3, // 3 retries
+        4, // 1 lần gọi đầu + 3 lần thử lại
         500, // delay 500ms
         2, // exponential backoff
       );
@@ -101,7 +101,7 @@ export class VectorSyncService {
           const embedding = await this.getEmbedding(textToEmbed);
           await this.vectorRepository.updateUserEmbedding(userId, embedding);
         },
-        3, // 3 retries
+        4, // 1 lần gọi đầu + 3 lần thử lại
         500, // delay 500ms
         2, // exponential backoff
       );
@@ -156,7 +156,7 @@ export class VectorSyncService {
           const embedding = await this.getEmbedding(textToEmbed);
           await this.vectorRepository.updatePostEmbedding(postId, embedding);
         },
-        3, // 3 retries
+        4, // 1 lần gọi đầu + 3 lần thử lại
         500, // delay 500ms
         2, // exponential backoff
       );

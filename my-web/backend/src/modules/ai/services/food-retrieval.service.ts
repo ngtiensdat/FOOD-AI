@@ -6,9 +6,12 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../../../database/prisma.service';
 import { VectorRepository, SearchResult } from '../vector.repository';
-import { FoodStatus } from '@prisma/client';
+import { FoodStatus, PostStatus } from '@prisma/client';
 import { FoodIntent } from '../constants/food-intent.enum';
 import { DialogueState } from '../interfaces/dialogue-state.interface';
+import { haversineKm } from '../../../common/utils/geo.helper';
+
+const RETRIEVAL_TOP_K = 20;
 
 @Injectable()
 export class FoodRetrievalService {
@@ -20,6 +23,34 @@ export class FoodRetrievalService {
   ) {}
 
   async retrieveCandidates(
+    ...args: Parameters<FoodRetrievalService['findCandidates']>
+  ): Promise<SearchResult[]> {
+    return this.attachCommunityRatings(await this.findCandidates(...args));
+  }
+
+  /** Gắn số sao trung bình từ bài đánh giá của cộng đồng cho từng món. */
+  private async attachCommunityRatings(
+    candidates: SearchResult[],
+  ): Promise<SearchResult[]> {
+    if (candidates.length === 0) return candidates;
+    const ratings = await this.prisma.post.groupBy({
+      by: ['foodId'],
+      where: {
+        foodId: { in: candidates.map((c) => Number(c.id)) },
+        rating: { not: null },
+        status: PostStatus.APPROVED,
+        deletedAt: null,
+      },
+      _avg: { rating: true },
+    });
+    const avgByFood = new Map(ratings.map((r) => [r.foodId, r._avg.rating]));
+    return candidates.map((c) => ({
+      ...c,
+      ratingAvg: avgByFood.get(Number(c.id)) ?? null,
+    }));
+  }
+
+  private async findCandidates(
     userVector: number[],
     userLat?: number,
     userLng?: number,
@@ -31,6 +62,7 @@ export class FoodRetrievalService {
     state?: DialogueState,
     message?: string,
     offset = 0,
+    preferenceVector?: number[] | null,
   ): Promise<SearchResult[]> {
     const dbDistrict =
       district && district !== 'Vị trí GPS hiện tại' ? district : undefined;
@@ -154,11 +186,7 @@ export class FoodRetrievalService {
               f.lat !== null &&
               f.lng !== null
             ) {
-              distance_km =
-                111.02 *
-                Math.sqrt(
-                  Math.pow(f.lat - userLat, 2) + Math.pow(f.lng - userLng, 2),
-                );
+              distance_km = haversineKm(userLat, userLng, f.lat, f.lng);
             }
 
             return {
@@ -189,12 +217,13 @@ export class FoodRetrievalService {
       userVector,
       userLat,
       userLng,
-      30,
+      RETRIEVAL_TOP_K,
       dbCity,
       dbDistrict,
       categoryFilter,
       maxDistanceKm,
       offset,
+      preferenceVector,
     );
 
     // 2. Fallback 1: Nationwide RAG Search (Bypass city/district if local yields empty)
@@ -206,12 +235,13 @@ export class FoodRetrievalService {
         userVector,
         userLat,
         userLng,
-        30,
+        RETRIEVAL_TOP_K,
         undefined,
         undefined,
         categoryFilter,
         maxDistanceKm,
         offset,
+        preferenceVector,
       );
     }
 
@@ -246,12 +276,7 @@ export class FoodRetrievalService {
           f.lat !== null &&
           f.lng !== null
         ) {
-          // Haversine distance estimation
-          distance_km =
-            111.02 *
-            Math.sqrt(
-              Math.pow(f.lat - userLat, 2) + Math.pow(f.lng - userLng, 2),
-            );
+          distance_km = haversineKm(userLat, userLng, f.lat, f.lng);
         }
 
         return {
@@ -349,12 +374,7 @@ export class FoodRetrievalService {
                 kf.lat !== null &&
                 kf.lng !== null
               ) {
-                distance_km =
-                  111.02 *
-                  Math.sqrt(
-                    Math.pow(kf.lat - userLat, 2) +
-                      Math.pow(kf.lng - userLng, 2),
-                  );
+                distance_km = haversineKm(userLat, userLng, kf.lat, kf.lng);
               }
 
               candidates.push({

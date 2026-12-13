@@ -111,7 +111,7 @@ describe('AiService.chat - response cache', () => {
 
     service = new AiService(
       prisma,
-      {} as any,
+      { getUserEmbedding: jest.fn(() => Promise.resolve(null)) } as any,
       { getEmbedding: jest.fn(() => Promise.resolve([0])) } as any,
       {
         buildUserPrefContext: jest.fn(() => ''),

@@ -1,14 +1,20 @@
 /**
  * Mục đích file này để làm gì: Cung cấp các thao tác tương tác trực tiếp với cơ sở dữ liệu Postgres sử dụng PGVector để lưu trữ và tìm kiếm vector embedding cho món ăn và người dùng.
  * Các file khác hay file này có ý nghĩa như nào: Gọi PrismaService, sử dụng các kiểu từ @prisma/client, và được gọi bởi AiService.
- * Các chức năng đặc biệt: Thực hiện tìm kiếm hỗn hợp (Hybrid Search) bằng cách kết hợp tương đồng cosine ngữ nghĩa vector (0.8), khoảng cách địa lý (0.1), và các điểm thưởng AdminRecommend, Featured (0.05 mỗi loại) trong một raw query SQL duy nhất để xếp hạng tối ưu.
+ * Các chức năng đặc biệt: Thực hiện tìm kiếm hỗn hợp (Hybrid Search) bằng cách trộn vector câu truy vấn (0.8) với vector sở thích người dùng (0.2), tính tương đồng cosine trên chỉ mục HNSW và khoảng cách Haversine trong raw query SQL.
  * Kiến thức, Design Pattern, nguyên tắc (SOLID, OOP...) đang được áp dụng trong file: Hybrid Vector Search, Repository Pattern, PostgreSQL raw query execution, pgvector operations (<=> operator).
  * Các biến, hàm đặc biệt trong file: SearchResult (Interface); hybridSearch(), updateFoodEmbedding(), updateUserEmbedding().
  */
 
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../database/prisma.service';
-import { FoodStatus } from '@prisma/client';
+import { FoodStatus, Prisma } from '@prisma/client';
+import { EARTH_RADIUS_KM } from '../../common/utils/geo.helper';
+
+// Tỷ trọng vector sở thích khi trộn với vector câu truy vấn
+const PREFERENCE_BLEND = 0.2;
+// Đủ lớn để bộ lọc khu vực/danh mục không làm HNSW trả thiếu ứng viên
+const HNSW_EF_SEARCH = 1000;
 
 export interface SearchResult {
   id: number;
@@ -27,6 +33,7 @@ export interface SearchResult {
   embeddingSimilarity: number;
   distance_km: number | null;
   similarity: number;
+  ratingAvg?: number | null;
 }
 
 @Injectable()
@@ -46,22 +53,31 @@ export class VectorRepository {
     categoryFilter: 'FOOD' | 'DRINK' | 'ALL' = 'ALL',
     maxDistanceKm: number | null = null,
     offset = 0,
+    preferenceVector?: number[] | null,
   ): Promise<SearchResult[]> {
-    const vectorStr = `[${vector.join(',')}]`;
+    const queryStr = `[${vector.join(',')}]`;
+    const searchStr = `[${this.blendVectors(vector, preferenceVector).join(',')}]`;
 
-    return this.prisma.$queryRaw<SearchResult[]>`
+    const distanceKm = Prisma.sql`(CASE
+      WHEN CAST(${userLat} AS float) IS NOT NULL AND CAST(${userLng} AS float) IS NOT NULL AND f.lat IS NOT NULL AND f.lng IS NOT NULL
+      THEN ${EARTH_RADIUS_KM} * 2 * asin(least(1, sqrt(
+        power(sin(radians(f.lat - CAST(${userLat} AS float)) / 2), 2) +
+        cos(radians(CAST(${userLat} AS float))) * cos(radians(f.lat)) *
+        power(sin(radians(f.lng - CAST(${userLng} AS float)) / 2), 2))))
+      ELSE null
+    END)`;
+
+    // Trong CTE, ORDER BY trực tiếp trên toán tử <=> để PostgreSQL dùng được chỉ mục HNSW
+    const query = this.prisma.$queryRaw<SearchResult[]>`
       WITH retrieved_foods AS (
         SELECT f.id, f.name, f.price, f.description, f.image, f.tags,
                f.restaurant_id as "restaurantId",
                r.name as "restaurantName", r.address, f.lat, f.lng,
                c.name as "categoryName",
                u.badge_title as "merchantBadge",
-               (1 - (f.embedding <=> CAST(${vectorStr} AS vector))) as "embeddingSimilarity",
-               (CASE 
-                 WHEN CAST(${userLat} AS float) IS NOT NULL AND CAST(${userLng} AS float) IS NOT NULL AND f.lat IS NOT NULL AND f.lng IS NOT NULL
-                 THEN (111.02 * sqrt(power(f.lat - CAST(${userLat} AS float), 2) + power(f.lng - CAST(${userLng} AS float), 2)))
-                 ELSE null
-                END) as "distance_km"
+               (1 - (f.embedding <=> CAST(${queryStr} AS vector))) as "embeddingSimilarity",
+               (1 - (f.embedding <=> CAST(${queryStr} AS vector))) as similarity,
+               ${distanceKm} as "distance_km"
         FROM foods f
         JOIN restaurants r ON f.restaurant_id = r.id
         LEFT JOIN users u ON r.owner_id = u.id
@@ -78,15 +94,38 @@ export class VectorRepository {
             (CAST(${categoryFilter} AS text) = 'DRINK' AND (c.name ILIKE '%uống%' OR c.name ILIKE '%giải khát%' OR c.name ILIKE '%trà%' OR c.name ILIKE '%nước%')) OR
             (CAST(${categoryFilter} AS text) = 'FOOD' AND (c.name IS NULL OR (c.name NOT ILIKE '%uống%' AND c.name NOT ILIKE '%tráng miệng%' AND c.name NOT ILIKE '%giải khát%' AND c.name NOT ILIKE '%nước%' AND c.name NOT ILIKE '%trà%' AND c.name NOT ILIKE '%ăn kèm%')))
           )
+          AND (CAST(${maxDistanceKm} AS float) IS NULL OR ${distanceKm} IS NULL OR ${distanceKm} <= CAST(${maxDistanceKm} AS float))
+        ORDER BY f.embedding <=> CAST(${searchStr} AS vector)
+        LIMIT ${limit}
+        OFFSET ${offset}
       )
-      SELECT id, name, price, description, image, tags, "restaurantId", "restaurantName", address, lat, lng, "categoryName", "merchantBadge", "embeddingSimilarity", "distance_km",
-             "embeddingSimilarity" as similarity
-      FROM retrieved_foods
-      WHERE (CAST(${maxDistanceKm} AS float) IS NULL OR "distance_km" IS NULL OR "distance_km" <= CAST(${maxDistanceKm} AS float))
+      SELECT * FROM retrieved_foods
       ORDER BY similarity DESC
-      LIMIT ${limit}
-      OFFSET ${offset}
     `;
+
+    const [, rows] = await this.prisma.$transaction([
+      this.prisma.$executeRawUnsafe(
+        `SET LOCAL hnsw.ef_search = ${HNSW_EF_SEARCH}`,
+      ),
+      query,
+    ]);
+    return rows;
+  }
+
+  async getUserEmbedding(userId: number): Promise<number[] | null> {
+    const rows = await this.prisma.$queryRaw<{ embedding: string }[]>`
+      SELECT embedding::text as embedding FROM user_profiles
+      WHERE user_id = ${userId} AND embedding IS NOT NULL
+    `;
+    return rows.length > 0 ? (JSON.parse(rows[0].embedding) as number[]) : null;
+  }
+
+  private blendVectors(query: number[], preference?: number[] | null) {
+    if (!preference || preference.length !== query.length) return query;
+    return query.map(
+      (value, i) =>
+        (1 - PREFERENCE_BLEND) * value + PREFERENCE_BLEND * preference[i],
+    );
   }
 
   async updateFoodEmbedding(foodId: number, vector: number[]) {
