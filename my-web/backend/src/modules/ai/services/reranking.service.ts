@@ -7,6 +7,7 @@ import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { SearchResult } from '../vector.repository';
 import { DialogueState } from '../interfaces/dialogue-state.interface';
+import { mentionsPregnancy } from '../utils/vi-match';
 import { AI_PARAMETERS } from '../constants/ai-parameters.constant';
 import { BusinessRuleEngineService } from './business-rule-engine.service';
 import { FoodKnowledgeService } from './food-knowledge.service';
@@ -886,11 +887,7 @@ export class RerankingService {
 
       // 8.8. Xử lý Persona thích ứng theo đối tượng người dùng
       const persona = state.slots.persona;
-      if (
-        persona === 'PREGNANT' ||
-        msgText.includes('bầu') ||
-        msgText.includes('mang thai')
-      ) {
+      if (persona === 'PREGNANT' || mentionsPregnancy(msgText)) {
         const isRawOrCold =
           foodNameLower.includes('sushi') ||
           foodNameLower.includes('sashimi') ||

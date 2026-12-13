@@ -5,6 +5,7 @@
 
 import { Injectable, Logger } from '@nestjs/common';
 import { AI_RULES } from '../constants/ai-rules.constant';
+import { hasPhrase, mentionsPregnancy } from '../utils/vi-match';
 import {
   expandAllergens,
   stripVietnameseDiacritics,
@@ -79,15 +80,13 @@ export class FoodKnowledgeService {
       specialNotes.includes('bầu') ||
       specialNotes.includes('mang thai') ||
       specialNotes.includes('thai kỳ') ||
-      msgRaw.includes('bầu') ||
-      msgRaw.includes('mang thai') ||
-      msgRaw.includes('có thai');
+      mentionsPregnancy(msgRaw);
 
     if (isPregnant) {
       const hazardOrgans = AI_RULES.HEALTH_HAZARDS.PREGNANT_ORGAN_AND_RAW;
       const isOrganOrRaw = hazardOrgans.triggers.some((tr) => {
         const trNorm = stripVietnameseDiacritics(tr);
-        return msgRaw.includes(tr) || msgNormalized.includes(trNorm);
+        return hasPhrase(msgRaw, [tr, trNorm]);
       });
       if (isOrganOrRaw) {
         return {
@@ -102,7 +101,7 @@ export class FoodKnowledgeService {
         AI_RULES.HEALTH_HAZARDS.PREGNANT_UTERINE_CONTRACTION;
       const isUterine = hazardUterine.triggers.some((tr) => {
         const trNorm = stripVietnameseDiacritics(tr);
-        return msgRaw.includes(tr) || msgNormalized.includes(trNorm);
+        return hasPhrase(msgRaw, [tr, trNorm]);
       });
       if (isUterine) {
         return {
@@ -156,7 +155,7 @@ export class FoodKnowledgeService {
       const hazardStomach = AI_RULES.HEALTH_HAZARDS.STOMACH_ULCER_SPICY;
       const isSpicy = hazardStomach.triggers.some((tr) => {
         const trNorm = stripVietnameseDiacritics(tr);
-        return msgRaw.includes(tr) || msgNormalized.includes(trNorm);
+        return hasPhrase(msgRaw, [tr, trNorm]);
       });
       if (isSpicy) {
         return {
@@ -179,7 +178,7 @@ export class FoodKnowledgeService {
       const hazardDiabetic = AI_RULES.HEALTH_HAZARDS.DIABETIC_HIGH_SUGAR;
       const isSweet = hazardDiabetic.triggers.some((tr) => {
         const trNorm = stripVietnameseDiacritics(tr);
-        return msgRaw.includes(tr) || msgNormalized.includes(trNorm);
+        return hasPhrase(msgRaw, [tr, trNorm]);
       });
       if (isSweet) {
         return {
@@ -203,7 +202,7 @@ export class FoodKnowledgeService {
       const hazardGout = AI_RULES.HEALTH_HAZARDS.GOUT_HIGH_PURINE;
       const isPurine = hazardGout.triggers.some((tr) => {
         const trNorm = stripVietnameseDiacritics(tr);
-        return msgRaw.includes(tr) || msgNormalized.includes(trNorm);
+        return hasPhrase(msgRaw, [tr, trNorm]);
       });
       if (isPurine) {
         return {
@@ -228,7 +227,7 @@ export class FoodKnowledgeService {
       const hazardCold = AI_RULES.HEALTH_HAZARDS.FEVER_COLD_IRRITATION;
       const isColdFood = hazardCold.triggers.some((tr) => {
         const trNorm = stripVietnameseDiacritics(tr);
-        return msgRaw.includes(tr) || msgNormalized.includes(trNorm);
+        return hasPhrase(msgRaw, [tr, trNorm]);
       });
       if (isColdFood) {
         return {

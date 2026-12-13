@@ -61,7 +61,6 @@ export const AI_PARAMETERS = {
       DATE: [
         'người yêu',
         'hẹn hò',
-        'ghẹ',
         'bồ',
         'crush',
         'bạn gái',
@@ -77,6 +76,7 @@ export const AI_PARAMETERS = {
         'công ty',
         'hội nhóm',
         'cơ quan',
+        'phòng ban',
       ],
     } as Record<string, string[]>,
     mobility: {

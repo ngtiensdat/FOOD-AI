@@ -34,7 +34,6 @@ export const AI_RULES = {
       DATE: [
         'người yêu',
         'hẹn hò',
-        'ghẹ',
         'bồ',
         'crush',
         'bạn gái',
@@ -50,6 +49,7 @@ export const AI_RULES = {
         'công ty',
         'hội nhóm',
         'cơ quan',
+        'phòng ban',
       ],
     },
     mobility: {

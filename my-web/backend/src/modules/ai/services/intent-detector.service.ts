@@ -11,6 +11,41 @@ import { SlotExtractionResult } from '../interfaces/dialogue-state.interface';
 import { RedisService } from '../../../common/redis/redis.service';
 import { LangchainService } from './langchain.service';
 import * as crypto from 'crypto';
+import { SlotExtractorService } from './slot-extractor.service';
+import { hasExactWord, hasPhrase } from '../utils/vi-match';
+
+// Tín hiệu dùng cho đường tắt. Từ đơn giữ nguyên dấu ("mưa" khác "mua", "gần" khác "gan")
+const NEARBY_WORDS = ['gần', 'quanh'];
+const NEARBY_PHRASES = ['gần đây', 'gần nhất', 'xung quanh', 'quanh đây'];
+const CHEAP_WORDS = ['rẻ'];
+const CHEAP_PHRASES = ['giá rẻ', 'bình dân', 'tiết kiệm', 'giá sinh viên'];
+const HEALTH_PHRASES = [
+  'giảm cân',
+  'eat clean',
+  'ít calo',
+  'ít béo',
+  'low carb',
+  'keto',
+  'healthy',
+  'lành mạnh',
+  'bổ dưỡng',
+  'dinh dưỡng',
+  'dưỡng sinh',
+  'tốt cho sức khỏe',
+];
+const WEATHER_WORDS = ['mưa', 'rét', 'lạnh', 'nắng'];
+const WEATHER_PHRASES = [
+  'trời nóng',
+  'trời lạnh',
+  'trời mưa',
+  'trời nắng',
+  'nắng nóng',
+  'nóng bức',
+  'oi bức',
+  'giải nhiệt',
+  'thanh mát',
+  'ấm bụng',
+];
 
 interface ParsedIntentResponse {
   needs?: Record<string, number>;
@@ -26,6 +61,7 @@ export class IntentDetectorService {
   constructor(
     private readonly redisService: RedisService,
     private readonly langchainService: LangchainService,
+    private readonly slotExtractor: SlotExtractorService,
   ) {}
 
   private normalizeSlotArray(val: unknown): string[] | undefined {
@@ -48,6 +84,44 @@ export class IntentDetectorService {
     return undefined;
   }
 
+  /** Suy ý định từ tín hiệu trong câu, cùng thứ tự ưu tiên với nhánh gọi mô hình. */
+  private detectLocalIntent(message: string): {
+    intent: FoodIntent;
+    needs: Record<string, number>;
+  } {
+    const local = this.slotExtractor.extractSlotsLocally(message);
+    const has = (words: string[], phrases: string[]) =>
+      hasExactWord(message, words) || hasPhrase(message, phrases);
+    const rules: Array<[boolean, FoodIntent, string]> = [
+      [has(NEARBY_WORDS, NEARBY_PHRASES), FoodIntent.FIND_NEARBY, 'distance'],
+      [
+        local.budget !== undefined || has(CHEAP_WORDS, CHEAP_PHRASES),
+        FoodIntent.FIND_BY_BUDGET,
+        'price',
+      ],
+      [hasPhrase(message, HEALTH_PHRASES), FoodIntent.HEALTHY_FOOD, 'health'],
+      [!!local.emotion, FoodIntent.EMOTION_BASED, 'emotion'],
+      [
+        has(WEATHER_WORDS, WEATHER_PHRASES),
+        FoodIntent.WEATHER_BASED,
+        'weather',
+      ],
+      [!!local.cuisineType, FoodIntent.FIND_BY_CUISINE, 'cuisine'],
+    ];
+    const matched = rules.filter(([hit]) => hit);
+    const needs: Record<string, number> = {
+      cuisine: 0.8,
+      distance: 0.7,
+      price: 0.6,
+      weather: 0.6,
+    };
+    for (const [, , need] of matched) needs[need] = 0.9;
+    return {
+      intent: matched[0]?.[1] ?? FoodIntent.RECOMMEND_FOOD,
+      needs,
+    };
+  }
+
   async detectIntentAndSlots(message: string): Promise<{
     intent: FoodIntent;
     slots: SlotExtractionResult;
@@ -57,7 +131,7 @@ export class IntentDetectorService {
   }> {
     const normalized = message.toLowerCase().trim();
     const hash = crypto.createHash('sha256').update(normalized).digest('hex');
-    const cacheKey = `intent:cache:v1:${hash}`;
+    const cacheKey = `intent:cache:v2:${hash}`;
 
     try {
       const cached = await this.redisService.get(cacheKey);
@@ -102,10 +176,11 @@ export class IntentDetectorService {
         normalized.includes('tầm giá'));
 
     if (isCommonFoodQuery) {
+      const { intent, needs } = this.detectLocalIntent(message);
       const fastResult = {
-        intent: FoodIntent.RECOMMEND_FOOD,
+        intent,
         slots: {},
-        needs: { cuisine: 0.8, distance: 0.7, price: 0.6, weather: 0.6 },
+        needs,
         searchQuery: message,
         reasoning:
           'Fast-path local intent detection (<1ms) per Appendix benchmark',
@@ -120,7 +195,7 @@ export class IntentDetectorService {
         this.logger.warn(`Failed to write fast-path intent to cache: ${err}`);
       }
       this.logger.log(
-        `[Fast-path] Intent detected: RECOMMEND_FOOD for "${message}" in 0.1ms`,
+        `[Fast-path] Intent detected: ${intent} for "${message}"`,
       );
       return fastResult;
     }
