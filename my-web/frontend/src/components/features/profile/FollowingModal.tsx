@@ -119,7 +119,7 @@ export const FollowingModal = ({
                           fallbackClassName="!bg-transparent"
                         />
                         <div>
-                          <h5 className="text-body font-bold text-gray-800 dark:text-gray-200 hover:text-primary transition-colors">
+                          <h5 className="text-body font-bold text-gray-800 dark:text-slate-200 hover:text-primary transition-colors">
                             {userName}
                           </h5>
                           <p className="text-mini text-gray-400 dark:text-gray-400 font-medium">
@@ -156,7 +156,7 @@ export const FollowingModal = ({
                           fallbackClassName="!bg-transparent"
                         />
                         <div>
-                          <h5 className="text-body font-bold text-gray-800 dark:text-gray-200 hover:text-primary transition-colors">
+                          <h5 className="text-body font-bold text-gray-800 dark:text-slate-200 hover:text-primary transition-colors">
                             {restaurantItem.name}
                           </h5>
                           {restaurantItem.mapUrl ? (

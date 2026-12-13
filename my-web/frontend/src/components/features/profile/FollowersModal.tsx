@@ -111,7 +111,7 @@ export const FollowersModal = ({
                     fallbackClassName="!bg-transparent"
                   />
                   <div>
-                    <h4 className="text-body font-extrabold text-gray-800 dark:text-gray-200 hover:text-primary transition-colors">
+                    <h4 className="text-body font-extrabold text-gray-800 dark:text-slate-200 hover:text-primary transition-colors">
                       {userName}
                     </h4>
                     <p className="text-mini text-gray-400 dark:text-gray-400 font-medium">

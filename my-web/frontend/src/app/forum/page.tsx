@@ -532,7 +532,7 @@ export default function ForumPage() {
                                 <Avatar src={item.profile?.avatar} name={item.name} size={32} />
 
                                 <div className="min-w-0 flex-1">
-                                  <h4 className="font-bold text-gray-800 dark:text-gray-100 truncate text-xs leading-snug">
+                                  <h4 className="font-bold text-gray-800 dark:text-slate-100 truncate text-xs leading-snug">
                                     {item.name}
                                   </h4>
                                   <div className="flex items-center gap-1.5 text-[10px] text-gray-400 font-medium">

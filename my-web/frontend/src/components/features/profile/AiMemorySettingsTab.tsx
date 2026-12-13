@@ -397,7 +397,7 @@ export const AiMemorySettingsTab = () => {
             variant="outline"
             size="sm"
             onClick={fetchMemory}
-            className="flex items-center gap-1.5 text-xs text-gray-600 dark:text-gray-300"
+            className="flex items-center gap-1.5 text-xs text-gray-600 dark:text-slate-300"
           >
             <RefreshCw size={14} />
             Làm mới
@@ -438,7 +438,7 @@ export const AiMemorySettingsTab = () => {
           <div className="w-14 h-14 mx-auto mb-3 bg-gray-100 dark:bg-slate-800 rounded-full flex items-center justify-center text-2xl">
             🧠
           </div>
-          <h4 className="text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">
+          <h4 className="text-sm font-bold text-gray-700 dark:text-slate-300 mb-1">
             Bộ nhớ AI đang trống
           </h4>
           <p className="text-xs text-gray-400 dark:text-gray-500 max-w-md mx-auto">
@@ -643,7 +643,7 @@ export const AiMemorySettingsTab = () => {
             ) : (
               <div className="pt-1">
                 <div className="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-teal-200 dark:border-teal-900/60 shadow-sm flex items-center justify-between gap-3">
-                  <p className="text-xs font-semibold text-gray-700 dark:text-gray-200">
+                  <p className="text-xs font-semibold text-gray-700 dark:text-slate-200">
                     &ldquo;{prefs.specialNotes}&rdquo;
                   </p>
                   <Button

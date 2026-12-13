@@ -424,7 +424,7 @@ export function FeatureSearchModal({ isOpen, onClose, onSelectTab }: FeatureSear
                     setQuery('');
                     inputRef.current?.focus();
                   }}
-                  className="p-1 rounded-full text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors mr-2 cursor-pointer"
+                  className="p-1 rounded-full text-gray-400 hover:text-gray-600 dark:hover:text-slate-200 transition-colors mr-2 cursor-pointer"
                 >
                   <X size={18} />
                 </button>

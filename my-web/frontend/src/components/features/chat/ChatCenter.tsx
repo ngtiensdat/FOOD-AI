@@ -7,6 +7,9 @@ import { Button } from '@/components/base/Button';
 import { Input } from '@/components/base/Input';
 import { toast } from '@/store/useToastStore';
 import { motion, AnimatePresence } from 'framer-motion';
+import { AiMessengerBox } from './AiMessengerBox';
+import { SafeImage } from '@/components/base/SafeImage';
+import { LABELS } from '@/constants/labels';
 
 interface ChatCenterProps {
   userId: number;
@@ -23,6 +26,7 @@ export const ChatCenter = ({ userId, isOpen, onClose, onOpen }: ChatCenterProps)
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [messageText, setMessageText] = useState('');
   const [minimizedUnreadCount, setMinimizedUnreadCount] = useState(0);
+  const [isAiOpen, setIsAiOpen] = useState(false);
   
   // Search & Group states
   const [searchQuery, setSearchQuery] = useState('');
@@ -303,23 +307,17 @@ export const ChatCenter = ({ userId, isOpen, onClose, onOpen }: ChatCenterProps)
     <AnimatePresence>
       {/* 1. SIDE-IN LIST DRAWER - Only open if isOpen is true AND no active conversation is selected */}
       {isOpen && !selectedConversation && (
-        <div className="fixed inset-0 z-50 flex justify-end">
-          {/* Backdrop overlay */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={onClose}
-            className="fixed inset-0 bg-black/40 backdrop-blur-sm"
-          />
+        <div className="fixed inset-0 z-50">
+          {/* Lớp trong suốt: bấm ra ngoài để đóng, không làm mờ trang */}
+          <div onClick={onClose} className="fixed inset-0" />
 
-          {/* Drawer container */}
+          {/* Khung danh sách nhỏ kiểu Messenger */}
           <motion.div
-            initial={{ x: '100%' }}
-            animate={{ x: 0 }}
-            exit={{ x: '100%' }}
-            transition={{ type: 'tween', duration: 0.35 }}
-            className="w-full max-w-md bg-white dark:bg-slate-950 h-full shadow-2xl relative z-10 flex flex-col rounded-l-3xl border-l border-gray-100 dark:border-slate-900"
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.15 }}
+            className="absolute top-16 md:top-[84px] right-2 md:right-4 w-[calc(100vw-1rem)] max-w-[360px] h-[min(480px,calc(100vh-10rem))] bg-white dark:bg-slate-950 shadow-2xl flex flex-col rounded-2xl overflow-hidden border border-gray-200 dark:border-slate-800"
           >
             {/* Header Area */}
             <div className="p-4 border-b border-gray-50 dark:border-slate-900 flex items-center justify-between bg-gray-50/50 dark:bg-slate-900/30">
@@ -487,8 +485,27 @@ export const ChatCenter = ({ userId, isOpen, onClose, onOpen }: ChatCenterProps)
 
                   {/* Conversations list area */}
                   <div className="flex-1 overflow-y-auto divide-y divide-gray-50/60 dark:divide-slate-900/60 custom-scrollbar bg-slate-50/10">
+                    {activeSubTab === 'inbox' && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedConversation(null);
+                          setIsAiOpen(true);
+                          onClose();
+                        }}
+                        className="w-full p-3.5 flex items-center gap-3.5 text-left hover:bg-gray-50 dark:hover:bg-slate-900/40 cursor-pointer"
+                      >
+                        <span className="relative w-[38px] h-[38px] rounded-full overflow-hidden shrink-0 bg-white border border-orange-100">
+                          <SafeImage src="/logo.png" alt="" fill sizes="38px" className="object-contain p-1" />
+                        </span>
+                        <span className="min-w-0">
+                          <span className="block text-xs font-bold text-gray-800 dark:text-white truncate">{LABELS.COMMON.AI_ASSISTANT_NAME}</span>
+                          <span className="block text-[11px] text-gray-500 dark:text-slate-400 truncate">{LABELS.AI_MESSENGER.PREVIEW}</span>
+                        </span>
+                      </button>
+                    )}
                     {conversations.length === 0 ? (
-                      <div className="text-center py-20 text-gray-400 space-y-2">
+                      <div className="text-center py-10 text-gray-400 space-y-2">
                         <Inbox className="mx-auto text-gray-300 dark:text-slate-700" size={36} />
                         <p className="text-xs font-bold">Không có cuộc trò chuyện nào</p>
                       </div>
@@ -502,6 +519,7 @@ export const ChatCenter = ({ userId, isOpen, onClose, onOpen }: ChatCenterProps)
                           <div
                             key={conv.id}
                             onClick={() => {
+                              setIsAiOpen(false);
                               setSelectedConversation(conv);
                               onClose(); // Hide list drawer, open small floating box instead!
                             }}
@@ -545,13 +563,24 @@ export const ChatCenter = ({ userId, isOpen, onClose, onOpen }: ChatCenterProps)
         </div>
       )}
 
+      {isAiOpen && (
+        <AiMessengerBox
+          key="ai-messenger"
+          onBack={() => {
+            setIsAiOpen(false);
+            onOpen();
+          }}
+          onClose={() => setIsAiOpen(false)}
+        />
+      )}
+
       {/* 2. FLOATING ACTIVE CHAT BOX - If isOpen is true AND selectedConversation is NOT null */}
       {isOpen && selectedConversation && (
         <motion.div
           initial={{ y: 200, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: 200, opacity: 0 }}
-          className="fixed bottom-0 right-12 md:right-24 z-50 w-80 sm:w-96 h-[460px] bg-white dark:bg-slate-950 shadow-2xl rounded-t-[20px] border border-gray-250 dark:border-slate-800 flex flex-col overflow-hidden animate-in slide-in-from-bottom duration-300"
+          className="fixed bottom-0 right-2 md:right-20 z-50 w-[328px] max-w-[calc(100vw-1rem)] h-[min(440px,calc(100vh-6rem))] bg-white dark:bg-slate-950 shadow-2xl rounded-t-[20px] border border-gray-250 dark:border-slate-800 flex flex-col overflow-hidden animate-in slide-in-from-bottom duration-300"
         >
           {/* Header Area (Messenger styling) */}
           <div className="p-3 border-b border-gray-150 dark:border-slate-800 flex items-center justify-between bg-primary text-white shrink-0">

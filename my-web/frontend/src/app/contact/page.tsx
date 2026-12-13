@@ -70,7 +70,7 @@ export default function ContactPage() {
                 </div>
                 <div>
                   <p className="text-xs text-gray-400 font-bold uppercase tracking-wider">{LABELS.CONTACT_PAGE.CONTACT_PERSON_LABEL}</p>
-                  <p className="text-sm font-bold text-gray-700 dark:text-gray-200">{LABELS.CONTACT_PAGE.CONTACT_PERSON}</p>
+                  <p className="text-sm font-bold text-gray-700 dark:text-slate-200">{LABELS.CONTACT_PAGE.CONTACT_PERSON}</p>
                 </div>
               </div>
 
@@ -80,7 +80,7 @@ export default function ContactPage() {
                 </div>
                 <div>
                   <p className="text-xs text-gray-400 font-bold uppercase tracking-wider">{LABELS.CONTACT_PAGE.OFFICE_LABEL}</p>
-                  <p className="text-sm font-bold text-gray-700 dark:text-gray-200">{LABELS.CONTACT_PAGE.OFFICE_VAL}</p>
+                  <p className="text-sm font-bold text-gray-700 dark:text-slate-200">{LABELS.CONTACT_PAGE.OFFICE_VAL}</p>
                 </div>
               </div>
 
@@ -90,7 +90,7 @@ export default function ContactPage() {
                 </div>
                 <div>
                   <p className="text-xs text-gray-400 font-bold uppercase tracking-wider">{LABELS.CONTACT_PAGE.PHONE_LABEL}</p>
-                  <p className="text-sm font-bold text-gray-700 dark:text-gray-200">{LABELS.CONTACT_PAGE.PHONE_VAL}</p>
+                  <p className="text-sm font-bold text-gray-700 dark:text-slate-200">{LABELS.CONTACT_PAGE.PHONE_VAL}</p>
                 </div>
               </div>
 
@@ -100,7 +100,7 @@ export default function ContactPage() {
                 </div>
                 <div>
                   <p className="text-xs text-gray-400 font-bold uppercase tracking-wider">{LABELS.CONTACT_PAGE.EMAIL_LABEL}</p>
-                  <p className="text-sm font-bold text-gray-700 dark:text-gray-200">{LABELS.CONTACT_PAGE.EMAIL_VAL}</p>
+                  <p className="text-sm font-bold text-gray-700 dark:text-slate-200">{LABELS.CONTACT_PAGE.EMAIL_VAL}</p>
                 </div>
               </div>
             </div>

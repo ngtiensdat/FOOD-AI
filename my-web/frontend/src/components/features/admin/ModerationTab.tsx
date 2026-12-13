@@ -204,7 +204,7 @@ export const ModerationTab = () => {
                       <td className="py-5 px-6 max-w-sm">
                         <div className="flex gap-2 items-start">
                           <AlertTriangle size={14} className="text-amber-500 shrink-0 mt-0.5 animate-pulse" />
-                          <span className="text-gray-800 dark:text-gray-200 leading-relaxed">{report.content}</span>
+                          <span className="text-gray-800 dark:text-slate-200 leading-relaxed">{report.content}</span>
                         </div>
                       </td>
                       <td className="py-5 px-6 text-right">

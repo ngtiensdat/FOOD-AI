@@ -98,7 +98,7 @@ export const FoodSelectAutocomplete: React.FC<FoodSelectAutocompleteProps> = ({
               type="button"
               variant="none"
               size="none"
-              className="w-full text-left px-4 py-2 text-sm text-gray-800 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-slate-800 transition-colors flex items-center gap-3"
+              className="w-full text-left px-4 py-2 text-sm text-gray-800 dark:text-slate-200 hover:bg-gray-50 dark:hover:bg-slate-800 transition-colors flex items-center gap-3"
               onClick={() => {
                 onSelectFood(f.id.toString(), f.name, f.image);
                 setSearch(f.name);

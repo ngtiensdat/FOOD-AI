@@ -12,6 +12,7 @@ import {
   X
 } from 'lucide-react';
 import { useAiChat } from '@/hooks/useAiChat';
+import { useRememberedSize } from '@/hooks/useRememberedSize';
 import { LABELS } from '@/constants/labels';
 import { SafeImage } from '@/components/base/SafeImage';
 import { Button } from '@/components/base/Button';
@@ -66,9 +67,10 @@ export function AiChatWindow({ onViewDetail, initialMessage, onResetChat }: AiCh
   } = useAiChat({ initialMessage, onResetChat });
 
   const [isSettingsOpen, setIsSettingsOpen] = React.useState(false);
+  const boxRef = useRememberedSize<HTMLDivElement>('aiChatWindowSize');
 
   return (
-    <div className="w-full max-w-4xl mx-auto flex h-[650px] rounded-3xl bg-white dark:bg-slate-950 border border-orange-100 dark:border-slate-800 shadow-2xl overflow-hidden glass relative text-left font-outfit [&_input]:text-left [&_input]:font-outfit [&_button]:font-outfit [&_select]:font-outfit [&_textarea]:font-outfit">
+    <div ref={boxRef} className="w-[720px] max-w-[calc(100vw-1rem)] min-w-[min(360px,calc(100vw-1rem))] h-[560px] min-h-[min(420px,85vh)] max-h-[85vh] resize pb-3 flex rounded-3xl bg-white dark:bg-slate-950 border border-orange-100 dark:border-slate-800 shadow-2xl overflow-hidden glass relative text-left font-outfit [&_input]:text-left [&_input]:font-outfit [&_button]:font-outfit [&_select]:font-outfit [&_textarea]:font-outfit">
       
       {/* Sidebar tương tự Chat GPT */}
       <ChatSidebar
@@ -88,7 +90,7 @@ export function AiChatWindow({ onViewDetail, initialMessage, onResetChat }: AiCh
       <div className="flex-1 flex flex-col h-full overflow-hidden relative">
         
         {/* Header của Khung Chat */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-orange-100 dark:border-slate-800 bg-orange-50/40 dark:bg-slate-900/30 backdrop-blur-md z-10 shrink-0">
+        <div data-drag-handle className="cursor-move select-none touch-none flex items-center justify-between px-6 py-4 border-b border-orange-100 dark:border-slate-800 bg-orange-50/40 dark:bg-slate-900/30 backdrop-blur-md z-10 shrink-0">
           <div className="flex items-center gap-3">
             {!isSidebarOpen && (
               <Button
