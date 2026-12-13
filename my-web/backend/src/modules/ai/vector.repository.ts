@@ -15,6 +15,14 @@ import { EARTH_RADIUS_KM } from '../../common/utils/geo.helper';
 const PREFERENCE_BLEND = 0.2;
 // Đủ lớn để bộ lọc khu vực/danh mục không làm HNSW trả thiếu ứng viên
 const HNSW_EF_SEARCH = 1000;
+// Vài nghìn món thì PostgreSQL tự chọn quét tuần tự, nên phải tắt các đường quét đó để dùng HNSW.
+// iterative_scan cho chỉ mục quét tiếp khi bộ lọc hẹp chưa đủ số món. Chỉ có hiệu lực trong giao dịch.
+const VECTOR_SEARCH_SETTINGS = `SELECT
+  set_config('hnsw.ef_search', '${HNSW_EF_SEARCH}', true),
+  set_config('hnsw.iterative_scan', 'relaxed_order', true),
+  set_config('enable_seqscan', 'off', true),
+  set_config('enable_bitmapscan', 'off', true),
+  set_config('enable_sort', 'off', true)`;
 
 export interface SearchResult {
   id: number;
@@ -54,6 +62,7 @@ export class VectorRepository {
     maxDistanceKm: number | null = null,
     offset = 0,
     preferenceVector?: number[] | null,
+    maxPrice: number | null = null,
   ): Promise<SearchResult[]> {
     const queryStr = `[${vector.join(',')}]`;
     const searchStr = `[${this.blendVectors(vector, preferenceVector).join(',')}]`;
@@ -95,6 +104,7 @@ export class VectorRepository {
             (CAST(${categoryFilter} AS text) = 'FOOD' AND (c.name IS NULL OR (c.name NOT ILIKE '%uống%' AND c.name NOT ILIKE '%tráng miệng%' AND c.name NOT ILIKE '%giải khát%' AND c.name NOT ILIKE '%nước%' AND c.name NOT ILIKE '%trà%' AND c.name NOT ILIKE '%ăn kèm%')))
           )
           AND (CAST(${maxDistanceKm} AS float) IS NULL OR ${distanceKm} IS NULL OR ${distanceKm} <= CAST(${maxDistanceKm} AS float))
+          AND (CAST(${maxPrice} AS float) IS NULL OR f.price <= CAST(${maxPrice} AS float))
         ORDER BY f.embedding <=> CAST(${searchStr} AS vector)
         LIMIT ${limit}
         OFFSET ${offset}
@@ -104,9 +114,7 @@ export class VectorRepository {
     `;
 
     const [, rows] = await this.prisma.$transaction([
-      this.prisma.$executeRawUnsafe(
-        `SET LOCAL hnsw.ef_search = ${HNSW_EF_SEARCH}`,
-      ),
+      this.prisma.$executeRawUnsafe(VECTOR_SEARCH_SETTINGS),
       query,
     ]);
     return rows;

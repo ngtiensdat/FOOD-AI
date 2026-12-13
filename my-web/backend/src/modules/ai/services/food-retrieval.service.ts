@@ -63,6 +63,8 @@ export class FoodRetrievalService {
     message?: string,
     offset = 0,
     preferenceVector?: number[] | null,
+    maxPrice: number | null = null,
+    limit = RETRIEVAL_TOP_K,
   ): Promise<SearchResult[]> {
     const dbDistrict =
       district && district !== 'Vị trí GPS hiện tại' ? district : undefined;
@@ -217,13 +219,14 @@ export class FoodRetrievalService {
       userVector,
       userLat,
       userLng,
-      RETRIEVAL_TOP_K,
+      limit,
       dbCity,
       dbDistrict,
       categoryFilter,
       maxDistanceKm,
       offset,
       preferenceVector,
+      maxPrice,
     );
 
     // 2. Fallback 1: Nationwide RAG Search (Bypass city/district if local yields empty)
@@ -235,13 +238,14 @@ export class FoodRetrievalService {
         userVector,
         userLat,
         userLng,
-        RETRIEVAL_TOP_K,
+        limit,
         undefined,
         undefined,
         categoryFilter,
         maxDistanceKm,
         offset,
         preferenceVector,
+        maxPrice,
       );
     }
 
