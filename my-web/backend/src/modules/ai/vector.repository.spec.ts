@@ -31,4 +31,17 @@ describe('VectorRepository.hybridSearch', () => {
   it('giữ nguyên vector câu hỏi khi người dùng chưa có vector sở thích', async () => {
     expect(await run(null)).not.toContain('0.8');
   });
+
+  it('bật chỉ mục HNSW và quét tiếp trong cùng giao dịch', async () => {
+    const executeRaw = jest.fn();
+    const prisma = {
+      $queryRaw: jest.fn(),
+      $executeRawUnsafe: executeRaw,
+      $transaction: jest.fn().mockResolvedValue([0, []]),
+    };
+    await new VectorRepository(prisma as any).hybridSearch([1, 0]);
+    const calls = executeRaw.mock.calls as string[][];
+    expect(calls[0][0]).toContain("'enable_seqscan', 'off', true");
+    expect(calls[0][0]).toContain("'hnsw.iterative_scan', 'relaxed_order'");
+  });
 });
