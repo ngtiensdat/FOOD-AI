@@ -15,7 +15,6 @@ import { PrismaService } from '../../database/prisma.service';
 import { RetryQueueService } from '../../common/services/retry-queue.service';
 import { VectorRepository, SearchResult } from './vector.repository';
 import { UserRole, MessageRole } from '@prisma/client';
-import * as crypto from 'crypto';
 
 export interface ConversationMetadata {
   title?: string;
@@ -45,23 +44,6 @@ const CONVERSATION_LOCK_RETRIES = 10;
 const CONVERSATION_LOCK_RETRY_DELAY_MS = 150;
 const SLOT_FILL_MAX_MESSAGES = 3;
 const FALLBACK_SUGGESTIONS_COUNT = 2;
-
-const VOLATILE_CONTEXT_KEYWORDS = [
-  'mấy giờ',
-  'giờ rồi',
-  'giờ chưa',
-  'ngày mấy',
-  'hôm nay ngày',
-  'thứ mấy',
-  'thời tiết',
-  'nhiệt độ',
-  'trời mưa',
-  'có mưa',
-];
-
-function isVolatileContextQuery(lowercaseMsg: string): boolean {
-  return VOLATILE_CONTEXT_KEYWORDS.some((kw) => lowercaseMsg.includes(kw));
-}
 
 function formatVietnamDateTimeStr(
   currentHour?: number,
@@ -107,6 +89,7 @@ import { AiLearningService } from './services/ai-learning.service';
 import { WeatherService, WeatherData } from './services/weather.service';
 import { SlotExtractorService } from './services/slot-extractor.service';
 import { VectorSyncService } from './services/vector-sync.service';
+import { ChatResponseCacheService } from './services/chat-response-cache.service';
 
 @Injectable()
 export class AiService implements OnModuleInit {
@@ -129,6 +112,7 @@ export class AiService implements OnModuleInit {
     private readonly slotExtractor: SlotExtractorService,
     private readonly retryQueueService: RetryQueueService,
     private readonly vectorSyncService: VectorSyncService,
+    private readonly responseCache: ChatResponseCacheService,
   ) {}
 
   onModuleInit() {
@@ -296,44 +280,7 @@ export class AiService implements OnModuleInit {
       });
     }
 
-    // 2.3. SHA-256 Response Cache trên Redis (Chứng minh Bảng 3.2.3: Cache Hit < 200ms)
-    const lowercaseMsg = cleanMessage.toLowerCase().trim();
-    const skipResponseCache = isVolatileContextQuery(lowercaseMsg);
-    const queryHash = crypto
-      .createHash('sha256')
-      .update(lowercaseMsg)
-      .digest('hex');
-    const responseCacheKey = `chat:full_response:v3:${queryHash}`;
-
-    if (!skipResponseCache) {
-      try {
-        const cachedResponse = await this.redisService.get(responseCacheKey);
-        if (cachedResponse) {
-          this.logger.log(
-            `[Cache HIT] Phản hồi tức thì qua Redis SHA-256 cho: "${cleanMessage}"`,
-          );
-          const parsedCached = JSON.parse(cachedResponse);
-          if (conversation) {
-            await this.stateManager.saveMessage(
-              conversation.id,
-              MessageRole.USER,
-              cleanMessage,
-            );
-            await this.stateManager.saveMessage(
-              conversation.id,
-              MessageRole.AI,
-              parsedCached.reply,
-            );
-          }
-          if (parsedCached?.reply) {
-            streamCallbacks?.onToken(parsedCached.reply);
-          }
-          return parsedCached;
-        }
-      } catch (err) {
-        this.logger.warn(`Lỗi đọc Redis response cache: ${err}`);
-      }
-    }
+    const lowercaseMsg = cleanMessage.toLowerCase();
 
     // 2.5 Local Fallback cho các tin nhắn đơn giản (greetings/thanks) để tránh chi phí OpenAI
     const greetings = [
@@ -402,13 +349,6 @@ export class AiService implements OnModuleInit {
     );
 
     try {
-      // 4. Save User Message
-      await this.stateManager.saveMessage(
-        conversation.id,
-        MessageRole.USER,
-        cleanMessage,
-      );
-
       // Load Dialogue State
       const currentState = await this.stateManager.loadOrCreateState(
         conversation.id,
@@ -417,6 +357,7 @@ export class AiService implements OnModuleInit {
       );
 
       let savedPrefs: Record<string, any> = {};
+      let isProfileLoaded = false;
 
       // Pre-load persistent profile preferences into dialogue state if user
       if (user.role === UserRole.CUSTOMER) {
@@ -426,6 +367,7 @@ export class AiService implements OnModuleInit {
             select: { preferences: true },
           });
           savedPrefs = (userProfile?.preferences as Record<string, any>) || {};
+          isProfileLoaded = true;
           const currentSlots = currentState.slots || {};
 
           const mergedAllergies = Array.from(
@@ -461,6 +403,49 @@ export class AiService implements OnModuleInit {
             `Failed to preload user profile preferences: ${preloadErr.message}`,
           );
         }
+      }
+
+      // 3.5. Response cache: chỉ dùng khi người dùng lặp lại đúng câu vừa hỏi (phải kiểm tra trước khi lưu tin nhắn mới)
+      const contextHash =
+        isProfileLoaded &&
+        this.responseCache.isCacheable(cleanMessage, user.role)
+          ? await this.responseCache.buildContextHash({
+              userId,
+              message: cleanMessage,
+              lat: userLat,
+              lng: userLng,
+              city,
+              district,
+              temperature,
+              isRaining,
+              offset,
+              currentHour,
+              preferences: savedPrefs,
+            })
+          : null;
+      const cachedResult = contextHash
+        ? await this.responseCache.get<{
+            reply: string;
+            suggestions: FoodSuggestion[];
+          }>(conversation.id, contextHash)
+        : null;
+
+      // 4. Save User Message
+      await this.stateManager.saveMessage(
+        conversation.id,
+        MessageRole.USER,
+        cleanMessage,
+      );
+
+      if (cachedResult) {
+        this.logger.log(`[Cache HIT] Conversation ${conversation.id}`);
+        await this.stateManager.saveMessage(
+          conversation.id,
+          MessageRole.AI,
+          cachedResult.reply,
+        );
+        streamCallbacks?.onToken(cachedResult.reply);
+        return cachedResult;
       }
 
       // 5. Intent and Slot Detection Layer
@@ -840,8 +825,9 @@ NGUYÊN TẮC PHẢN HỒI BẮT BUỘC:
           );
 
       // 11. Save AI Response & State safely (handles deletion during generation)
+      let replyMessageId: number | null = null;
       try {
-        await this.stateManager.saveMessage(
+        replyMessageId = await this.stateManager.saveMessage(
           conversation.id,
           MessageRole.AI,
           parsedResponse.reply,
@@ -866,6 +852,7 @@ NGUYÊN TẮC PHẢN HỒI BẮT BUỘC:
           parsedResponse.rejected_food_ids,
         );
       } catch (dbError) {
+        replyMessageId = null;
         this.logger.warn(
           `Could not save AI reply or update state for conversation ${conversation.id}. It might have been deleted during generation.`,
         );
@@ -971,18 +958,14 @@ NGUYÊN TẮC PHẢN HỒI BẮT BUỘC:
           : null,
       };
 
-      // Lưu toàn bộ phản hồi vào Redis Cache trong 1 giờ để phục vụ kịch bản Cache Hit (< 200ms)
-      // Bỏ qua cache cho câu hỏi thời gian/thời tiết vì dữ liệu thay đổi theo phút
-      if (!skipResponseCache) {
-        try {
-          await this.redisService.set(
-            responseCacheKey,
-            JSON.stringify(finalResult),
-            3600,
-          );
-        } catch (err) {
-          this.logger.warn(`Lỗi ghi Redis response cache: ${err}`);
-        }
+      // Không cache câu trả lời dự phòng, nếu không người dùng hỏi lại sẽ tiếp tục nhận lỗi
+      if (contextHash && replyMessageId && !parsedResponse.isFallback) {
+        await this.responseCache.set(
+          conversation.id,
+          contextHash,
+          replyMessageId,
+          finalResult,
+        );
       }
 
       return finalResult;

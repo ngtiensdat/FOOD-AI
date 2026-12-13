@@ -31,6 +31,7 @@ import { BudgetTrackerService } from './services/budget-tracker.service';
 import { LangchainService } from './services/langchain.service';
 import { VectorSyncService } from './services/vector-sync.service';
 import { FoodModerationService } from './services/food-moderation.service';
+import { ChatResponseCacheService } from './services/chat-response-cache.service';
 
 @Module({
   imports: [PrismaModule, ConfigModule.forFeature(aiConfig)],
@@ -58,6 +59,7 @@ import { FoodModerationService } from './services/food-moderation.service';
     LangchainService,
     VectorSyncService,
     FoodModerationService,
+    ChatResponseCacheService,
   ],
   exports: [
     AiService,
