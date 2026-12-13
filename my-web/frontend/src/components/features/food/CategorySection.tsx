@@ -55,11 +55,11 @@ export const CategorySection = ({ handleCategoryClick, handleSearch, selectedCat
 
   return (
     <Section id="categories">
-      <div className="text-center mb-6">
+      <div className="text-left mb-6">
         <h2 className="text-h2 text-gray-900 mb-4">{LABELS.EXPLORE.TITLE}</h2>
 
         {/* Thanh tìm kiếm Món ăn, Quán ăn hoặc Tag */}
-        <div className="max-w-xl mx-auto mb-6 relative">
+        <div className="max-w-xl mb-6 relative">
           <Button
             type="button"
             variant="none"
@@ -98,8 +98,8 @@ export const CategorySection = ({ handleCategoryClick, handleSearch, selectedCat
         </div>
 
         {/* Gợi ý Tag */}
-        <div className="flex flex-wrap justify-center gap-2 mb-6">
-          <span className="text-small text-gray-400 dark:text-gray-400 font-bold mr-2 self-center">{LABELS.EXPLORE.SUGGESTED_TAGS}</span>
+        <div className="flex flex-wrap gap-2 mb-6">
+          <span className="text-small text-gray-500 font-bold mr-2 self-center">{LABELS.EXPLORE.SUGGESTED_TAGS}</span>
           {SUGGESTED_TAGS.map(t => (
             <Button
               suppressHydrationWarning

@@ -180,6 +180,8 @@ export default function Home() {
             selectedDistrict={selectedDistrict}
             onCityChange={setSelectedCity}
             onDistrictChange={setSelectedDistrict}
+            showcaseFoods={recommendedFoods as unknown as FoodCardData[]}
+            showcaseRestaurants={nearbyRestaurants}
           />
 
           <CategorySection
@@ -216,7 +218,7 @@ export default function Home() {
                       size="none"
                       className={`pb-4 text-base font-bold transition-all relative whitespace-nowrap ${isActive
                         ? 'text-primary'
-                        : 'text-gray-400 hover:text-gray-600 dark:hover:text-slate-200'
+                        : 'text-gray-500 hover:text-gray-700 dark:hover:text-slate-200'
                         }`}
                     >
                       {cat.label}
@@ -287,7 +289,7 @@ export default function Home() {
                     <span className="text-xs font-bold text-gray-700 dark:text-slate-300 group-hover:text-primary transition-colors text-center">
                       {LABELS.HOME.LOAD_MORE}
                     </span>
-                    <span className="text-[9px] text-gray-400 mt-1">
+                    <span className="text-[11px] text-gray-500 mt-1">
                       {LABELS.HOME.LOAD_MORE_COUNT(currentFoods.length - LIMITS.HOME_FOOD_INITIAL_LIMIT)}
                     </span>
                   </Button>
@@ -337,7 +339,7 @@ export default function Home() {
                     size="none"
                     className={`w-10 h-10 rounded-full flex items-center justify-center transition-colors relative group z-10 ${isActive
                       ? 'text-white'
-                      : 'text-gray-400 hover:text-gray-600 dark:hover:text-slate-200'
+                      : 'text-gray-500 hover:text-gray-700 dark:hover:text-slate-200'
                       }`}
                   >
                     {isActive && (

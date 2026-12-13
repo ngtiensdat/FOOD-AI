@@ -33,7 +33,7 @@ export const RestaurantCard: React.FC<RestaurantCardProps> = ({ restaurant }) =>
 
   return (
     <Link href={`/restaurant/${id}`}>
-      <div className="card-restaurant rounded-2xl bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-800 overflow-hidden hover:-translate-y-1 hover:shadow-xl transition-all duration-300 group flex flex-col h-[265px] w-full max-w-[240px] mx-auto cursor-pointer relative">
+      <div className="card-restaurant rounded-2xl bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-800 overflow-hidden hover:-translate-y-1 hover:shadow-xl transition-all duration-300 group flex flex-col h-full min-h-[265px] w-full max-w-[240px] mx-auto cursor-pointer relative">
         {/* Phần ảnh bìa (Cover Image) */}
         <div className="h-24 bg-gray-200 dark:bg-slate-800 relative overflow-hidden shrink-0">
           {profile?.coverImage ? (
@@ -77,13 +77,13 @@ export const RestaurantCard: React.FC<RestaurantCardProps> = ({ restaurant }) =>
                   <h3 className="text-xs font-bold text-gray-900 dark:text-white group-hover:text-primary transition-colors line-clamp-1">
                     {name}
                   </h3>
-                  <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 dark:bg-emerald-950/30 px-1.5 py-0.5 rounded-full border border-emerald-100 dark:border-emerald-900 shrink-0 flex items-center gap-0.5">
+                  <span className="text-[11px] font-bold text-emerald-600 bg-emerald-50 dark:bg-emerald-950/30 px-1.5 py-0.5 rounded-full border border-emerald-100 dark:border-emerald-900 shrink-0 flex items-center gap-0.5">
                     <Check size={8} /> {LABELS.RESTAURANT.EDIT_MODAL.VERIFIED}
                   </span>
                 </div>
                 {restaurant.owner?.badgeTitle && (
                   <div className="mt-1 flex">
-                    <span className="px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 text-[8px] font-bold uppercase tracking-wider">
+                    <span className="px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 text-[11px] font-bold uppercase tracking-wider">
                       {restaurant.owner.badgeTitle}
                     </span>
                   </div>
@@ -92,7 +92,7 @@ export const RestaurantCard: React.FC<RestaurantCardProps> = ({ restaurant }) =>
 
               {/* Điểm đánh giá sao */}
               {restaurant.ratingAvg !== undefined && restaurant.ratingAvg !== null && (
-                <div className="flex items-center gap-0.5 text-[10px] text-yellow-500 font-extrabold mb-0.5">
+                <div className="flex items-center gap-0.5 text-[11px] text-yellow-500 font-extrabold mb-0.5">
                   <Star size={10} className="text-yellow-500 fill-current shrink-0" />
                   <span>{restaurant.ratingAvg.toFixed(1)}</span>
                   <span className="text-gray-400 font-bold">({restaurant.ratingCount || 0})</span>
@@ -105,11 +105,11 @@ export const RestaurantCard: React.FC<RestaurantCardProps> = ({ restaurant }) =>
                 collapsedLines={2}
                 threshold={60}
                 className="mb-1 min-h-[2rem]"
-                textClassName="text-[10px] text-gray-500 dark:text-slate-400 italic leading-tight"
+                textClassName="text-[11px] text-gray-500 dark:text-slate-400 italic leading-tight"
               />
 
               {/* Lượt follow & số món ăn */}
-              <div className="flex gap-2 text-[10px] text-gray-500 dark:text-slate-400 mb-1 border-t border-b border-gray-50 dark:border-slate-800/40 py-1 shrink-0">
+              <div className="flex gap-2 text-[11px] text-gray-500 dark:text-slate-400 mb-1 border-t border-b border-gray-50 dark:border-slate-800/40 py-1 shrink-0">
                 <div className="flex items-center gap-0.5">
                   <Users size={10} className="text-primary" />
                   <span className="font-bold text-gray-700 dark:text-slate-200">{followersCount}</span>
@@ -132,7 +132,7 @@ export const RestaurantCard: React.FC<RestaurantCardProps> = ({ restaurant }) =>
                     e.stopPropagation();
                     window.open(mapLink, '_blank', 'noopener,noreferrer');
                   }}
-                  className="flex items-center gap-0.5 text-[10px] text-gray-500 dark:text-slate-400 hover:text-primary hover:underline cursor-pointer truncate max-w-[55%]"
+                  className="flex items-center gap-0.5 text-[11px] text-gray-500 dark:text-slate-400 hover:text-primary hover:underline cursor-pointer truncate max-w-[55%]"
                   title={restaurant.address || LABELS.FOOD.VIEW_MAP}
                 >
                   <MapPin size={10} className="text-primary shrink-0" />
@@ -142,7 +142,7 @@ export const RestaurantCard: React.FC<RestaurantCardProps> = ({ restaurant }) =>
                   </span>
                 </div>
               ) : (
-                <div className="flex items-center gap-0.5 text-[10px] text-gray-500 dark:text-slate-400 truncate max-w-[55%]">
+                <div className="flex items-center gap-0.5 text-[11px] text-gray-500 dark:text-slate-400 truncate max-w-[55%]">
                   <MapPin size={10} className="text-primary shrink-0" />
                   <span className="truncate">
                     {distance !== undefined && distance !== null ? `${distance.toFixed(1)} km • ` : ''}
@@ -157,13 +157,13 @@ export const RestaurantCard: React.FC<RestaurantCardProps> = ({ restaurant }) =>
                   typicalTags.map((tag, idx) => (
                     <span
                       key={`${tag}-${idx}`}
-                      className="bg-orange-50/80 dark:bg-orange-950/15 text-primary border border-orange-100/50 dark:border-orange-900/30 px-1 py-px rounded text-[9px] font-bold capitalize whitespace-nowrap"
+                      className="bg-orange-50/80 dark:bg-orange-950/15 text-primary border border-orange-100/50 dark:border-orange-900/30 px-1 py-px rounded text-[11px] font-bold capitalize whitespace-nowrap"
                     >
                       {tag}
                     </span>
                   ))
                 ) : (
-                  <span className="bg-gray-50 dark:bg-slate-800 text-gray-500 dark:text-slate-400 border border-gray-100 dark:border-slate-700 px-1 py-px rounded text-[9px] font-bold whitespace-nowrap">
+                  <span className="bg-gray-50 dark:bg-slate-800 text-gray-500 dark:text-slate-400 border border-gray-100 dark:border-slate-700 px-1 py-px rounded text-[11px] font-bold whitespace-nowrap">
                     {LABELS.RESTAURANT.CARD_LABELS.DEFAULT_CATEGORY}
                   </span>
                 )}

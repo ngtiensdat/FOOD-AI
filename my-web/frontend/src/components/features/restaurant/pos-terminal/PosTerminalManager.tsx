@@ -131,7 +131,7 @@ export function PosTerminalManager({ restaurant, myBranches, selectedSubTab, onS
               <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.9, opacity: 0 }} className="modal-card max-w-md w-full relative z-10">
                 <div className="flex justify-between items-center mb-6">
                   <h3 className="text-h3 flex items-center gap-3 text-gray-900 dark:text-white"><Shield className="text-primary" size={24} /> {t.ADD_TERMINAL}</h3>
-                  <Button onClick={() => p.setIsAddModalOpen(false)} variant="none" size="none" className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-all"><XCircle size={28} /></Button>
+                  <Button onClick={() => p.setIsAddModalOpen(false)} variant="none" size="none" className="text-gray-400 hover:text-gray-600 dark:hover:text-slate-300 transition-all"><XCircle size={28} /></Button>
                 </div>
                 <p className="text-xs text-gray-500 dark:text-slate-400 mb-6 -mt-4">
                   Tạo tài khoản đăng nhập máy POS cho chi nhánh: <span className="font-bold text-gray-700 dark:text-slate-200">{currentBranch?.name}</span>
@@ -201,7 +201,7 @@ export function PosTerminalManager({ restaurant, myBranches, selectedSubTab, onS
               <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.9, opacity: 0 }} className="modal-card max-w-md w-full relative z-10">
                 <div className="flex justify-between items-center mb-6">
                   <h3 className="text-h3 flex items-center gap-3 text-gray-950 dark:text-white"><Edit2 className="text-primary" size={24} /> {t.EDIT_TERMINAL}</h3>
-                  <Button onClick={() => p.setIsEditModalOpen(false)} variant="none" size="none" className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-all"><XCircle size={28} /></Button>
+                  <Button onClick={() => p.setIsEditModalOpen(false)} variant="none" size="none" className="text-gray-400 hover:text-gray-600 dark:hover:text-slate-300 transition-all"><XCircle size={28} /></Button>
                 </div>
                 <form onSubmit={p.handleEditTerminal} className="space-y-4">
                   <Input 

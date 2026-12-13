@@ -481,7 +481,7 @@ function IngredientFormModal({ title, icon, onClose, onSubmit, submitLabel, name
       <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.9, opacity: 0 }} className="modal-card max-w-md w-full relative z-10">
         <div className="flex justify-between items-center mb-6">
           <h3 className="text-h3 flex items-center gap-3 text-gray-900 dark:text-white">{icon} {title}</h3>
-          <Button onClick={onClose} variant="none" size="none" className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-all">
+          <Button onClick={onClose} variant="none" size="none" className="text-gray-400 hover:text-gray-600 dark:hover:text-slate-300 transition-all">
             <XCircle size={28} />
           </Button>
         </div>
@@ -528,7 +528,7 @@ function ImportStockModal({ onClose, onSubmit, ingredients, importIngredientId, 
       <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.9, opacity: 0 }} className="modal-card max-w-md w-full relative z-10">
         <div className="flex justify-between items-center mb-6">
           <h3 className="text-h3 flex items-center gap-3 text-gray-900 dark:text-white"><ArrowDownToLine className="text-emerald-500" size={24} /> Nhập hàng vào kho</h3>
-          <Button onClick={onClose} variant="none" size="none" className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-all"><XCircle size={28} /></Button>
+          <Button onClick={onClose} variant="none" size="none" className="text-gray-400 hover:text-gray-600 dark:hover:text-slate-300 transition-all"><XCircle size={28} /></Button>
         </div>
 
         <form onSubmit={onSubmit} className="space-y-4">
@@ -568,7 +568,7 @@ function RecipeSetupModal({ onClose, onSubmit, currentFoodName, ingredients, rec
       <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.9, opacity: 0 }} className="modal-card max-w-xl w-full relative z-10">
         <div className="flex justify-between items-center mb-4">
           <h3 className="text-h3 flex items-center gap-3 text-gray-900 dark:text-white"><Settings className="text-primary" size={24} /> Quy đổi định lượng món ăn</h3>
-          <Button onClick={onClose} variant="none" size="none" className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-all"><XCircle size={28} /></Button>
+          <Button onClick={onClose} variant="none" size="none" className="text-gray-400 hover:text-gray-600 dark:hover:text-slate-300 transition-all"><XCircle size={28} /></Button>
         </div>
 
         <p className="text-xs text-gray-500 dark:text-slate-400 mb-6">

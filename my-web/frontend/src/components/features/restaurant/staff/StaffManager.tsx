@@ -91,7 +91,7 @@ export function StaffManager({ restaurant, myBranches, selectedSubTab, onSubTabC
               <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.9, opacity: 0 }} className="modal-card max-w-md w-full relative z-10">
                 <div className="flex justify-between items-center mb-6">
                   <h3 className="text-h3 flex items-center gap-3 text-gray-900 dark:text-white"><Shield className="text-primary" size={24} /> Mời tài khoản Nhân viên</h3>
-                  <Button onClick={() => s.setIsAddModalOpen(false)} variant="none" size="none" className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-all"><XCircle size={28} /></Button>
+                  <Button onClick={() => s.setIsAddModalOpen(false)} variant="none" size="none" className="text-gray-400 hover:text-gray-600 dark:hover:text-slate-300 transition-all"><XCircle size={28} /></Button>
                 </div>
                 <p className="text-xs text-gray-500 dark:text-slate-400 mb-6 -mt-4">Nhập email tài khoản người dùng đã có trên hệ thống để gửi lời mời hợp tác nhận việc.</p>
                 <form onSubmit={s.handleInviteStaff} className="space-y-4">
@@ -125,7 +125,7 @@ export function StaffManager({ restaurant, myBranches, selectedSubTab, onSubTabC
               <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.9, opacity: 0 }} className="modal-card max-w-md w-full relative z-10">
                 <div className="flex justify-between items-center mb-6">
                   <h3 className="text-h3 flex items-center gap-3 text-gray-950 dark:text-white"><Edit2 className="text-primary" size={24} /> Sửa phân bổ Nhân viên</h3>
-                  <Button onClick={() => s.setIsEditModalOpen(false)} variant="none" size="none" className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-all"><XCircle size={28} /></Button>
+                  <Button onClick={() => s.setIsEditModalOpen(false)} variant="none" size="none" className="text-gray-400 hover:text-gray-600 dark:hover:text-slate-300 transition-all"><XCircle size={28} /></Button>
                 </div>
                 <form onSubmit={s.handleEditStaff} className="space-y-4">
                   <Input label="Họ và Tên (Tên hiển thị) *" type="text" required value={s.name} onChange={(e) => s.setName((e.target as HTMLInputElement).value)} />
@@ -166,7 +166,7 @@ export function StaffManager({ restaurant, myBranches, selectedSubTab, onSubTabC
               <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.9, opacity: 0 }} className="modal-card max-w-md w-full relative z-10">
                 <div className="flex justify-between items-center mb-6">
                   <h3 className="text-h3 flex items-center gap-3 text-gray-900 dark:text-white"><Star className="text-amber-500 fill-current" size={24} /> Đánh giá năng lực Nhân sự</h3>
-                  <Button onClick={() => s.setIsReviewModalOpen(false)} variant="none" size="none" className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-all"><XCircle size={28} /></Button>
+                  <Button onClick={() => s.setIsReviewModalOpen(false)} variant="none" size="none" className="text-gray-400 hover:text-gray-600 dark:hover:text-slate-300 transition-all"><XCircle size={28} /></Button>
                 </div>
                 <p className="text-xs text-gray-500 dark:text-slate-400 mb-6 -mt-4">Đang đánh giá nhân viên: <span className="font-bold text-gray-800 dark:text-white">{s.reviewStaffName}</span></p>
                 <form onSubmit={s.handleCreateReview} className="space-y-4">

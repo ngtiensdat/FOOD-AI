@@ -486,7 +486,7 @@ export const CreatePostModal = ({ isOpen, onClose, onCreated }: CreatePostModalP
                             type="button"
                             variant="none"
                             size="none"
-                            className="w-full text-left px-4 py-2 text-sm text-gray-800 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-slate-800 transition-colors"
+                            className="w-full text-left px-4 py-2 text-sm text-gray-800 dark:text-slate-200 hover:bg-gray-50 dark:hover:bg-slate-800 transition-colors"
                             onMouseDown={(e) => e.preventDefault()}
                             onClick={() => {
                               setSelectedRestaurantId(r.id.toString());

@@ -14,6 +14,7 @@ import { useAssistiveTouch } from '@/hooks/useAssistiveTouch';
 import { toast } from '@/store/useToastStore';
 import { Button } from '@/components/base/Button';
 import { AiChatWindow } from '@/components/features/ai/AiChatWindow';
+import { FloatingWindow } from '@/components/base/FloatingWindow';
 import { FoodDetailModal } from '@/components/features/food/FoodDetailModal';
 import { LABELS } from '@/constants/labels';
 
@@ -248,30 +249,14 @@ export const AssistiveTouchMenu = () => {
       </motion.div>
 
       {/* 4. Modal Chat AI Toàn cục */}
-      <AnimatePresence>
-        {isAiChatOpen && (
-          <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setIsAiChatOpen(false)}
-              className="absolute inset-0 bg-transparent"
-            />
-            <motion.div
-              initial={{ opacity: 0, scale: 0.9, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.9, y: 20 }}
-              className="relative w-full max-w-4xl shadow-2xl rounded-3xl overflow-hidden z-10"
-            >
-              <AiChatWindow
-                onResetChat={() => setIsAiChatOpen(false)}
-                onViewDetail={(food) => setSelectedFood(food)}
-              />
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
+      {isAiChatOpen && (
+        <FloatingWindow storageKey="aiChatWindowPosition">
+          <AiChatWindow
+            onResetChat={() => setIsAiChatOpen(false)}
+            onViewDetail={(food) => setSelectedFood(food)}
+          />
+        </FloatingWindow>
+      )}
 
       {/* 5. Modal Chi tiết Món ăn Toàn cục */}
       <AnimatePresence>

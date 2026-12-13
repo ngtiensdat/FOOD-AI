@@ -70,7 +70,7 @@ export function FoodCard({ food, onViewDetail, onToggleFavorite }: FoodCardProps
   return (
     <div
       onClick={() => onViewDetail?.(food)}
-      className="card-premium overflow-hidden hover:-translate-y-1 hover:shadow-xl transition-all duration-300 flex h-[195px] w-full max-w-[240px] mx-auto flex-col group relative cursor-pointer"
+      className="card-premium overflow-hidden hover:-translate-y-1 hover:shadow-xl transition-all duration-300 flex h-full min-h-[195px] w-full max-w-[240px] mx-auto flex-col group relative cursor-pointer"
     >
       <div className="relative h-28 w-full overflow-hidden shrink-0">
         {food.image ? (
@@ -110,17 +110,17 @@ export function FoodCard({ food, onViewDetail, onToggleFavorite }: FoodCardProps
         <div className="flex flex-col flex-1 justify-between">
           <div>
             {/* Hàng 1: Tên món ăn (To, rõ ràng, màu xám đậm) */}
-            <h3 className="font-bold text-xs text-gray-800 dark:text-gray-100 mb-0.5 line-clamp-1 group-hover:text-primary transition-colors">
+            <h3 className="font-bold text-xs text-gray-800 dark:text-slate-100 mb-0.5 line-clamp-1 group-hover:text-primary transition-colors">
               {food.name}
             </h3>
 
             {/* Hàng 2: Tên nhà hàng & Danh hiệu Merchant (nếu có) */}
             <div className="flex items-center gap-1 mb-1.5 overflow-hidden">
-              <span className="text-gray-400 dark:text-slate-400 text-[10px] font-medium truncate max-w-[70%]">
+              <span className="text-gray-500 dark:text-slate-400 text-[11px] font-medium truncate min-w-0">
                 {food.restaurant?.name || food.restaurantName || LABELS.FOOD.SYSTEM}
               </span>
               {merchantBadge && (
-                <span className="px-1 py-0.5 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 text-[7px] font-bold whitespace-nowrap truncate uppercase tracking-wider">
+                <span className="px-1 py-0.5 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 text-[11px] font-bold whitespace-nowrap shrink-0">
                   {merchantBadge}
                 </span>
               )}
@@ -133,7 +133,7 @@ export function FoodCard({ food, onViewDetail, onToggleFavorite }: FoodCardProps
               </span>
 
               {food.totalOrder !== undefined && (
-                <span className="text-[9px] text-gray-400 bg-gray-50 dark:bg-slate-800 px-1.5 py-0.5 rounded font-medium">
+                <span className="text-[11px] text-gray-500 bg-gray-50 dark:bg-slate-800 px-1.5 py-0.5 rounded font-medium">
                   {LABELS.FOOD.SOLD_COUNT(food.totalOrder)}
                 </span>
               )}
@@ -142,7 +142,7 @@ export function FoodCard({ food, onViewDetail, onToggleFavorite }: FoodCardProps
 
           {/* Hàng 4: Khoảng cách và Bản đồ (Chỉ hiển thị khi có dữ liệu) */}
           {(food.distance !== undefined || mapLink) && (
-            <div className="flex items-center justify-between mt-1.5 text-[9px] text-gray-500 dark:text-slate-400">
+            <div className="flex items-center justify-between mt-1.5 text-[11px] text-gray-500 dark:text-slate-400">
               {food.distance !== undefined && food.distance !== null ? (
                 <div className="flex items-center gap-0.5 text-blue-600 dark:text-blue-400 font-semibold">
                   <Navigation size={9} className="rotate-45" />

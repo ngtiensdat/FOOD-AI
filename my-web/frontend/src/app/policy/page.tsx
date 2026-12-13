@@ -33,7 +33,7 @@ export default function PolicyPage() {
               </div>
               <div className="space-y-3">
                 <h3 className="text-xl font-bold text-gray-800 dark:text-white">{LABELS.POLICY_PAGE.SEC1_TITLE}</h3>
-                <p className="text-gray-600 dark:text-gray-300 leading-relaxed text-sm">
+                <p className="text-gray-600 dark:text-slate-300 leading-relaxed text-sm">
                   {LABELS.POLICY_PAGE.SEC1_DESC}
                 </p>
               </div>
@@ -48,7 +48,7 @@ export default function PolicyPage() {
               </div>
               <div className="space-y-3">
                 <h3 className="text-xl font-bold text-gray-800 dark:text-white">{LABELS.POLICY_PAGE.SEC2_TITLE}</h3>
-                <p className="text-gray-600 dark:text-gray-300 leading-relaxed text-sm">
+                <p className="text-gray-600 dark:text-slate-300 leading-relaxed text-sm">
                   {LABELS.POLICY_PAGE.SEC2_DESC}
                 </p>
               </div>
@@ -63,7 +63,7 @@ export default function PolicyPage() {
               </div>
               <div className="space-y-3">
                 <h3 className="text-xl font-bold text-gray-800 dark:text-white">{LABELS.POLICY_PAGE.SEC3_TITLE}</h3>
-                <p className="text-gray-600 dark:text-gray-300 leading-relaxed text-sm">
+                <p className="text-gray-600 dark:text-slate-300 leading-relaxed text-sm">
                   {LABELS.POLICY_PAGE.SEC3_DESC}
                 </p>
               </div>
@@ -78,7 +78,7 @@ export default function PolicyPage() {
               </div>
               <div className="space-y-3">
                 <h3 className="text-xl font-bold text-gray-800 dark:text-white">{LABELS.POLICY_PAGE.SEC4_TITLE}</h3>
-                <p className="text-gray-600 dark:text-gray-300 leading-relaxed text-sm">
+                <p className="text-gray-600 dark:text-slate-300 leading-relaxed text-sm">
                   {LABELS.POLICY_PAGE.SEC4_DESC}
                 </p>
               </div>
@@ -93,7 +93,7 @@ export default function PolicyPage() {
               </div>
               <div className="space-y-3">
                 <h3 className="text-xl font-bold text-gray-800 dark:text-white">{LABELS.POLICY_PAGE.SEC5_TITLE}</h3>
-                <p className="text-gray-600 dark:text-gray-300 leading-relaxed text-sm">
+                <p className="text-gray-600 dark:text-slate-300 leading-relaxed text-sm">
                   {LABELS.POLICY_PAGE.SEC5_DESC}
                 </p>
               </div>
@@ -108,7 +108,7 @@ export default function PolicyPage() {
               </div>
               <div className="space-y-3">
                 <h3 className="text-xl font-bold text-gray-800 dark:text-white">{LABELS.POLICY_PAGE.SEC6_TITLE}</h3>
-                <p className="text-gray-600 dark:text-gray-300 leading-relaxed text-sm">
+                <p className="text-gray-600 dark:text-slate-300 leading-relaxed text-sm">
                   {LABELS.POLICY_PAGE.SEC6_DESC}
                 </p>
               </div>
