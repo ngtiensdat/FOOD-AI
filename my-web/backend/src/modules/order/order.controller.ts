@@ -11,22 +11,26 @@ import { OrderService } from './order.service';
 import { CreateOrderDto } from './dto/create-order.dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { GetUser } from '../../common/decorators/get-user.decorator';
-import type { User } from '@prisma/client';
+import { UserRole, type User } from '@prisma/client';
 import { PayosService } from './payos.service';
+import { Roles } from '../../common/decorators/roles.decorator';
+import { RolesGuard } from '../../common/guards/roles.guard';
 
 @Controller('orders')
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, RolesGuard)
 export class OrderController {
   constructor(
     private readonly orderService: OrderService,
     private readonly payosService: PayosService,
   ) {}
 
+  @Roles(UserRole.RESTAURANT, UserRole.STAFF, UserRole.ADMIN)
   @Post()
   create(@Body() dto: CreateOrderDto, @GetUser() user: User) {
     return this.orderService.createOrder(dto, user);
   }
 
+  @Roles(UserRole.RESTAURANT, UserRole.STAFF, UserRole.ADMIN)
   @Get('restaurant/:restaurantId')
   getByRestaurant(
     @Param('restaurantId', ParseIntPipe) restaurantId: number,
@@ -35,6 +39,7 @@ export class OrderController {
     return this.orderService.getOrdersByRestaurant(restaurantId, user);
   }
 
+  @Roles(UserRole.RESTAURANT, UserRole.STAFF, UserRole.ADMIN)
   @Post('payment-link')
   createPaymentLink(
     @Body('amount') amount: number,
@@ -46,6 +51,7 @@ export class OrderController {
     return this.payosService.createPaymentLink(orderCode, amount, description);
   }
 
+  @Roles(UserRole.RESTAURANT, UserRole.STAFF, UserRole.ADMIN)
   @Get('payment-link/:orderCode')
   getPaymentLinkInfo(@Param('orderCode', ParseIntPipe) orderCode: number) {
     return this.payosService.getPaymentLinkInformation(orderCode);

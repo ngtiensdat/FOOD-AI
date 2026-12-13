@@ -1,6 +1,5 @@
-import { Controller, Get, Query, Res, HttpStatus } from '@nestjs/common';
+import { Controller, Get, Res, HttpStatus } from '@nestjs/common';
 import { AppService } from './app.service';
-import { AiService } from './modules/ai/ai.service';
 import { PrismaService } from './database/prisma.service';
 import { RedisService } from './common/redis/redis.service';
 import type { Response } from 'express';
@@ -9,7 +8,6 @@ import type { Response } from 'express';
 export class AppController {
   constructor(
     private readonly appService: AppService,
-    private readonly aiService: AiService,
     private readonly prisma: PrismaService,
     private readonly redisService: RedisService,
   ) {}
@@ -95,18 +93,6 @@ export class AppController {
         database: dbStatus,
         redis: redisStatus,
       },
-    };
-  }
-
-  @Get('test-ai')
-  async testAi(@Query('text') text: string) {
-    const embedding = await this.aiService.getEmbedding(
-      text || 'Cơm tấm Sài Gòn',
-    );
-    return {
-      text: text || 'Cơm tấm Sài Gòn',
-      vectorLength: embedding.length,
-      firstTenValues: embedding.slice(0, 10),
     };
   }
 }

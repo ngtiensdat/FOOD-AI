@@ -9,9 +9,12 @@ import { Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../../../database/prisma.service';
 import { OpenAIService } from './openai.service';
 import { VectorRepository } from '../vector.repository';
+import {
+  buildFeedbackProfile,
+  buildUserEmbeddingText,
+} from './user-embedding-text';
 import { AiFeedbackDto } from '../dto/ai-feedback.dto';
 import { FeedbackType } from '@prisma/client';
-import { AI_CONSTANTS } from '../../../common/constants/ai.constant';
 import {
   toCanonicalVietnameseAllergy,
   stripVietnameseDiacritics,
@@ -194,31 +197,7 @@ export class AiLearningService {
       },
     });
 
-    const likedFoodsSet = new Set<string>();
-    const likedCategoriesSet = new Set<string>();
-    const dislikedFoodsSet = new Set<string>();
-    const dislikedCategoriesSet = new Set<string>();
-
-    feedbacks.forEach((fb) => {
-      if (!fb.food) return;
-      const foodName = fb.food.name;
-      const catName = fb.food.category?.name;
-
-      if (fb.feedbackType === FeedbackType.LIKE) {
-        likedFoodsSet.add(foodName);
-        if (catName) likedCategoriesSet.add(catName);
-      } else {
-        dislikedFoodsSet.add(foodName);
-        if (catName) dislikedCategoriesSet.add(catName);
-      }
-    });
-
-    return {
-      likedFoods: Array.from(likedFoodsSet),
-      likedCategories: Array.from(likedCategoriesSet),
-      dislikedFoods: Array.from(dislikedFoodsSet),
-      dislikedCategories: Array.from(dislikedCategoriesSet),
-    };
+    return buildFeedbackProfile(feedbacks);
   }
 
   async getUserFeedbacks(userId: number) {
@@ -287,40 +266,10 @@ export class AiLearningService {
       if (!profile) return;
 
       const prefs = (profile.preferences as Record<string, any>) || {};
-      const goalStr = prefs.goal
-        ? AI_CONSTANTS.GOAL_MAP[prefs.goal] || prefs.goal
-        : AI_CONSTANTS.EMBEDDING_LABELS.NO_GOAL;
-
-      const feedbackProfile = await this.getUserPreferenceProfile(userId);
-
-      // Construct a highly enriched embedding text bao gồm cả Persona, Dị ứng và Kiêng khem
-      let textToEmbed = `Người dùng thích ${prefs.cuisine || AI_CONSTANTS.EMBEDDING_LABELS.DEFAULT_CUISINE}. Ngân sách ${prefs.budget || AI_CONSTANTS.EMBEDDING_LABELS.DEFAULT_BUDGET}. Mục tiêu sức khỏe: ${goalStr}.`;
-
-      if (prefs.persona) {
-        textToEmbed += ` Nhóm đối tượng đặc thù: ${prefs.persona}.`;
-      }
-      if (Array.isArray(prefs.allergies) && prefs.allergies.length > 0) {
-        textToEmbed += ` Tuyệt đối dị ứng với: ${prefs.allergies.join(', ')}.`;
-      }
-      if (Array.isArray(prefs.dislikes) && prefs.dislikes.length > 0) {
-        textToEmbed += ` Kiêng và không thích ăn: ${prefs.dislikes.join(', ')}.`;
-      }
-      if (prefs.specialNotes) {
-        textToEmbed += ` Tình trạng thể chất: ${prefs.specialNotes}.`;
-      }
-
-      if (feedbackProfile.likedFoods.length > 0) {
-        textToEmbed += ` Món ăn đã thích qua phản hồi: ${feedbackProfile.likedFoods.join(', ')}.`;
-      }
-      if (feedbackProfile.likedCategories.length > 0) {
-        textToEmbed += ` Thể loại món thích: ${feedbackProfile.likedCategories.join(', ')}.`;
-      }
-      if (feedbackProfile.dislikedFoods.length > 0) {
-        textToEmbed += ` Món ăn không thích (disliked): ${feedbackProfile.dislikedFoods.join(', ')}.`;
-      }
-      if (feedbackProfile.dislikedCategories.length > 0) {
-        textToEmbed += ` Thể loại món không thích: ${feedbackProfile.dislikedCategories.join(', ')}.`;
-      }
+      const textToEmbed = buildUserEmbeddingText(
+        prefs,
+        await this.getUserPreferenceProfile(userId),
+      );
 
       this.logger.log(
         `Updating User ${userId} embedding with text: "${textToEmbed}"`,

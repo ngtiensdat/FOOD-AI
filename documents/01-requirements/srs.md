@@ -1,155 +1,155 @@
-# TÀI LIỆU DỰ ÁN WEB GỢI Ý MÓN ĂN BẰNG AI THÔNG MINH – FOOD AI
+# ĐẶC TẢ YÊU CẦU PHẦN MỀM (SRS) – FOOD AI
 
-## I. Giới thiệu (Introduction)
+Mạng xã hội ẩm thực tích hợp hệ thống gợi ý bằng trí tuệ nhân tạo.
 
-### 1. Mục đích (Purpose)
-Tài liệu này được xây dựng nhằm mô tả chi tiết các yêu cầu của hệ thống Food AI – một nền tảng web hỗ trợ người dùng tìm kiếm và gợi ý món ăn thông minh dựa trên công nghệ trí tuệ nhân tạo.
+Cập nhật: 13/12/2026.
 
-Mục tiêu của tài liệu là:
-- Cung cấp cái nhìn tổng quan về hệ thống.
-- Làm cơ sở để phân tích, thiết kế, phát triển và kiểm thử hệ thống.
-- Đảm bảo các chức năng của hệ thống được xác định rõ ràng, đầy đủ và nhất quán.
+## 1. Giới thiệu
 
-Tài liệu này đóng vai trò như một nguồn tham chiếu chính trong suốt quá trình phát triển dự án.
+### 1.1. Mục đích
+Mô tả yêu cầu chức năng, phi chức năng và quy tắc xử lý của hệ thống FOOD AI, làm cơ sở cho phát triển, kiểm thử và bảo trì.
 
-### 2. Phạm vi hệ thống (Scope)
-Hệ thống Food AI là một ứng dụng web cho phép người dùng tìm kiếm và nhận gợi ý món ăn thông qua việc nhập văn bản tự nhiên. Hệ thống sử dụng công nghệ AI (vector embedding và xử lý ngôn ngữ tự nhiên) để hiểu nhu cầu của người dùng và đưa ra các đề xuất phù hợp.
+### 1.2. Phạm vi
+Hệ thống web gồm: chia sẻ và tương tác nội dung ẩm thực; khám phá món ăn và nhà hàng; Chatbot AI tư vấn món ăn (RAG); voucher, điểm thưởng, danh hiệu; quản lý nhà hàng, bán hàng tại quầy (POS), kho và nhân viên; thanh toán đơn tại quầy qua liên kết PayOS; quản trị nền tảng.
 
-**Phạm vi của hệ thống bao gồm:**
-- **Đối với khách hàng:**
-  - Nhập yêu cầu bằng ngôn ngữ tự nhiên (ví dụ: “ăn gì cay cay gần đây”).
-  - Tương tác với AI dưới dạng hội thoại.
-  - Nhận gợi ý món ăn phù hợp dựa trên sở thích và ngữ cảnh.
-  - Xem thông tin món ăn, nhà hàng và bài đăng.
-- **Đối với nhà hàng (thương gia):**
-  - Quản lý thông tin nhà hàng.
-  - Đăng tải món ăn và bài viết quảng bá.
-  - Theo dõi trạng thái của tài khoản.
-- **Đối với quản trị viên (admin):**
-  - Kiểm duyệt món ăn và bài đăng.
-  - Quản lý và xử lý báo cáo.
-  - Quản lý thương gia và người dùng.
+Không bao gồm: giao hàng.
 
-*Hệ thống không bao gồm chức năng thanh toán hoặc giao hàng trong phạm vi hiện tại.*
+### 1.3. Thuật ngữ
+| Thuật ngữ | Giải thích |
+|---|---|
+| RAG | Truy xuất dữ liệu từ CSDL rồi đưa vào mô hình ngôn ngữ để sinh câu trả lời |
+| Embedding | Vector 1536 chiều biểu diễn ngữ nghĩa (OpenAI text-embedding-3-small) |
+| HNSW | Chỉ mục tìm kiếm láng giềng gần đúng của pgvector |
+| DLQ | Hàng đợi lưu tác vụ lỗi để xử lý lại |
+| SSE | Truyền phản hồi từ máy chủ theo từng phần |
 
-### 3. Mục tiêu hệ thống (Objectives)
-- **Cải thiện trải nghiệm người dùng:** Cho phép tìm kiếm món ăn tự nhiên qua hội thoại AI.
-- **Cá nhân hóa đề xuất:** Sử dụng vector embedding để phân tích sở thích và đưa ra gợi ý phù hợp.
-- **Hỗ trợ ra quyết định nhanh chóng:** Giúp người dùng chọn món dựa trên vị trí, thời gian, sở thích và ngân sách.
-- **Tạo nền tảng quảng bá cho nhà hàng:** Cho phép các nhà hàng đăng tải nội dung tiếp cận khách hàng.
-- **Ứng dụng công nghệ AI vào thực tế:** Xây dựng hệ thống gợi ý thông minh kết hợp NLP và Semantic Search.
+## 2. Tác nhân
 
----
+| Tác nhân | Loại | Vai trò trong hệ thống |
+|---|---|---|
+| Khách hàng | Chính | `CUSTOMER`: tìm món, chat AI, đăng bài, đổi điểm, quản lý voucher |
+| Nhà hàng đối tác | Chính | `RESTAURANT`: quản lý thực đơn, kho, nhân viên, voucher, POS |
+| Quản trị viên | Chính | `ADMIN`: duyệt tài khoản và nội dung, xử lý báo cáo, cấu hình |
+| Nhân viên quán | Phụ | `STAFF`: chấm công theo ca, mở bàn, gọi món, thanh toán |
+| Máy POS | Phụ | Đăng nhập bằng mã máy và mật khẩu riêng |
 
-## II. Mô tả tổng quan về dự án (Overall Description)
+Hệ thống ngoài: OpenAI, Open-Meteo, Cloudinary, PayOS, dịch vụ email.
 
-### 1. Kiến trúc hệ thống (System Architecture)
+## 3. Kiến trúc
 
-#### 1.1. Tổng quan kiến trúc
-Hệ thống được thiết kế theo mô hình kiến trúc phân tầng (Layered Architecture), kết hợp giữa Web Application và AI Service.
+| Thành phần | Công nghệ |
+|---|---|
+| Frontend | Next.js, triển khai trên Vercel |
+| Backend | NestJS (nguyên khối mô-đun hóa), triển khai trên Render |
+| CSDL chính | PostgreSQL + pgvector (Neon), Prisma ORM |
+| CSDL kho | SQLite |
+| Cache, khóa, hàng đợi | Redis (Upstash), dự phòng bộ nhớ trong khi mất kết nối |
+| AI | gpt-4o-mini, text-embedding-3-small |
+| Thời gian thực | SSE (Chatbot), Socket.IO (thông báo, tin nhắn) |
+| Lưu trữ ảnh | Cloudinary |
 
-Bao gồm 4 thành phần chính:
-1. Frontend (Client Layer)
-2. Backend (Application Layer)
-3. AI Service Layer
-4. Database (Data Layer)
+## 4. Yêu cầu chức năng
 
-#### 1.2. Frontend (Client Layer)
-- **Công nghệ:** NextJS
-- **Vai trò:** Cung cấp giao diện, thu thập dữ liệu người dùng, hiển thị gợi ý và tích hợp giao diện chat AI.
+Sáu cụm chức năng (31 use case chi tiết nằm ở Chương 2 của báo cáo đồ án).
 
-#### 1.3. Backend (Application Layer)
-- **Công nghệ:** NestJS
-- **Vai trò:** Xử lý logic nghiệp vụ, cung cấp RESTful API, quản lý xác thực/phân quyền và điều phối các dịch vụ AI.
+### UC01 – Xác thực và hồ sơ
+- FR-01.1: Đăng ký, xác thực email bằng OTP, gửi lại OTP.
+- FR-01.2: Đăng nhập, đăng xuất, làm mới phiên, đổi và đặt lại mật khẩu, xóa tài khoản.
+- FR-01.3: Khảo sát ban đầu (`POST /auth/complete-onboarding`). Khách hàng khai báo khẩu vị; nhà hàng khai báo thông tin chi nhánh.
+- FR-01.4: Cập nhật hồ sơ; theo dõi người dùng và nhà hàng.
 
-#### 1.4. AI Service Layer (OpenAI API)
-- **Vector Embedding:** Chuyển đổi mô tả món ăn, sở thích người dùng và hội thoại thành vector số để tìm kiếm ngữ nghĩa.
-- **Conversational AI (Chat AI):** Phân tích ý định (intent), trích xuất thông tin, duy trì ngữ cảnh và phản hồi người dùng.
+### UC02 – Tìm kiếm ngữ nghĩa và Chatbot RAG
+- FR-02.1: Hội thoại đa lượt tiếng Việt qua `POST /ai/chat` và `POST /ai/chat/stream` (SSE); quản lý lịch sử hội thoại.
+- FR-02.2: Trích xuất ý định, ngân sách, dị ứng, món không thích, đối tượng đi cùng, thể trạng.
+- FR-02.3: Chỉ gợi ý món có trong CSDL.
+- FR-02.4: Người dùng xem và xóa được bộ nhớ AI, phản hồi đã lưu.
+- FR-02.5: Tìm kiếm món theo ngữ nghĩa; dự phòng tìm theo từ khóa khi không có kết quả.
+- FR-02.6: Phân tích gợi ý kinh doanh cho nhà hàng.
 
-#### 1.5. Database (Data Layer)
-- **Công nghệ:** PostgreSQL + extension `pgvector`.
-- **Vai trò:** Lưu trữ dữ liệu hệ thống và các vector embedding để thực hiện Vector Search (gợi ý món ăn tương đồng).
+### UC03 – Điểm thưởng, ưu đãi, danh hiệu
+- FR-03.1: Tích điểm từ hoạt động; cấp danh hiệu theo luật cấu hình; bảng xếp hạng.
+- FR-03.2: Đổi điểm lấy voucher, quản lý ví voucher.
+- FR-03.3: Nhà hàng tạo mã tích điểm (hiệu lực 5 phút), xác minh và áp dụng voucher.
 
-### 2. Các yếu tố tác động đến hệ thống (System Constraints & Influences)
-- **Kỹ thuật:** Yêu cầu Internet ổn định, trình duyệt hiện đại, xử lý bất đồng bộ (async).
-- **AI:** Phụ thuộc vào API bên thứ ba (OpenAI), ảnh hưởng đến độ chính xác, tốc độ và chi phí.
-- **Hiệu năng:** Cần tối ưu Index vector và Query top-K khi dữ liệu lớn.
-- **Dữ liệu:** Chất lượng mô tả món ăn và thông tin người dùng ảnh hưởng trực tiếp đến AI.
-- **Bảo mật:** Mã hóa mật khẩu và phân quyền rõ ràng (Admin, User, Merchant).
+### UC04 – Mạng xã hội và tin nhắn
+- FR-04.1: Đăng, sửa, xóa bài; kèm ảnh, số sao, món hoặc nhà hàng liên quan. Nội dung được khử mã độc trước khi lưu. Bài đăng hiển thị ngay.
+- FR-04.2: Thích, bình luận, lưu bài; gợi ý bảng tin theo vector sở thích.
+- FR-04.3: Nhắn tin riêng và nhóm.
+- FR-04.4: Thông báo thời gian thực; báo cáo vi phạm và báo lỗi.
 
----
+### UC05 – Vận hành nhà hàng và POS
+- FR-05.1: Quản lý nhà hàng, chi nhánh, trạng thái, thực đơn, danh mục.
+- FR-05.2: Quản lý bàn, đơn hàng, máy POS, liên kết thanh toán PayOS.
+- FR-05.3: Quản lý nguyên liệu, công thức định lượng, nhật ký kho.
+- FR-05.4: Mời và quản lý nhân viên, ca trực, doanh số.
+- FR-05.5: Đăng ưu đãi (chờ quản trị viên duyệt).
 
-## III. Yêu cầu chức năng (Functional Requirements)
+### UC06 – Quản trị
+- FR-06.1: Duyệt và quản lý tài khoản; nhập nhà hàng từ tệp.
+- FR-06.2: Duyệt món ăn, ưu đãi; đặt món nổi bật, đề xuất.
+- FR-06.3: Xử lý báo cáo vi phạm.
+- FR-06.4: Cấu hình danh hiệu, điểm thưởng.
 
-### 1. Chức năng không xác thực (Unauthenticated Users)
-- Xem danh sách món ăn/nhà hàng/bài đăng.
-- Xem mục "Món ăn đề xuất" do Admin đẩy lên top.
-- Tìm kiếm cơ bản.
+## 5. Quy tắc xử lý AI
 
-### 2. Chức năng dành cho Admin
-- Quản lý người dùng và xử lý báo cáo.
-- Duyệt bài đăng từ nhà hàng (Approve/Reject).
-- Quản lý món ăn hệ thống và món ăn thương gia.
-- Xác nhận các đề xuất AI ưu tiên (`isAdminRecommended`).
+### 5.1. Vector hóa món ăn
+- Văn bản đặc trưng gồm danh mục, tên quán, tên món, giá, mô tả, nhãn.
+- Tạo hoặc sửa món thì tự sinh lại vector và xóa cache danh sách món.
+- Lỗi thì thử lại 3 lần với thời gian chờ tăng dần, sau đó đưa vào DLQ (Redis, quét mỗi 30 phút).
 
-### 3. Chức năng dành cho Khách hàng (Customer)
-- Đăng ký/Đăng nhập.
-- **Chat với AI (RAG):** Chỉ gợi ý món ăn có trong cơ sở dữ liệu hệ thống.
-- Nhận đề xuất cá nhân hóa, lưu yêu thích, đánh giá và xem lịch sử.
+### 5.2. Truy xuất ứng viên
+1. Sinh vector câu hỏi.
+2. Nếu khách hàng có vector sở thích: vector tìm kiếm = 0,8 × câu hỏi + 0,2 × sở thích.
+3. Tìm 20 món gần nhất theo khoảng cách Cosine trên chỉ mục HNSW, lọc theo thành phố, quận, danh mục.
+4. Rỗng thì bỏ lọc địa danh; vẫn rỗng thì lấy tối đa 15 món đã duyệt ưu tiên món nổi bật.
+5. Bổ sung món khớp từ khóa.
 
-### 4. Chức năng dành cho Thương gia (Merchant)
-- Quản lý thông tin nhà hàng và menu món ăn.
-- Tạo/đăng bài viết và theo dõi trạng thái duyệt bài.
-- Cập nhật trạng thái món ăn.
+### 5.3. Xếp hạng lại
+Lọc cứng trước: dị ứng và dị ứng chéo, món không an toàn cho thai phụ. Món đã từ chối có điểm 0.
 
----
+Điểm = tổng (trọng số × điểm thành phần) + điều chỉnh theo phản hồi, cảm xúc, món không thích, thể trạng.
 
-## IV. Yêu cầu phi chức năng (Non-functional Requirements)
+| Thành phần | Trọng số | Cách tính |
+|---|---|---|
+| Ý định món | 0,40 | Khớp trực tiếp 1,0; khớp mô tả hoặc nhãn 0,8; không khớp 0,3; chưa nêu 0,55 |
+| Tương đồng vector | 0,20 | Cosine giữa vector câu hỏi và vector món |
+| Khoảng cách | 0,15 | Haversine (R = 6371 km); điểm = max(0,5; e^(-0,07·d)), điều chỉnh theo mức ngại di chuyển |
+| Ngân sách | 0,10 | Ba mức theo chênh lệch so với ngân sách; dung sai 20.000đ (ngân sách ≤ 100.000đ) hoặc max(25.000đ; 25%) |
+| Uy tín đánh giá | 0,05 | Sao trung bình của bài đánh giá đã duyệt / 5; chưa có đánh giá: 0,8 |
+| Bối cảnh | 0,10 | Thời gian, thời tiết, tư vấn sức khỏe |
 
-### 1. Hiệu năng (Performance)
-- **Thời gian phản hồi AI:** Chatbot phải phản hồi (stream hoặc câu trả lời đầy đủ) trong vòng tối đa 5-10 giây tùy thuộc vào độ phức tạp của yêu cầu.
-- **Tối ưu hóa tìm kiếm:** Các truy vấn Vector Search trên `pgvector` phải đảm bảo phản hồi dưới 500ms đối với tập dữ liệu hàng chục nghìn bản ghi.
-- **Tải trang:** Thời gian tải trang đầu tiên (First Contentful Paint) dưới 2 giây.
+### 5.4. Cache
+| Cache | Thời gian sống | Điều kiện |
+|---|---|---|
+| Phản hồi chat | 1 giờ | Chỉ khách hàng, khi lặp lại đúng câu vừa hỏi trong cùng hội thoại và ngữ cảnh không đổi |
+| Ý định | 4 giờ | Theo mã băm SHA-256 của câu hỏi |
+| Embedding | 24 giờ | Theo mã băm SHA-256 của văn bản |
+| Thời tiết | 30 phút | |
 
-### 2. Bảo mật (Security)
-- **Xác thực:** Sử dụng JWT (JSON Web Token) để quản lý phiên đăng nhập, lưu trữ an toàn trong HttpOnly Cookie.
-- **Phân quyền (RBAC):** Đảm bảo người dùng chỉ truy cập được các tài nguyên thuộc quyền hạn của mình (Admin/Merchant/Customer).
-- **Bảo mật dữ liệu:** Mã hóa mật khẩu người dùng bằng các thuật toán hiện đại (như bcrypt).
+### 5.5. Kiểm duyệt thực đơn
+Kiểm duyệt hai lớp (từ khóa, sau đó mô hình ngôn ngữ). Đạt thì món được duyệt tự động; nghi ngờ thì chờ quản trị viên.
 
-### 3. Tính khả dụng (Usability)
-- **Giao diện:** Thân thiện, hỗ trợ tốt trên cả máy tính và thiết bị di động (Responsive Design).
-- **Trải nghiệm AI:** Cung cấp các gợi ý mẫu để người dùng dễ dàng bắt đầu hội thoại với chatbot.
+## 6. Yêu cầu phi chức năng
 
----
+Các con số hiệu năng là mục tiêu cần đo kiểm, không phải cam kết đã đạt.
 
-## V. Luồng xử lý chi tiết (Detailed Functional Flows)
+| Nhóm | Yêu cầu |
+|---|---|
+| Hiệu năng API | REST dưới 200 ms |
+| Độ trễ Chatbot | Token đầu dưới 2,5 giây khi trượt cache; dưới 200 ms khi trúng cache |
+| Truy vấn vector | Dưới 20 ms trên tập khoảng 3.000 món |
+| Phiên đăng nhập | Access Token 1 ngày, Refresh Token 7 ngày, cookie HttpOnly |
+| Mật khẩu và tấn công web | Bcrypt cost 10; chống CSRF, XSS; khóa 10 phút sau 3 lần đăng nhập sai |
+| Giới hạn tần suất | 100 yêu cầu/phút toàn cục, 30 yêu cầu/phút cho AI |
+| Sẵn sàng | `/health`, `/health/live`, `/health/ready`; circuit breaker cho OpenAI và Open-Meteo |
+| Phục hồi | DLQ cho vector hóa lỗi; hàng đợi tuần tự cho cộng điểm |
+| Giao diện | Responsive |
 
-### 1. Luồng gợi ý món ăn bằng AI (RAG Flow)
-1.  **Nhận yêu cầu:** Người dùng gửi yêu cầu bằng ngôn ngữ tự nhiên qua giao diện chat.
-2.  **Xử lý Vector:** Hệ thống chuyển yêu cầu thành Vector Embedding thông qua OpenAI API.
-3.  **Tìm kiếm ngữ nghĩa (Semantic Search):** Hệ thống tìm kiếm các món ăn có vector tương đồng nhất trong database (PostgreSQL + pgvector).
-4.  **Tạo ngữ cảnh (Contextualize):** Kết hợp yêu cầu của người dùng + danh sách món ăn tìm được + lịch sử trò chuyện.
-5.  **Phản hồi:** Gửi ngữ cảnh cho AI để tạo ra câu trả lời tự nhiên, thân thiện và chính xác.
+## 7. Ngoại lệ
+- OpenAI lỗi: trả thông báo thân thiện; câu trả lời lỗi không được cache.
+- Không tìm thấy món: áp dụng dự phòng ở mục 5.2 hoặc hỏi thêm nhu cầu.
+- Redis mất kết nối: dùng bộ nhớ trong.
 
-### 2. Quy trình kiểm duyệt bài đăng (Moderation Flow)
-1.  Merchant tạo bài đăng -> Trạng thái bài đăng là `Pending`.
-2.  Admin nhận thông báo bài đăng mới trong danh sách chờ.
-3.  Admin kiểm tra nội dung (hình ảnh, ngôn từ) -> `Approve` (hiển thị công khai) hoặc `Reject` (kèm lý do).
-4.  Hệ thống cập nhật trạng thái và thông báo cho Merchant.
-
----
-
-## VI. Quản lý ngoại lệ (Exception Handling)
-
-- **Lỗi dịch vụ AI:** Nếu OpenAI API gặp sự cố hoặc quá tải, hệ thống phải thông báo cho người dùng một cách khéo léo và chuyển sang chế độ tìm kiếm từ khóa truyền thống hoặc gợi ý món ăn phổ biến.
-- **Không tìm thấy kết quả:** Khi AI không tìm thấy món ăn phù hợp, chatbot sẽ gợi ý các món ăn tương tự hoặc yêu cầu người dùng mở rộng tiêu chí tìm kiếm.
-- **Lỗi kết nối database:** Hiển thị trang thông báo lỗi bảo trì để người dùng quay lại sau.
-
----
-
-## VII. Thuật ngữ (Glossary)
-
-- **RAG (Retrieval-Augmented Generation):** Quy trình kết hợp việc truy xuất dữ liệu từ nguồn tin cậy (Database) vào mô hình ngôn ngữ lớn để tạo ra câu trả lời chính xác và thực tế.
-- **Vector Embedding:** Kỹ thuật chuyển đổi văn bản hoặc hình ảnh thành một dãy số để máy tính có thể hiểu và so sánh ý nghĩa.
-- **pgvector:** Một phần mở rộng của PostgreSQL cho phép lưu trữ và tìm kiếm dữ liệu vector hiệu quả.
-- **NLP (Natural Language Processing):** Xử lý ngôn ngữ tự nhiên, giúp máy tính hiểu được tiếng người.
+## 8. Triển khai
+- GitHub Actions chạy kiểm thử; đẩy lên nhánh `develop` thì triển khai backend (Render) và frontend (Vercel).
+- Chỉ mục HNSW (`idx_foods_embedding`, `m = 16`, `ef_construction = 64`) không khai báo được trong Prisma schema. Sau mỗi lần `prisma db push` phải chạy `node scripts/create-index.js` trong `my-web/backend`.

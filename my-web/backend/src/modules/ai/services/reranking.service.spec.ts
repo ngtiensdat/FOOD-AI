@@ -170,7 +170,6 @@ describe('RerankingService', () => {
         'Tôi muốn đi ăn tối nay',
         undefined,
         undefined,
-        undefined,
         9, // Mock currentHour = 9 (Sáng)
       );
 
@@ -199,7 +198,6 @@ describe('RerankingService', () => {
         undefined,
         undefined,
         'Tìm quán ăn sáng mai',
-        undefined,
         undefined,
         undefined,
         20, // Mock currentHour = 20 (Tối)
@@ -443,5 +441,38 @@ describe('RerankingService', () => {
       expect(reRanked.some((f) => f.id === 40)).toBe(false);
       expect(reRanked.some((f) => f.id === 41)).toBe(true);
     });
+  });
+});
+
+describe('RerankingService - uy tín đánh giá', () => {
+  const service = new RerankingService(
+    { get: () => undefined } as any,
+    new BusinessRuleEngineService(),
+    new FoodKnowledgeService(),
+  );
+  const dish = (id: number, ratingAvg: number | null): SearchResult => ({
+    id,
+    name: 'Cơm gà',
+    price: 50000,
+    description: '',
+    image: '',
+    tags: [],
+    restaurantName: 'Quán test',
+    address: '',
+    lat: 21,
+    lng: 105,
+    categoryName: 'Cơm',
+    embeddingSimilarity: 0.8,
+    distance_km: 1,
+    similarity: 0.8,
+    ratingAvg,
+  });
+
+  it('xếp món nhiều sao hơn lên trước, món chưa có đánh giá dùng điểm mặc định', () => {
+    const result = service.contextReranking(
+      [dish(1, 2), dish(2, null), dish(3, 5)],
+      { slots: {} } as any,
+    );
+    expect(result.map((f) => f.id)).toEqual([3, 2, 1]);
   });
 });

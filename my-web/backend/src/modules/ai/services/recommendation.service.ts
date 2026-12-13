@@ -34,7 +34,6 @@ export class RecommendationService {
     weather?: { temperature: number; isRaining: boolean },
     message?: string,
     intent?: FoodIntent,
-    needs?: Record<string, number>,
     feedbackProfile?: {
       likedFoods: string[];
       likedCategories: string[];
@@ -43,6 +42,7 @@ export class RecommendationService {
     },
     offset = 0,
     currentHour?: number,
+    preferenceVector?: number[] | null,
   ): Promise<{ foods: SearchResult[]; shouldRecommend: boolean }> {
     // 1. Retrieve candidates (uses relational fallback inside if vector results are empty)
     const rawFoods = await this.retrievalService.retrieveCandidates(
@@ -57,6 +57,7 @@ export class RecommendationService {
       state,
       message,
       offset,
+      preferenceVector,
     );
 
     // 2. Run Context Reranking (passing intent, needs, and feedbackProfile parameters)
@@ -68,7 +69,6 @@ export class RecommendationService {
       weather,
       message,
       intent,
-      needs,
       feedbackProfile,
       currentHour,
     );

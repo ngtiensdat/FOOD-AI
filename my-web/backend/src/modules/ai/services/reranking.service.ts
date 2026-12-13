@@ -400,7 +400,6 @@ export class RerankingService {
     weather?: { temperature: number; isRaining: boolean },
     message?: string,
     intent?: FoodIntent,
-    needs?: Record<string, number>,
     feedbackProfile?: {
       likedFoods: string[];
       likedCategories: string[];
@@ -465,41 +464,11 @@ export class RerankingService {
       return true;
     });
 
-    // Load base weights
-    const baseWeights = this.getParam<RerankingWeights>(
+    // Trọng số cấu hình tập trung, tổng bằng 1.0
+    const weights = this.getParam<RerankingWeights>(
       'weights',
       AI_PARAMETERS.WEIGHTS,
     );
-    const weights = { ...baseWeights };
-
-    // Dynamically adjust weights if priority needs are analyzed by LLM
-    if (needs) {
-      if (needs.distance !== undefined)
-        weights.distance = needs.distance * 0.35;
-      if (needs.price !== undefined) weights.price = needs.price * 0.25;
-      if (needs.cuisine !== undefined) weights.intent = needs.cuisine * 0.45;
-      if (needs.emotion !== undefined || needs.weather !== undefined) {
-        weights.context =
-          Math.max(needs.emotion || 0, needs.weather || 0) * 0.2;
-      }
-
-      // Normalize weights
-      const total =
-        weights.intent +
-        weights.embedding +
-        weights.distance +
-        weights.price +
-        weights.rating +
-        weights.context;
-      if (total > 0) {
-        weights.intent /= total;
-        weights.embedding /= total;
-        weights.distance /= total;
-        weights.price /= total;
-        weights.rating /= total;
-        weights.context /= total;
-      }
-    }
 
     // Check if there is wellness advice that should boost specific foods
     let wellnessTargets: string[] = [];
@@ -543,7 +512,10 @@ export class RerankingService {
         'defaultValues',
         AI_PARAMETERS.DEFAULT_VALUES,
       );
-      const ratingScore = defaultValues.rerankingDefaultRating;
+      // Món chưa có đánh giá dùng điểm mặc định
+      const ratingScore = food.ratingAvg
+        ? Math.min(1, food.ratingAvg / 5)
+        : defaultValues.rerankingDefaultRating;
 
       // 7. Context score (Time & Weather boosts computed via Rule Engine)
       const timeBoost = this.ruleEngine.getTimeBoost(

@@ -11,7 +11,7 @@ import { PrismaService } from '../../../database/prisma.service';
 import { RedisService } from '../../../common/redis/redis.service';
 
 const CACHE_KEY_PREFIX = 'chat:full_response:v4';
-const CACHE_TTL_SECONDS = 300;
+const CACHE_TTL_SECONDS = 3600;
 
 // Câu trả lời cho các nhóm câu hỏi này đổi theo thời gian thực hoặc theo lượt hỏi trước
 const UNCACHEABLE_KEYWORDS = [

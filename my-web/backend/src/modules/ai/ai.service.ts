@@ -453,7 +453,6 @@ export class AiService implements OnModuleInit {
       const {
         intent,
         slots: llmSlots,
-        needs,
         searchQuery,
       } = await this.intentDetector.detectIntentAndSlots(cleanMessage);
       const localSlots = this.slotExtractor.extractSlotsLocally(cleanMessage);
@@ -590,11 +589,17 @@ export class AiService implements OnModuleInit {
       }
 
       // 8. Chạy song song tạo Vector Embedding và lấy Dữ liệu thời tiết Open-Meteo
-      const [userVector, weatherData] = await Promise.all([
+      const [userVector, weatherData, preferenceVector] = await Promise.all([
         this.openaiService.getEmbedding(searchQuery || cleanMessage),
         userLat && userLng
           ? this.weatherService.getCurrentWeather(userLat, userLng)
           : Promise.resolve(null as WeatherData | null),
+        user.role === UserRole.CUSTOMER
+          ? this.vectorRepository.getUserEmbedding(userId).catch((err) => {
+              this.logger.warn(`Không đọc được vector sở thích: ${err}`);
+              return null;
+            })
+          : Promise.resolve(null),
       ]);
 
       // Tôn trọng giác quan thực tế của người dùng: Nếu người dùng nói trời không mưa thì ghi đè dữ liệu API
@@ -725,10 +730,10 @@ export class AiService implements OnModuleInit {
           finalWeather,
           cleanMessage,
           intent,
-          needs,
           feedbackProfile,
           offset,
           currentHour,
+          preferenceVector,
         );
         foods = result.foods;
         shouldRecommend = result.shouldRecommend;
