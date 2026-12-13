@@ -1,6 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { PromptBuilderService } from './prompt-builder.service';
-import { Favorite, History, UserProfile } from '@prisma/client';
+import { Favorite, History, UserProfile, UserRole } from '@prisma/client';
 
 describe('PromptBuilderService', () => {
   let service: PromptBuilderService;
@@ -110,5 +110,33 @@ describe('PromptBuilderService', () => {
       expect(systemPrompt).toContain('XỬ LÝ CÂU HỎI VỀ THỜI GIAN');
       expect(systemPrompt).not.toContain('món code này vượt quá tầm');
     });
+  });
+
+  // Ngoặc nhọn chưa escape trong prompt khiến LangChain ném lỗi và làm hỏng cả lượt chat
+  describe('Template không được lỗi khi format', () => {
+    it('dựng được prompt đề xuất món và giữ nguyên ví dụ JSON', async () => {
+      await expect(service.buildRecommendationPrompt()).resolves.toContain(
+        '[ { "label": ... } ]',
+      );
+    });
+
+    it.each([UserRole.CUSTOMER, UserRole.RESTAURANT, UserRole.ADMIN])(
+      'dựng được system prompt cho %s ở cả hai chế độ',
+      async (role) => {
+        for (const streaming of [false, true]) {
+          await expect(
+            service.buildSystemPrompt(
+              'now',
+              '',
+              '',
+              '{}',
+              '[]',
+              role,
+              streaming,
+            ),
+          ).resolves.toEqual(expect.any(String));
+        }
+      },
+    );
   });
 });
