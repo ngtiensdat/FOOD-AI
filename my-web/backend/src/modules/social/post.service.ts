@@ -582,14 +582,11 @@ export class PostService {
     });
 
     if (existing) {
-      await this.prisma.like.delete({
-        where: {
-          userId_postId: {
-            userId,
-            postId,
-          },
-        },
+      // deleteMany không ném lỗi khi bản ghi đã bị yêu cầu song song xóa trước
+      const removed = await this.prisma.like.deleteMany({
+        where: { userId, postId },
       });
+      if (removed.count === 0) return { isLiked: false };
 
       // Gỡ implicit feedback nếu do like bài viết này tạo ra
       if (post && post.foodId) {
@@ -627,12 +624,20 @@ export class PostService {
       await this.cacheService.invalidatePattern('users:*');
       return { isLiked: false };
     } else {
-      await this.prisma.like.create({
-        data: {
-          userId,
-          postId,
-        },
-      });
+      try {
+        await this.prisma.like.create({
+          data: {
+            userId,
+            postId,
+          },
+        });
+      } catch (error) {
+        // Yêu cầu song song đã tạo lượt thích: coi như đã thích, không báo lỗi
+        if ((error as { code?: string })?.code === 'P2002') {
+          return { isLiked: true };
+        }
+        throw error;
+      }
 
       // Gửi thông báo real-time & lưu DB cho tác giả bài viết
       if (post && post.authorId !== userId) {

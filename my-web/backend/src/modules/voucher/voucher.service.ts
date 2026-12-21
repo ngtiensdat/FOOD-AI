@@ -370,16 +370,22 @@ export class VoucherService {
     const uniqueCode = `${voucher.code}-${randomSuffix}`;
 
     return await this.prisma.$transaction(async (tx) => {
+      // Giữ chỗ nguyên tử: kiểm tra còn lượt và tăng usedCount trong MỘT câu lệnh.
+      // Hai người đổi cùng lúc khi chỉ còn 1 lượt: chỉ một câu lệnh cập nhật được dòng.
+      const claimed = await tx.$executeRaw`
+        UPDATE "vouchers"
+        SET "used_count" = "used_count" + 1
+        WHERE "id" = ${voucherId} AND "used_count" < "quantity"
+      `;
+      if (claimed === 0) {
+        throw new BadRequestException('Voucher này đã hết lượt sử dụng');
+      }
+
       const gamificationResult = await this.gamificationQueue.addJob(
         userId,
         'REDEEM_VOUCHER',
         voucher.pointsCost,
       );
-
-      await tx.voucher.update({
-        where: { id: voucherId },
-        data: { usedCount: { increment: 1 } },
-      });
 
       await tx.userVoucher.create({
         data: {
@@ -621,13 +627,13 @@ export class VoucherService {
       throw new NotFoundException('Mã voucher không tồn tại');
     }
 
-    await this.prisma.userVoucher.update({
-      where: { id: uv.id },
-      data: {
-        isUsed: true,
-        usedAt: new Date(),
-      },
+    const marked = await this.prisma.userVoucher.updateMany({
+      where: { id: uv.id, isUsed: false },
+      data: { isUsed: true, usedAt: new Date() },
     });
+    if (marked.count === 0) {
+      throw new BadRequestException('Voucher này đã được sử dụng trước đó.');
+    }
 
     return { success: true };
   }

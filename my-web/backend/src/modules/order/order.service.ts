@@ -246,26 +246,18 @@ export class OrderService {
         });
       }
 
-      // Đánh dấu voucher đã sử dụng để tránh race condition hoặc reuse
+      // Đánh dấu voucher đã dùng bằng một câu lệnh có điều kiện (isUsed = false):
+      // hai đơn cùng dùng một mã thì chỉ một đơn cập nhật được.
+      // usedCount đã tăng lúc đổi voucher nên không tăng lại ở đây.
       if (dto.voucherCode) {
-        await tx.userVoucher.update({
-          where: { code: dto.voucherCode },
-          data: {
-            isUsed: true,
-            usedAt: new Date(),
-          },
+        const marked = await tx.userVoucher.updateMany({
+          where: { code: dto.voucherCode, isUsed: false },
+          data: { isUsed: true, usedAt: new Date() },
         });
-
-        // Tăng usedCount của voucher gốc
-        const userVoucher = await tx.userVoucher.findUnique({
-          where: { code: dto.voucherCode },
-          select: { voucherId: true },
-        });
-        if (userVoucher) {
-          await tx.voucher.update({
-            where: { id: userVoucher.voucherId },
-            data: { usedCount: { increment: 1 } },
-          });
+        if (marked.count === 0) {
+          throw new BadRequestException(
+            'Voucher này đã được sử dụng trước đó.',
+          );
         }
       }
 
