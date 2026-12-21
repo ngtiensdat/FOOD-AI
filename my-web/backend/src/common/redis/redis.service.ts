@@ -8,6 +8,7 @@ import {
   Logger,
   OnModuleInit,
   OnModuleDestroy,
+  ConflictException,
 } from '@nestjs/common';
 import { appConfig } from '../../config/app.config';
 import type { Redis } from 'ioredis';
@@ -293,6 +294,7 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
     const token = Math.random().toString(36).substring(2);
 
     const client = this.redisClient;
+    let redisFailed = false;
     if (this.isRedisAvailable && client) {
       for (let attempt = 1; attempt <= maxRetries; attempt++) {
         try {
@@ -320,8 +322,16 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
         } catch (err) {
           const errMsg = err instanceof Error ? err.message : String(err);
           this.logger.warn(`Redis lock acquisition error: ${errMsg}`);
+          redisFailed = true;
           break;
         }
+      }
+      // Redis vẫn sống nhưng khóa đang bị giữ: không được chạy tiếp không khóa.
+      // Chỉ khi Redis lỗi thật mới rơi xuống khóa trong bộ nhớ.
+      if (!redisFailed) {
+        throw new ConflictException(
+          'Tin nhắn trước đang được xử lý, vui lòng thử lại sau giây lát.',
+        );
       }
     }
 

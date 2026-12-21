@@ -4,10 +4,17 @@
 // Kiến thức/Design Pattern: DTO Pattern, Validation Pattern, Separation of Concerns.
 // Các biến, hàm đặc biệt: message, lat, lng, city, district.
 
-import { IsString, IsNumber, IsOptional, IsBoolean } from 'class-validator';
+import {
+  IsString,
+  IsNumber,
+  IsOptional,
+  IsBoolean,
+  MaxLength,
+} from 'class-validator';
 
 export class AiChatDto {
   @IsString()
+  @MaxLength(1000, { message: 'Tin nhắn quá dài (tối đa 1000 ký tự)' })
   message: string;
 
   @IsOptional()

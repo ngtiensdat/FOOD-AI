@@ -68,27 +68,36 @@ export class AuthService {
     const otpHash = crypto.createHash('sha256').update(otp).digest('hex');
     const otpExpires = new Date(Date.now() + 5 * 60 * 1000); // 5 phút
 
-    const user = await this.userRepository.create({
-      email: dto.email,
-      password: hashedPassword,
-      name: sanitizedName,
-      role: dto.role || UserRole.CUSTOMER,
-      status,
-      isEmailVerified: false,
-      verificationOtpHash: otpHash,
-      verificationOtpExpiresAt: otpExpires,
-      lastOtpRequestedAt: new Date(),
-      profile: {
-        create: {
-          fullName: sanitizedName,
+    let user;
+    try {
+      user = await this.userRepository.create({
+        email: dto.email,
+        password: hashedPassword,
+        name: sanitizedName,
+        role: dto.role || UserRole.CUSTOMER,
+        status,
+        isEmailVerified: false,
+        verificationOtpHash: otpHash,
+        verificationOtpExpiresAt: otpExpires,
+        lastOtpRequestedAt: new Date(),
+        profile: {
+          create: {
+            fullName: sanitizedName,
+          },
         },
-      },
-      ...(dto.role === UserRole.RESTAURANT
-        ? {
-            legalDocuments: dto.legalDocuments,
-          }
-        : {}),
-    });
+        ...(dto.role === UserRole.RESTAURANT
+          ? {
+              legalDocuments: dto.legalDocuments,
+            }
+          : {}),
+      });
+    } catch (error) {
+      // Hai yêu cầu đăng ký cùng email chạy song song: ràng buộc duy nhất của cột email chặn bản thứ hai
+      if ((error as { code?: string })?.code === 'P2002') {
+        throw new ConflictException(MESSAGES.AUTH.USER_EXISTS);
+      }
+      throw error;
+    }
 
     // Gửi email OTP
     await this.mailService.sendVerificationOtpEmail(
