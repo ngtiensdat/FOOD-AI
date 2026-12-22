@@ -1386,6 +1386,8 @@ export const LABELS_EN = {
       'Search dishes (chicken rice, noodle...), restaurants or by tag...',
     EMPTY_TITLE: 'Sorry, no dishes or restaurants found!',
     EMPTY_DESC: 'Please try searching with another keyword.',
+    RELATED_RESULTS: (query: string) =>
+      `No dishes match “${query}” yet. Here are some related dishes you could try.`,
     LOADING: 'Loading explore page...',
     SEARCHING: 'Searching dishes and restaurants for you...',
     TAG_PLACEHOLDER:

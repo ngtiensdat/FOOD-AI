@@ -13,6 +13,7 @@ import { AiModule } from '../ai/ai.module';
 import { AuthModule } from '../auth/auth.module';
 import { FoodService } from './food.service';
 import { FoodRepository } from './food.repository';
+import { FoodSearchIndexService } from './food-search-index.service';
 import { RestaurantService } from './restaurant.service';
 import { RestaurantRepository } from './restaurant.repository';
 import { AuthorizationService } from '../../common/services/authorization.service';
@@ -29,6 +30,7 @@ import { MediaModule } from '../media/media.module';
   providers: [
     FoodService,
     FoodRepository,
+    FoodSearchIndexService,
     RestaurantService,
     RestaurantRepository,
     AuthorizationService,

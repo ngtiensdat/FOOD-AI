@@ -9,7 +9,6 @@ import { InventoryDeductionService } from '../inventory/inventory-deduction.serv
 import { User, UserRole } from '@prisma/client';
 import { ForbiddenException, BadRequestException } from '@nestjs/common';
 import { PosTerminalService } from '../pos-terminal/pos-terminal.service';
-import { InventoryPrismaService } from '../../database/inventory-prisma.service';
 
 describe('OrderService', () => {
   let service: OrderService;
@@ -20,7 +19,14 @@ describe('OrderService', () => {
 
   const mockPrismaService = {
     $transaction: jest.fn((callback) => callback(mockPrismaService)),
+    posPayment: {
+      findUnique: jest.fn(),
+      updateMany: jest.fn().mockResolvedValue({ count: 1 }),
+      update: jest.fn(),
+    },
     diningTable: {
+      update: jest.fn().mockResolvedValue({ name: 'A' }),
+      updateMany: jest.fn().mockResolvedValue({ count: 1 }),
       findUnique: jest.fn(),
     },
     restaurant: {
@@ -44,7 +50,9 @@ describe('OrderService', () => {
   };
 
   const mockInventoryDeductionService = {
-    deductIngredientsForOrder: jest.fn(),
+    deductIngredientsForOrder: jest.fn((_id, _items, persist) =>
+      persist(mockInventoryPrismaService),
+    ),
   };
 
   const mockPosTerminalService = {
@@ -76,10 +84,6 @@ describe('OrderService', () => {
         {
           provide: PosTerminalService,
           useValue: mockPosTerminalService,
-        },
-        {
-          provide: InventoryPrismaService,
-          useValue: mockInventoryPrismaService,
         },
       ],
     }).compile();
@@ -191,6 +195,109 @@ describe('OrderService', () => {
       await expect(service.createOrder(dto, user)).rejects.toThrow(
         ForbiddenException,
       );
+    });
+  });
+
+  describe('voucher % và đơn PayOS đã thanh toán', () => {
+    const admin = { id: 100, role: UserRole.ADMIN } as unknown as User;
+    const voucher15 = {
+      id: 'uv-2',
+      code: 'P15',
+      redeemedAt: new Date(),
+      isUsed: false,
+      voucher: {
+        discountValue: '15%',
+        minSpend: null,
+        expiryDays: 30,
+        expiryDate: null,
+        restaurantId: 1,
+      },
+    };
+
+    it('làm tròn tiền giảm theo % tới đồng để tổng tiền là số nguyên', async () => {
+      prisma.diningTable.findUnique.mockResolvedValue({
+        id: 10,
+        restaurantId: 1,
+      });
+      prisma.food.findMany.mockResolvedValue([
+        { id: 2, price: 33333, name: 'Lẩu', isActive: true },
+      ]);
+      prisma.userVoucher.findUnique.mockResolvedValue(voucher15);
+      // 33.333 x 15% = 4.999,95 -> 5.000đ; tổng 28.333đ
+      const snapshot = await service.prepareOrder(
+        {
+          restaurantId: 1,
+          tableId: 10,
+          subtotal: 33333,
+          discount: 5000,
+          total: 28333,
+          voucherCode: 'P15',
+          items: [{ foodId: 2, quantity: 1, price: 33333 }],
+        },
+        admin,
+      );
+      expect(snapshot.dto.total).toBe(28333);
+    });
+
+    it('vẫn lưu đơn đã chuyển khoản khi voucher vừa bị dùng ở đơn khác', async () => {
+      prisma.userVoucher.updateMany.mockResolvedValueOnce({ count: 0 });
+      prisma.diningTable.findUnique.mockResolvedValue({ name: 'Bàn 5' });
+      prisma.order.create.mockResolvedValue({
+        id: 77,
+        restaurantId: 1,
+        subtotal: 100,
+        discount: 10,
+        total: 90,
+      });
+      const order = await service.persistOrder(
+        {
+          dto: {
+            restaurantId: 1,
+            tableId: 10,
+            subtotal: 100,
+            discount: 10,
+            total: 90,
+            voucherCode: 'VOUCHER_123',
+            paymentMethod: 'TRANSFER',
+            items: [{ foodId: 2, quantity: 2, price: 50 }],
+          },
+          staffId: 100,
+          staffName: 'A',
+          foods: [{ id: 2, name: 'Món', price: 50 }],
+        },
+        555,
+      );
+      expect(order.id).toBe(77);
+      expect(
+        inventoryDeductionService.deductIngredientsForOrder,
+      ).toHaveBeenCalledWith(1, expect.any(Array), expect.any(Function), {
+        allowShortage: true,
+      });
+      expect(prisma.posPayment.update).toHaveBeenCalledWith({
+        where: { code: 555 },
+        data: { orderId: 77 },
+      });
+    });
+
+    it('đơn tiền mặt vẫn bị chặn nếu voucher đã dùng', async () => {
+      prisma.userVoucher.updateMany.mockResolvedValueOnce({ count: 0 });
+      prisma.posPayment.findUnique.mockResolvedValue(null);
+      prisma.order.create.mockResolvedValue({ id: 78 });
+      await expect(
+        service.persistOrder({
+          dto: {
+            restaurantId: 1,
+            subtotal: 100,
+            discount: 10,
+            total: 90,
+            voucherCode: 'VOUCHER_123',
+            items: [{ foodId: 2, quantity: 2, price: 50 }],
+          },
+          staffId: 100,
+          staffName: 'A',
+          foods: [{ id: 2, name: 'Món', price: 50 }],
+        }),
+      ).rejects.toThrow('Voucher này đã được sử dụng trước đó.');
     });
   });
 

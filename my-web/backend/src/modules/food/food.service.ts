@@ -32,6 +32,11 @@ import { MediaService } from '../media/media.service';
 import { extractPublicId } from '../../common/utils/cloudinary.helper';
 import { FoodModerationService } from '../ai/services/food-moderation.service';
 import { buildFoodFilterConditions } from './food-category.constant';
+import { normalizeSearchText, searchWords } from './food-search.util';
+import { FoodSearchIndexService } from './food-search-index.service';
+
+// Số từ tối đa dùng để gợi ý món liên quan (giữ câu truy vấn gọn).
+const MAX_RELATED_WORDS = 6;
 
 const FOOD_DISPLAY_LIMIT = 50;
 
@@ -47,10 +52,11 @@ export class FoodService {
     private cacheService: CacheService,
     private mediaService: MediaService,
     private foodModerationService: FoodModerationService,
+    private searchIndex: FoodSearchIndexService,
   ) {}
 
   async getAllFoods(query: FoodQueryDto) {
-    const cacheKey = `foods:list:${JSON.stringify(query)}`;
+    const cacheKey = `foods:list:v3:${JSON.stringify(query)}`;
     return this.cacheService.wrap(
       cacheKey,
       async () => {
@@ -96,8 +102,23 @@ export class FoodService {
           andFilters.push({ OR: buildFoodFilterConditions(tag, true) });
         }
 
+        // Tìm kiếm: giữ cách khớp cũ (có dấu, từ khóa danh mục) và thêm khớp không dấu,
+        // nên "mi tom", "Mỳ tôm", "mì tôm" cho cùng kết quả với mọi món, không cần luật riêng.
+        const normalizedSearch = normalizeSearchText(search);
+        let searchFilter: Prisma.FoodWhereInput | null = null;
         if (search) {
-          andFilters.push({ OR: buildFoodFilterConditions(search, false) });
+          const accentInsensitiveIds = normalizedSearch
+            ? await this.searchIndex.findIdsByPhrase(normalizedSearch)
+            : [];
+          searchFilter = {
+            OR: [
+              ...buildFoodFilterConditions(search, false),
+              ...(accentInsensitiveIds.length
+                ? [{ id: { in: accentInsensitiveIds } }]
+                : []),
+            ],
+          };
+          andFilters.push(searchFilter);
         }
 
         if (query.hasImage || query.curated) {
@@ -348,23 +369,65 @@ export class FoodService {
             ]
           : [{ createdAt: 'desc' }];
 
-        const result = await this.repository.findAll(
+        let result = await this.repository.findAll(
           where,
           1,
           displayLimit,
           orderBy,
         );
+        // Không món nào khớp nguyên cụm: gợi ý món liên quan theo từng từ (vẫn giữ
+        // các bộ lọc khác như thành phố, có ảnh). Dùng cho mọi từ khóa, không hardcode món.
+        let related = false;
+        if (search && query.curated && !result.data.length) {
+          const matches = await this.searchIndex.findRelated(
+            searchWords(search).slice(0, MAX_RELATED_WORDS),
+          );
+          if (matches.length) {
+            const scoreById = new Map(matches.map((m) => [m.id, m.score]));
+            const otherFilters = andFilters.filter((f) => f !== searchFilter);
+            // Lọc theo các điều kiện khác TRƯỚC khi cắt danh sách, để món phù hợp
+            // (ví dụ đúng thành phố) không bị loại vì đứng sau nhiều món ở nơi khác.
+            const allowedIds = await this.repository.findIdsWhere({
+              ...where,
+              AND: [...otherFilters, { id: { in: [...scoreById.keys()] } }],
+            });
+            const topIds = allowedIds
+              .sort(
+                (a, b) =>
+                  (scoreById.get(b) ?? 0) - (scoreById.get(a) ?? 0) || b - a,
+              )
+              .slice(0, displayLimit);
+            if (topIds.length) {
+              const rows = await this.repository.findAll(
+                { id: { in: topIds } },
+                1,
+                topIds.length,
+                orderBy,
+              );
+              const position = new Map(topIds.map((id, i) => [id, i]));
+              related = true;
+              result = {
+                data: [...rows.data].sort(
+                  (a, b) =>
+                    (position.get(a.id) ?? 0) - (position.get(b.id) ?? 0),
+                ),
+                total: allowedIds.length,
+              };
+            }
+          }
+        }
         const foods = result.data;
 
-        if (search || tag) {
+        if (!related && (search || tag)) {
           const queryTerm = (search || tag || '').trim().toLowerCase();
+          const normalizedTerm = normalizeSearchText(search || tag);
+          const nameMatches = (name: string) =>
+            name.toLowerCase().includes(queryTerm) ||
+            (!!normalizedTerm &&
+              normalizeSearchText(name).includes(normalizedTerm));
           foods.sort((a, b) => {
-            const aNameMatch = a.name.toLowerCase().includes(queryTerm)
-              ? 100
-              : 0;
-            const bNameMatch = b.name.toLowerCase().includes(queryTerm)
-              ? 100
-              : 0;
+            const aNameMatch = nameMatches(a.name) ? 100 : 0;
+            const bNameMatch = nameMatches(b.name) ? 100 : 0;
             if (aNameMatch !== bNameMatch) return bNameMatch - aNameMatch;
 
             const aTagMatch = (a.tags || []).some((t) =>
@@ -384,7 +447,9 @@ export class FoodService {
         }
 
         return {
-          data: foods,
+          data: related
+            ? foods.map((food) => ({ ...food, relatedMatch: true }))
+            : foods,
           meta: {
             total: result.total,
             limit: displayLimit,
@@ -398,6 +463,13 @@ export class FoodService {
   async trackView(user: User, id: number) {
     if (!user) return;
     return this.repository.trackView(user.id, id);
+  }
+
+  // Danh sách món được cache chung cho mọi người, nên trạng thái "đã thích"
+  // của từng user được trả riêng để frontend tô tim sau khi tải lại trang.
+  async getFavoriteFoodIds(userId: number) {
+    const foodIds = await this.repository.findFavoriteFoodIds(userId);
+    return { foodIds };
   }
 
   async toggleFavorite(userId: number, foodId: number) {
@@ -578,6 +650,7 @@ export class FoodService {
 
     void this.aiService.updateFoodEmbedding(food.id);
     await this.cacheService.invalidatePattern('foods:*');
+    this.searchIndex.invalidate();
     return food;
   }
 
@@ -620,6 +693,7 @@ export class FoodService {
 
     const result = await this.repository.createMany(dataToInsert);
     await this.cacheService.invalidatePattern('foods:*');
+    this.searchIndex.invalidate();
     return { count: result.count };
   }
 
@@ -701,6 +775,7 @@ export class FoodService {
 
     void this.aiService.updateFoodEmbedding(updatedFood.id);
     await this.cacheService.invalidatePattern('foods:*');
+    this.searchIndex.invalidate();
     return updatedFood;
   }
 
@@ -712,6 +787,7 @@ export class FoodService {
       isAdminRecommended: !food.isAdminRecommended,
     });
     await this.cacheService.invalidatePattern('foods:*');
+    this.searchIndex.invalidate();
     return updated;
   }
 
@@ -903,6 +979,7 @@ export class FoodService {
     }
 
     await this.cacheService.invalidatePattern('foods:*');
+    this.searchIndex.invalidate();
     return result;
   }
 
@@ -914,6 +991,7 @@ export class FoodService {
       isFeaturedWeekly: false,
     });
     await this.cacheService.invalidatePattern('foods:*');
+    this.searchIndex.invalidate();
     return result;
   }
 }

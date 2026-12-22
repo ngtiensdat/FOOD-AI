@@ -91,6 +91,31 @@ export class FoodRepository {
     });
   }
 
+  async findFavoriteFoodIds(userId: number): Promise<number[]> {
+    const rows = await this.prisma.favorite.findMany({
+      where: { userId },
+      select: { foodId: true },
+    });
+    return rows.map((row) => row.foodId);
+  }
+
+  /** Chỉ lấy id các món thỏa điều kiện (nhẹ hơn findAll khi chỉ cần lọc). */
+  async findIdsWhere(where: Prisma.FoodWhereInput): Promise<number[]> {
+    const rows = await this.prisma.food.findMany({
+      where,
+      select: { id: true },
+    });
+    return rows.map((row) => row.id);
+  }
+
+  /** Dữ liệu chữ của các món đang bán, dùng để dựng chỉ mục tìm kiếm không dấu. */
+  async findSearchableFoods() {
+    return this.prisma.food.findMany({
+      where: { isActive: true, status: FoodStatus.APPROVED },
+      select: { id: true, name: true, description: true, tags: true },
+    });
+  }
+
   async toggleFavorite(userId: number, foodId: number): Promise<boolean> {
     const existing = await this.prisma.favorite.findUnique({
       where: {

@@ -8,7 +8,7 @@
 
 import React from 'react';
 import SafeImage from '@/components/base/SafeImage';
-import { ShoppingBag } from 'lucide-react';
+import { ShoppingBag, Store } from 'lucide-react';
 import { FoodCardData } from './FoodCard';
 import { formatCurrency } from '@/utils/formatters';
 import { getValidImageUrl } from '@/utils/helpers';
@@ -18,9 +18,13 @@ import { ExpandableText } from '@/components/base/ExpandableText';
 interface MiniFoodCardProps {
   food: FoodCardData;
   onViewDetail?: (food: FoodCardData) => void;
+  /** Hiện tên quán dưới tên món (dùng trong khung chat AI, nơi món đến từ nhiều quán khác nhau). */
+  showRestaurant?: boolean;
 }
 
-export function MiniFoodCard({ food, onViewDetail }: MiniFoodCardProps) {
+export function MiniFoodCard({ food, onViewDetail, showRestaurant = false }: MiniFoodCardProps) {
+  const restaurantName = food.restaurant?.name || food.restaurantName;
+
   return (
     <div
       onClick={() => onViewDetail?.(food)}
@@ -32,50 +36,52 @@ export function MiniFoodCard({ food, onViewDetail }: MiniFoodCardProps) {
       }}
       role="button"
       tabIndex={0}
-      className="flex items-center gap-3 p-2 bg-white dark:bg-slate-950 hover:bg-orange-50/30 dark:hover:bg-slate-900/30 border border-gray-100 dark:border-slate-800 rounded-xl cursor-pointer transition-all duration-350 shadow-sm hover:shadow-md group focus:outline-none focus:ring-2 focus:ring-primary w-full"
+      className="flex items-start gap-3.5 p-3 bg-white dark:bg-slate-950 hover:bg-orange-50/30 dark:hover:bg-slate-900/30 border border-gray-100 dark:border-slate-800 rounded-2xl cursor-pointer transition-all duration-350 shadow-sm hover:shadow-md group focus:outline-none focus:ring-2 focus:ring-primary w-full h-full"
     >
-      {/* Ảnh món ăn nhỏ 1.6x1.6 cm (64px x 64px) */}
-      <div className="relative w-16 h-16 rounded-lg overflow-hidden flex-shrink-0 bg-gray-50 dark:bg-slate-800 border border-gray-50 dark:border-slate-800">
+      {/* Ảnh món ăn 80px x 80px */}
+      <div className="relative w-20 h-20 rounded-xl overflow-hidden flex-shrink-0 bg-gray-50 dark:bg-slate-800 border border-gray-50 dark:border-slate-800">
         {food.image ? (
           <SafeImage
             src={getValidImageUrl(food.image)}
             alt={food.name}
             fill
-            sizes="64px"
+            sizes="80px"
             className="object-cover group-hover:scale-105 transition-transform duration-300"
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center text-gray-300 dark:text-slate-700">
-            <ShoppingBag size={20} />
+            <ShoppingBag size={22} />
           </div>
         )}
       </div>
 
       {/* Thông tin món ăn bên cạnh */}
-      <div className="flex-1 min-w-0 flex flex-col justify-between py-0.5">
-        <div className="min-h-[2.75rem]">
-          <h4 className="font-extrabold text-gray-800 dark:text-slate-200 text-xs md:text-sm group-hover:text-primary transition-colors line-clamp-1 mb-0.5">
-            {food.name}
-          </h4>
-          {food.description ? (
-            <ExpandableText
-              text={food.description}
-              collapsedLines={1}
-              threshold={32}
-              className="text-gray-400 dark:text-slate-500"
-              textClassName="text-[10px] md:text-xs"
-            />
-          ) : (
-            <p className="text-gray-400 dark:text-slate-600 text-[10px] md:text-xs italic">
-              {LABELS.FOOD.NO_DESCRIPTION}
-            </p>
-          )}
-        </div>
-        <div className="flex items-center justify-between gap-2 pt-0.5">
-          <span className="text-primary font-extrabold text-xs md:text-sm">
-            {formatCurrency(food.price)}
-          </span>
-        </div>
+      <div className="flex-1 min-w-0 flex flex-col gap-1">
+        <h4 className="font-extrabold text-gray-800 dark:text-slate-200 text-sm leading-snug group-hover:text-primary transition-colors line-clamp-2 break-words">
+          {food.name}
+        </h4>
+        {showRestaurant && restaurantName && (
+          <p className="flex items-center gap-1 text-[11px] font-semibold text-gray-500 dark:text-slate-400 min-w-0">
+            <Store size={12} className="flex-shrink-0 text-primary/70" />
+            <span className="truncate">{restaurantName}</span>
+          </p>
+        )}
+        {food.description ? (
+          <ExpandableText
+            text={food.description}
+            collapsedLines={2}
+            threshold={70}
+            className="text-gray-400 dark:text-slate-500"
+            textClassName="text-xs leading-relaxed break-words"
+          />
+        ) : (
+          <p className="text-gray-400 dark:text-slate-600 text-xs italic">
+            {LABELS.FOOD.NO_DESCRIPTION}
+          </p>
+        )}
+        <span className="mt-auto pt-0.5 text-primary font-extrabold text-sm whitespace-nowrap">
+          {formatCurrency(food.price)}
+        </span>
       </div>
     </div>
   );

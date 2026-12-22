@@ -65,10 +65,12 @@ export class PayosService {
     const payload = {
       ...dataToSign,
       signature,
+      expiredAt: Math.floor(Date.now() / 1000) + 300,
     };
 
     try {
       const response = await fetch(`${this.baseUrl}/v2/payment-requests`, {
+        signal: AbortSignal.timeout(12000),
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -92,12 +94,16 @@ export class PayosService {
     }
   }
 
-  async getPaymentLinkInformation(orderCode: number) {
+  async getPaymentLinkInformation(orderCode: number, cancel = false) {
     try {
       const response = await fetch(
-        `${this.baseUrl}/v2/payment-requests/${orderCode}`,
+        `${this.baseUrl}/v2/payment-requests/${orderCode}${cancel ? '/cancel' : ''}`,
         {
-          method: 'GET',
+          signal: AbortSignal.timeout(10000),
+          method: cancel ? 'POST' : 'GET',
+          body: cancel
+            ? JSON.stringify({ cancellationReason: 'POS cancelled' })
+            : undefined,
           headers: {
             'x-client-id': this.clientId,
             'x-api-key': this.apiKey,

@@ -86,6 +86,12 @@ export class FoodController {
     return this.foodService.trackView(user, id);
   }
 
+  @Get('favorites/ids')
+  @UseGuards(JwtAuthGuard)
+  getFavoriteFoodIds(@GetUser() user: PrismaClient.User) {
+    return this.foodService.getFavoriteFoodIds(user.id);
+  }
+
   @Post(':id/favorite')
   @UseGuards(JwtAuthGuard)
   toggleFavorite(

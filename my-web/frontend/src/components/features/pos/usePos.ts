@@ -471,7 +471,8 @@ export function usePos({ user }: UsePosParams) {
       const val = appliedVoucher.discountValue;
       if (val.includes('%')) {
         const percent = Number(val.replace(/[^0-9]/g, '')) || 0;
-        discountAmount = (subtotal * percent) / 100;
+        // Làm tròn tới đồng, khớp với cách backend tính (PayOS chỉ nhận số nguyên).
+        discountAmount = Math.round((subtotal * percent) / 100);
       } else {
         discountAmount = Number(val.replace(/[^0-9]/g, '')) || 0;
       }
@@ -504,7 +505,7 @@ export function usePos({ user }: UsePosParams) {
         let discountVal = 0;
         if (voucher.discountValue.includes('%')) {
           const percent = Number(voucher.discountValue.replace(/[^0-9]/g, '')) || 0;
-          discountVal = (cartTotals.subtotal * percent) / 100;
+          discountVal = Math.round((cartTotals.subtotal * percent) / 100);
         } else {
           discountVal = Number(voucher.discountValue.replace(/[^0-9]/g, '')) || 0;
         }
@@ -559,67 +560,58 @@ export function usePos({ user }: UsePosParams) {
     toast.success('Đã đăng xuất máy POS thành công.');
   };
 
-  // Submit Order
-  const handleCreateOrder = async () => {
-    if (cart.length === 0 || !selectedBranchId || selectedTableId === null) return;
+  const checkout = selectedBranchId && selectedTableId && cart.length ? {
+      restaurantId: selectedBranchId,
+      tableId: selectedTableId,
+      posTerminalId: activeTerminal?.id || undefined,
+      voucherCode: appliedVoucher?.code || undefined,
+      subtotal: cartTotals.subtotal,
+      discount: cartTotals.discountAmount,
+      total: cartTotals.total,
+      paymentMethod,
+      items: cart.map((item) => ({
+        foodId: item.id,
+        quantity: item.quantity,
+        price: item.price,
+      })),
+    } : null;
+
+  // The backend has already committed the order, voucher and table status.
+  const finishCheckout = () => {
+    if (selectedTableId === null) return;
+    toast.success(t.TOAST.CHECKOUT_SUCCESS);
     
+    // Cập nhật tồn kho cục bộ trong state allFoods
+    setAllFoods((prev) =>
+      prev.map((item) => {
+        const cartItem = cart.find((c) => c.id === item.id);
+        if (cartItem) {
+          return { ...item, stock: Math.max(0, item.stock - cartItem.quantity) };
+        }
+        return item;
+      })
+    );
+
+    const tableId = selectedTableId;
+    setTables(prev => prev.map(t => t.id === tableId ? { ...t, status: 'FREE' } : t));
+
+    // Xoá giỏ hàng của bàn này
+    setTableCarts(prev => {
+      const copy = { ...prev };
+      delete copy[tableId];
+      return copy;
+    });
+
+    setSelectedTableId(null);
+    setCart([]);
+  };
+
+  const handleCreateOrder = async () => {
+    if (!checkout || submittingOrder || paymentMethod !== 'CASH') return;
     setSubmittingOrder(true);
     try {
-      // 1. Gửi API tạo Order thật lên Server
-      const payload = {
-        restaurantId: selectedBranchId,
-        tableId: selectedTableId,
-        posTerminalId: activeTerminal?.id || undefined,
-        voucherCode: appliedVoucher?.code || undefined,
-        subtotal: cartTotals.subtotal,
-        discount: cartTotals.discountAmount,
-        total: cartTotals.total,
-        paymentMethod: paymentMethod, // CASH or TRANSFER
-        items: cart.map((item) => ({
-          foodId: item.id,
-          quantity: item.quantity,
-          price: item.price,
-        })),
-      };
-
-      await orderService.createOrder(payload);
-
-      toast.success(t.TOAST.CHECKOUT_SUCCESS);
-      
-      // Cập nhật tồn kho cục bộ trong state allFoods
-      setAllFoods((prev) =>
-        prev.map((item) => {
-          const cartItem = cart.find((c) => c.id === item.id);
-          if (cartItem) {
-            return { ...item, stock: Math.max(0, item.stock - cartItem.quantity) };
-          }
-          return item;
-        })
-      );
-
-      // Gọi API sử dụng voucher thực tế của dự án để đánh dấu voucher đã dùng trên server (nếu có)
-      if (appliedVoucher) {
-        try {
-          await voucherService.applyVoucher(appliedVoucher.code);
-        } catch (err) {
-          console.warn('Lỗi đồng bộ sử dụng voucher lên server:', err);
-        }
-      }
-
-      // Giải phóng bàn ăn trên server và local state
-      const tableId = selectedTableId;
-      await tableService.updateTable(tableId, { status: 'FREE' });
-      setTables(prev => prev.map(t => t.id === tableId ? { ...t, status: 'FREE' } : t));
-
-      // Xoá giỏ hàng của bàn này
-      setTableCarts(prev => {
-        const copy = { ...prev };
-        delete copy[tableId];
-        return copy;
-      });
-
-      setSelectedTableId(null);
-      setCart([]);
+      await orderService.createOrder(checkout);
+      finishCheckout();
     } catch (err: any) {
       const errorMsg = err?.response?.data?.message;
       if (errorMsg === 'POS_SESSION_EXPIRED' || err?.response?.status === 403) {
@@ -663,6 +655,8 @@ export function usePos({ user }: UsePosParams) {
     handleCancelVoucher,
     submittingOrder,
     handleCreateOrder,
+    checkout,
+    finishCheckout,
     tables,
     selectedTableId,
     setSelectedTableId,

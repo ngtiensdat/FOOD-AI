@@ -12,7 +12,8 @@ import { CreateOrderDto } from './dto/create-order.dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { GetUser } from '../../common/decorators/get-user.decorator';
 import { UserRole, type User } from '@prisma/client';
-import { PayosService } from './payos.service';
+import { PaymentService } from './payment.service';
+import { PaymentLinkDto } from './dto/create-order.dto';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { RolesGuard } from '../../common/guards/roles.guard';
 
@@ -21,7 +22,7 @@ import { RolesGuard } from '../../common/guards/roles.guard';
 export class OrderController {
   constructor(
     private readonly orderService: OrderService,
-    private readonly payosService: PayosService,
+    private readonly payments: PaymentService,
   ) {}
 
   @Roles(UserRole.RESTAURANT, UserRole.STAFF, UserRole.ADMIN)
@@ -41,19 +42,31 @@ export class OrderController {
 
   @Roles(UserRole.RESTAURANT, UserRole.STAFF, UserRole.ADMIN)
   @Post('payment-link')
-  createPaymentLink(
-    @Body('amount') amount: number,
-    @Body('description') description: string,
-  ) {
-    // PayOS requires orderCode to be a 32-bit signed integer (max 2,147,483,647)
-    // Date.now() is 13 digits and will overflow on PayOS, causing mismatch.
-    const orderCode = Math.floor(Date.now() % 2147483647);
-    return this.payosService.createPaymentLink(orderCode, amount, description);
+  createPaymentLink(@Body() dto: PaymentLinkDto, @GetUser() user: User) {
+    return this.payments.start(dto, user);
+  }
+
+  @Roles(UserRole.RESTAURANT, UserRole.STAFF, UserRole.ADMIN)
+  @Get('payment-request/:requestId')
+  resumePayment(@Param('requestId') requestId: string, @GetUser() user: User) {
+    return this.payments.resume(requestId, user);
   }
 
   @Roles(UserRole.RESTAURANT, UserRole.STAFF, UserRole.ADMIN)
   @Get('payment-link/:orderCode')
-  getPaymentLinkInfo(@Param('orderCode', ParseIntPipe) orderCode: number) {
-    return this.payosService.getPaymentLinkInformation(orderCode);
+  getPaymentLinkInfo(
+    @Param('orderCode', ParseIntPipe) code: number,
+    @GetUser() user: User,
+  ) {
+    return this.payments.check(code, user);
+  }
+
+  @Roles(UserRole.RESTAURANT, UserRole.STAFF, UserRole.ADMIN)
+  @Post('payment-link/:orderCode/cancel')
+  cancel(
+    @Param('orderCode', ParseIntPipe) code: number,
+    @GetUser() user: User,
+  ) {
+    return this.payments.check(code, user, true);
   }
 }

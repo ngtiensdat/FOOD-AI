@@ -790,3 +790,21 @@ model ShowcaseConfig {
 
   @@map("showcase_configs")
 }
+
+// Đơn chờ PayOS. activeTableId chỉ tồn tại khi chưa xử lý xong.
+model PosPayment {
+  code          Int       @id
+  requestId     String    @unique
+  activeTableId Int?      @unique
+  userId        Int
+  amount        Int
+  snapshot      Json
+  link          Json?
+  status        String    @default("CREATING")
+  orderId       Int?      @unique
+  createdAt     DateTime  @default(now())
+  nextCheck     DateTime  @default(now())
+
+  @@index([status, nextCheck])
+  @@map("pos_payments")
+}
