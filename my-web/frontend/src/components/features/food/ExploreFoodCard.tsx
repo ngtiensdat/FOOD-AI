@@ -4,7 +4,8 @@
  **/
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React from 'react';
+import { useFavoriteState } from '@/hooks/useFavoriteState';
 import SafeImage from '@/components/base/SafeImage';
 import { Heart, MapPin, Store, Sparkles, Flame, Leaf } from 'lucide-react';
 import { FoodCardData } from './FoodCard';
@@ -24,11 +25,10 @@ export function ExploreFoodCard({
   onViewDetail,
   onToggleFavorite,
 }: ExploreFoodCardProps) {
-  const [isFavorite, setIsFavorite] = useState(!!food.isFavorite || !!food.is_favorite);
-
-  useEffect(() => {
-    setIsFavorite(!!food.isFavorite || !!food.is_favorite);
-  }, [food.isFavorite, food.is_favorite]);
+  const [isFavorite, setIsFavorite] = useFavoriteState(
+    food.id,
+    !!food.isFavorite || !!food.is_favorite
+  );
 
   // Các tỉ lệ không đối xứng theo chu kỳ 4 món:
   // 0: Chữ nhật đứng dọc (3:4)

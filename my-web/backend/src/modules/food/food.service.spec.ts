@@ -24,6 +24,7 @@ describe('FoodService', () => {
       findById: jest.fn(),
       delete: jest.fn(),
       update: jest.fn(),
+      findFavoriteFoodIds: jest.fn(),
     };
 
     const mockRestaurantRepository = {
@@ -121,6 +122,17 @@ describe('FoodService', () => {
       await service.deleteFood(userRestaurant, 1);
       expect(repository.delete).toHaveBeenCalledWith(1);
       expect(cacheService.invalidatePattern).toHaveBeenCalledWith('foods:*');
+    });
+  });
+
+  describe('getFavoriteFoodIds', () => {
+    it('returns the ids of the foods the user has liked', async () => {
+      repository.findFavoriteFoodIds.mockResolvedValue([3, 7]);
+
+      const result = await service.getFavoriteFoodIds(42);
+
+      expect(repository.findFavoriteFoodIds).toHaveBeenCalledWith(42);
+      expect(result).toEqual({ foodIds: [3, 7] });
     });
   });
 });

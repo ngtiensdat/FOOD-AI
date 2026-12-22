@@ -41,7 +41,7 @@ export const ExpandableText = ({
             e.stopPropagation();
             setExpanded((current) => !current);
           }}
-          className="mt-1 text-xs font-bold text-primary hover:underline"
+          className="mt-1 text-xs font-bold text-primary hover:underline whitespace-nowrap"
           aria-expanded={expanded}
         >
           {expanded ? LABELS.COMMON.SEE_LESS : LABELS.COMMON.SEE_MORE}

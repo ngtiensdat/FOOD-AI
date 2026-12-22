@@ -91,6 +91,14 @@ export class FoodRepository {
     });
   }
 
+  async findFavoriteFoodIds(userId: number): Promise<number[]> {
+    const rows = await this.prisma.favorite.findMany({
+      where: { userId },
+      select: { foodId: true },
+    });
+    return rows.map((row) => row.foodId);
+  }
+
   async toggleFavorite(userId: number, foodId: number): Promise<boolean> {
     const existing = await this.prisma.favorite.findUnique({
       where: {

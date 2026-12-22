@@ -400,6 +400,13 @@ export class FoodService {
     return this.repository.trackView(user.id, id);
   }
 
+  // Danh sách món được cache chung cho mọi người, nên trạng thái "đã thích"
+  // của từng user được trả riêng để frontend tô tim sau khi tải lại trang.
+  async getFavoriteFoodIds(userId: number) {
+    const foodIds = await this.repository.findFavoriteFoodIds(userId);
+    return { foodIds };
+  }
+
   async toggleFavorite(userId: number, foodId: number) {
     const isFavorite = await this.repository.toggleFavorite(userId, foodId);
 

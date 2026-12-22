@@ -129,6 +129,17 @@ export const foodService = {
     }
   },
 
+  /** Id các món user đang đăng nhập đã thả tim; null nếu không lấy được (chưa đăng nhập, lỗi mạng). */
+  async getFavoriteIds(): Promise<number[] | null> {
+    try {
+      const response = await apiClient.get(`/foods/favorites/ids`);
+      const data = response?.data ?? response;
+      return Array.isArray(data?.foodIds) ? data.foodIds.map(Number) : null;
+    } catch {
+      return null;
+    }
+  },
+
   async toggleFavorite(id: number) {
     try {
       const response = await apiClient.post(`/foods/${id}/favorite`);

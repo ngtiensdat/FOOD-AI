@@ -5,7 +5,8 @@
 // Các biến, hàm đặc biệt trong file: FoodCard component.
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React from 'react';
+import { useFavoriteState } from '@/hooks/useFavoriteState';
 import { motion } from 'framer-motion';
 import SafeImage from '@/components/base/SafeImage';
 import { ShoppingBag, Navigation, Heart, MapPin } from 'lucide-react';
@@ -51,12 +52,11 @@ interface FoodCardProps {
 }
 
 export function FoodCard({ food, onViewDetail, onToggleFavorite }: FoodCardProps) {
-  const [isFavorite, setIsFavorite] = useState(!!food.isFavorite || !!food.is_favorite);
+  const [isFavorite, setIsFavorite] = useFavoriteState(
+    food.id,
+    !!food.isFavorite || !!food.is_favorite
+  );
   const merchantBadge = food.merchantBadge || food.restaurant?.owner?.badgeTitle;
-
-  useEffect(() => {
-    setIsFavorite(!!food.isFavorite || !!food.is_favorite);
-  }, [food.isFavorite, food.is_favorite]);
 
   const mapLink = getGoogleMapsUrl(
     food.lat || food.restaurant?.latitude,
