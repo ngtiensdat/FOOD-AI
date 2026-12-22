@@ -37,6 +37,8 @@ export default function PosPage() {
     handleCancelVoucher,
     submittingOrder,
     handleCreateOrder,
+    checkout,
+    finishCheckout,
     tables,
     selectedTableId,
     setSelectedTableId,
@@ -52,6 +54,11 @@ export default function PosPage() {
 
   const [isTransferModalOpen, setIsTransferModalOpen] = React.useState(false);
   const [isPaymentModalOpen, setIsPaymentModalOpen] = React.useState(false);
+  const paymentKey = `foodai:payos:${user?.id}:${selectedTableId}`;
+  React.useEffect(() => {
+    setIsPaymentModalOpen(Boolean(user?.id && selectedTableId && localStorage.getItem(paymentKey)));
+  }, [paymentKey, selectedTableId, user?.id]);
+
   const [terminalCode, setTerminalCode] = React.useState('');
 
   React.useEffect(() => {
@@ -258,9 +265,11 @@ export default function PosPage() {
         <PosPaymentModal
           isOpen={isPaymentModalOpen}
           onClose={() => setIsPaymentModalOpen(false)}
-          totalAmount={cartTotals.total}
+          key={paymentKey}
+          storageKey={paymentKey}
+          checkout={checkout}
           tableName={tables.find((t) => t.id === selectedTableId)?.name || 'Mang ve'}
-          onPaymentSuccess={handleCreateOrder}
+          onPaymentSuccess={finishCheckout}
         />
       )}
     </div>

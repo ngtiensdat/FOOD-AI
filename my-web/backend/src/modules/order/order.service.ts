@@ -7,24 +7,47 @@ import {
   Injectable,
   ForbiddenException,
   BadRequestException,
+  Logger,
 } from '@nestjs/common';
 import { PrismaService } from '../../database/prisma.service';
 import { CreateOrderDto } from './dto/create-order.dto';
 import { InventoryDeductionService } from '../inventory/inventory-deduction.service';
 import { UserRole, type User } from '@prisma/client';
 import { PosTerminalService } from '../pos-terminal/pos-terminal.service';
-import { InventoryPrismaService } from '../../database/inventory-prisma.service';
+export interface CheckoutSnapshot {
+  dto: CreateOrderDto;
+  staffId: number;
+  staffName: string;
+  foods: { id: number; name: string; price: number }[];
+}
 
 @Injectable()
 export class OrderService {
+  private readonly logger = new Logger(OrderService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly inventoryDeductionService: InventoryDeductionService,
     private readonly posTerminalService: PosTerminalService,
-    private readonly inventoryPrisma: InventoryPrismaService,
   ) {}
 
   async createOrder(dto: CreateOrderDto, user: User) {
+    if (dto.paymentMethod === 'TRANSFER') {
+      throw new BadRequestException('Chuyển khoản cần xác nhận qua PayOS.');
+    }
+    return this.persistOrder(await this.prepareOrder(dto, user));
+  }
+
+  async prepareOrder(
+    dto: CreateOrderDto,
+    user: User,
+  ): Promise<CheckoutSnapshot> {
+    if (
+      !dto.items.length ||
+      dto.items.some((i) => !Number.isSafeInteger(i.quantity) || i.quantity < 1)
+    ) {
+      throw new BadRequestException('Số lượng món phải là số nguyên dương.');
+    }
     // 0. Kiểm tra phiên hoạt động của máy POS
     if (dto.posTerminalId) {
       await this.posTerminalService.verifyActiveSession(
@@ -175,7 +198,9 @@ export class OrderService {
       const discountValStr = voucher.discountValue;
       if (discountValStr.includes('%')) {
         const percent = Number(discountValStr.replace(/[^0-9]/g, '')) || 0;
-        expectedDiscount = (expectedSubtotal * percent) / 100;
+        // Làm tròn tới đồng: tiền VND không có số lẻ và PayOS chỉ nhận số nguyên.
+        // Frontend POS làm tròn y hệt để hai bên khớp nhau.
+        expectedDiscount = Math.round((expectedSubtotal * percent) / 100);
       } else {
         expectedDiscount = Number(discountValStr.replace(/[^0-9]/g, '')) || 0;
       }
@@ -198,168 +223,209 @@ export class OrderService {
       );
     }
 
-    // 3. Tạo đơn hàng và đánh dấu voucher đã sử dụng trong một transaction duy nhất (Atomic Transaction)
-    const order = await this.prisma.$transaction(async (tx) => {
-      // Kích hoạt luồng trừ kho tự động ở SQLite thông qua InventoryDeductionService trước
-      // Nếu hết hàng, giao dịch SQLite rollback và ném lỗi làm rollback luôn PG transaction này
-      const deductItems = dto.items.map((item) => ({
-        foodId: item.foodId,
-        quantity: item.quantity,
-      }));
-      await this.inventoryDeductionService.deductIngredientsForOrder(
+    if (dto.paymentMethod === 'TRANSFER') {
+      await this.inventoryDeductionService.checkAvailability(
         dto.restaurantId,
-        deductItems,
+        dto.items,
       );
-
-      const ord = await tx.order.create({
-        data: {
-          restaurantId: dto.restaurantId,
-          tableId: dto.tableId || null,
-          posTerminalId: dto.posTerminalId || null,
-          staffId: user.id,
-          voucherCode: dto.voucherCode || null,
-          subtotal: dto.subtotal,
-          discount: dto.discount,
-          total: dto.total,
-          items: {
-            create: dto.items.map((item) => ({
-              foodId: item.foodId,
-              quantity: item.quantity,
-              price: item.price,
-            })),
-          },
-        },
-        include: {
-          items: true,
-        },
-      });
-
-      // Tạo log hoạt động cho máy POS
-      if (dto.posTerminalId) {
-        await tx.posTerminalLog.create({
-          data: {
-            terminalId: dto.posTerminalId,
-            userId: user.id,
-            action: 'CREATE_ORDER',
-            details: `Thanh toán hóa đơn #${ord.id} trị giá ${dto.total.toLocaleString()}đ thành công.`,
-          },
-        });
-      }
-
-      // Đánh dấu voucher đã dùng bằng một câu lệnh có điều kiện (isUsed = false):
-      // hai đơn cùng dùng một mã thì chỉ một đơn cập nhật được.
-      // usedCount đã tăng lúc đổi voucher nên không tăng lại ở đây.
-      if (dto.voucherCode) {
-        const marked = await tx.userVoucher.updateMany({
-          where: { code: dto.voucherCode, isUsed: false },
-          data: { isUsed: true, usedAt: new Date() },
-        });
-        if (marked.count === 0) {
-          throw new BadRequestException(
-            'Voucher này đã được sử dụng trước đó.',
-          );
-        }
-      }
-
-      return ord;
-    });
-
-    // Ghi nhận lịch sử đơn hàng vào SQLite
-    try {
-      // 1. Lấy tên bàn
-      let tableName = 'Mang ve';
-      if (order.tableId) {
-        const table = await this.prisma.diningTable.findUnique({
-          where: { id: order.tableId },
-          select: { name: true },
-        });
-        if (table) tableName = table.name;
-      }
-
-      // 2. Lấy tên nhân viên
-      const staffName = user.name || user.email || `Nhan vien #${user.id}`;
-
-      // 3. Tạo OrderHistory cùng items
-      await this.inventoryPrisma.orderHistory.create({
-        data: {
-          orderId: order.id,
-          restaurantId: order.restaurantId,
-          tableId: order.tableId || null,
-          tableName,
-          staffId: user.id,
-          staffName,
-          subtotal: order.subtotal,
-          discount: order.discount,
-          total: order.total,
-          voucherCode: order.voucherCode || null,
-          paymentMethod: dto.paymentMethod || 'CASH',
-          status: 'COMPLETED',
-          items: {
-            create: dbFoods.map((f) => {
-              const itemDto = dto.items.find((i) => i.foodId === f.id);
-              return {
-                foodId: f.id,
-                foodName: f.name,
-                quantity: itemDto ? itemDto.quantity : 1,
-                price: f.price,
-              };
-            }),
-          },
-        },
-      });
-
-      // 4. Cập nhật ca làm việc (Staff Shift)
-      const openShift = await this.inventoryPrisma.staffShift.findFirst({
-        where: {
-          staffId: user.id,
-          clockOut: null,
-        },
-      });
-      if (openShift) {
-        await this.inventoryPrisma.staffShift.update({
-          where: { id: openShift.id },
-          data: {
-            totalOrders: { increment: 1 },
-            totalRevenue: { increment: order.total },
-          },
-        });
-      }
-
-      // 5. Cập nhật báo cáo doanh số ngày (Daily Sales Summary)
-      const todayStr = new Date().toISOString().split('T')[0]; // SQLite YYYY-MM-DD
-      const isCash = (dto.paymentMethod || 'CASH').toUpperCase() === 'CASH';
-
-      await this.inventoryPrisma.dailySalesSummary.upsert({
-        where: {
-          restaurantId_date: {
-            restaurantId: order.restaurantId,
-            date: todayStr,
-          },
-        },
-        create: {
-          restaurantId: order.restaurantId,
-          date: todayStr,
-          totalRevenue: order.total,
-          totalOrders: 1,
-          cancelledOrders: 0,
-          cashRevenue: isCash ? order.total : 0,
-          transferRevenue: isCash ? 0 : order.total,
-          totalDiscount: order.discount,
-        },
-        update: {
-          totalRevenue: { increment: order.total },
-          totalOrders: { increment: 1 },
-          cashRevenue: isCash ? { increment: order.total } : undefined,
-          transferRevenue: isCash ? undefined : { increment: order.total },
-          totalDiscount: { increment: order.discount },
-        },
-      });
-    } catch (historyErr) {
-      console.error('Lỗi khi ghi lịch sử đơn hàng vào SQLite:', historyErr);
-      // Không ném lỗi ra ngoài để tránh làm rollback order thực tế trên PG
     }
+    return {
+      dto,
+      staffId: user.id,
+      staffName: user.name || user.email || `Nhan vien #${user.id}`,
+      foods: dbFoods.map(({ id, name, price }) => ({ id, name, price })),
+    };
+  }
 
-    return order;
+  async persistOrder(snapshot: CheckoutSnapshot, paymentCode?: number) {
+    const { dto, foods: dbFoods, staffId, staffName } = snapshot;
+    const items = dto.items.map((item) => ({
+      ...item,
+      name: dbFoods.find((f) => f.id === item.foodId)!.name,
+    }));
+    return this.inventoryDeductionService.deductIngredientsForOrder(
+      dto.restaurantId,
+      items,
+      async (stock) =>
+        this.prisma.$transaction(
+          async (tx) => {
+            // Claim inside the same PG transaction as the order. A losing worker
+            // throws here, rolling back its entire SQLite transaction as well.
+            if (paymentCode !== undefined) {
+              const claim = await tx.posPayment.updateMany({
+                where: { code: paymentCode, status: 'RECEIVED', orderId: null },
+                data: { status: 'COMPLETED', activeTableId: null },
+              });
+              if (!claim.count)
+                throw new BadRequestException('Giao dịch đã được xử lý.');
+            } else if (
+              dto.tableId &&
+              (await tx.posPayment.findUnique({
+                where: { activeTableId: dto.tableId },
+              }))
+            ) {
+              throw new BadRequestException(
+                'Bàn đang chờ đối soát PayOS. Hãy kiểm tra giao dịch trước khi thu tiền.',
+              );
+            }
+            const order = await tx.order.create({
+              data: {
+                restaurantId: dto.restaurantId,
+                tableId: dto.tableId || null,
+                posTerminalId: dto.posTerminalId || null,
+                staffId,
+                voucherCode: dto.voucherCode || null,
+                subtotal: dto.subtotal,
+                discount: dto.discount,
+                total: dto.total,
+                items: {
+                  create: dto.items.map((item) => ({
+                    foodId: item.foodId,
+                    quantity: item.quantity,
+                    price: item.price,
+                  })),
+                },
+              },
+              include: {
+                items: true,
+              },
+            });
+
+            // Tạo log hoạt động cho máy POS
+            if (dto.posTerminalId) {
+              await tx.posTerminalLog.create({
+                data: {
+                  terminalId: dto.posTerminalId,
+                  userId: staffId,
+                  action: 'CREATE_ORDER',
+                  details: `Thanh toán hóa đơn #${order.id} trị giá ${dto.total.toLocaleString()}đ thành công.`,
+                },
+              });
+            }
+
+            // Đánh dấu voucher đã dùng bằng một câu lệnh có điều kiện (isUsed = false):
+            // hai đơn cùng dùng một mã thì chỉ một đơn cập nhật được.
+            // usedCount đã tăng lúc đổi voucher nên không tăng lại ở đây.
+            if (dto.voucherCode) {
+              const marked = await tx.userVoucher.updateMany({
+                where: { code: dto.voucherCode, isUsed: false },
+                data: { isUsed: true, usedAt: new Date() },
+              });
+              if (marked.count === 0) {
+                // Khách đã chuyển khoản số tiền sau giảm giá: không thể từ chối đơn nữa.
+                if (paymentCode === undefined) {
+                  throw new BadRequestException(
+                    'Voucher này đã được sử dụng trước đó.',
+                  );
+                }
+                this.logger.warn(
+                  `PayOS ${paymentCode}: voucher ${dto.voucherCode} đã được dùng ở đơn khác, vẫn lưu đơn đã thanh toán.`,
+                );
+              }
+            }
+
+            if (paymentCode !== undefined) {
+              await tx.posPayment.update({
+                where: { code: paymentCode },
+                data: { orderId: order.id },
+              });
+            }
+            let tableName = 'Mang ve';
+            if (dto.tableId) {
+              // updateMany: bàn bị xóa giữa chừng không được làm hỏng việc lưu đơn.
+              await tx.diningTable.updateMany({
+                where: { id: dto.tableId },
+                data: { status: 'FREE', currentGuests: 0 },
+              });
+              const table = await tx.diningTable.findUnique({
+                where: { id: dto.tableId },
+                select: { name: true },
+              });
+              tableName = table?.name ?? `Ban #${dto.tableId}`;
+            }
+            // 3. Tạo OrderHistory cùng items
+            await stock.orderHistory.create({
+              data: {
+                orderId: order.id,
+                restaurantId: order.restaurantId,
+                tableId: order.tableId || null,
+                tableName,
+                staffId,
+                staffName,
+                subtotal: order.subtotal,
+                discount: order.discount,
+                total: order.total,
+                voucherCode: order.voucherCode || null,
+                paymentMethod: dto.paymentMethod || 'CASH',
+                status: 'COMPLETED',
+                items: {
+                  create: items.map((f) => {
+                    return {
+                      foodId: f.foodId,
+                      foodName: f.name,
+                      quantity: f.quantity,
+                      price: f.price,
+                    };
+                  }),
+                },
+              },
+            });
+
+            // 4. Cập nhật ca làm việc (Staff Shift)
+            const openShift = await stock.staffShift.findFirst({
+              where: {
+                staffId,
+                clockOut: null,
+              },
+            });
+            if (openShift) {
+              await stock.staffShift.update({
+                where: { id: openShift.id },
+                data: {
+                  totalOrders: { increment: 1 },
+                  totalRevenue: { increment: order.total },
+                },
+              });
+            }
+
+            // 5. Cập nhật báo cáo doanh số ngày (Daily Sales Summary)
+            const todayStr = new Date().toISOString().split('T')[0]; // SQLite YYYY-MM-DD
+            const isCash =
+              (dto.paymentMethod || 'CASH').toUpperCase() === 'CASH';
+
+            await stock.dailySalesSummary.upsert({
+              where: {
+                restaurantId_date: {
+                  restaurantId: order.restaurantId,
+                  date: todayStr,
+                },
+              },
+              create: {
+                restaurantId: order.restaurantId,
+                date: todayStr,
+                totalRevenue: order.total,
+                totalOrders: 1,
+                cancelledOrders: 0,
+                cashRevenue: isCash ? order.total : 0,
+                transferRevenue: isCash ? 0 : order.total,
+                totalDiscount: order.discount,
+              },
+              update: {
+                totalRevenue: { increment: order.total },
+                totalOrders: { increment: 1 },
+                cashRevenue: isCash ? { increment: order.total } : undefined,
+                transferRevenue: isCash
+                  ? undefined
+                  : { increment: order.total },
+                totalDiscount: { increment: order.discount },
+              },
+            });
+            return order;
+          },
+          { timeout: 15000 },
+        ),
+      { allowShortage: paymentCode !== undefined },
+    );
   }
 
   async getOrdersByRestaurant(restaurantId: number, user: User) {

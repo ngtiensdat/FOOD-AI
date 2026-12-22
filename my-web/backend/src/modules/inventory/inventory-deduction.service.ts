@@ -12,88 +12,130 @@ export class InventoryDeductionService {
     private readonly inventoryPrisma: InventoryPrismaService,
   ) {}
 
-  /**
-   * Tự động trừ kho nguyên liệu dựa trên công thức món ăn khi có đơn hàng được bán ra.
-   * @param restaurantId ID của chi nhánh nhà hàng
-   * @param items Danh sách các món ăn bán ra và số lượng
-   */
-  async deductIngredientsForOrder(
+  // Không phát QR cho món đã hết trước khi bắt đầu thanh toán.
+  // Vẫn phải kiểm tra trong giao dịch vì kho có thể thay đổi sau đó.
+  async checkAvailability(
     restaurantId: number,
     items: { foodId: number; quantity: number }[],
   ) {
-    this.logger.log(
-      `Bắt đầu trừ tồn kho cho chi nhánh ${restaurantId}, số món ăn: ${items.length}`,
-    );
-
+    const recipes = await this.inventoryPrisma.recipeItem.findMany({
+      where: { foodId: { in: items.map((i) => i.foodId) } },
+      include: { ingredient: true },
+    });
+    const required = new Map<string, number>();
     for (const item of items) {
-      // 1. Lấy thông tin món ăn từ PG DB để ghi log chi tiết
-      const food = await this.prisma.food.findUnique({
-        where: { id: item.foodId },
-        select: { name: true },
-      });
-      const foodName = food?.name || `Món ăn #${item.foodId}`;
-
-      // 2. Tìm tất cả công thức quy đổi của món này trong SQLite
-      const recipes = await this.inventoryPrisma.recipeItem.findMany({
-        where: { foodId: item.foodId },
-        include: { ingredient: true },
-      });
-
-      if (recipes.length === 0) {
-        this.logger.warn(
-          `Món ăn "${foodName}" không có công thức định lượng quy đổi. Bỏ qua trừ kho.`,
-        );
-        continue;
-      }
-
-      // 3. Thực hiện cập nhật trừ kho từng nguyên liệu trong SQLite
-      for (const recipe of recipes) {
-        const neededQty = recipe.usedQuantity * item.quantity;
-        const ingredientId = recipe.ingredientId;
-        const ingredientName = recipe.ingredient.name;
-
-        await this.inventoryPrisma.$transaction(async (tx) => {
-          // Trừ số lượng tồn kho
-          const updatedIngredient = await tx.ingredient.update({
-            where: { id: ingredientId },
-            data: {
-              quantity: {
-                decrement: neededQty,
-              },
-            },
-          });
-
-          if (updatedIngredient.quantity < 0) {
-            throw new BadRequestException(
-              `Nguyên liệu "${ingredientName}" không đủ để hoàn thành món ăn này (cần ${neededQty} ${recipe.ingredient.unit}, hiện có ${(updatedIngredient.quantity + neededQty).toFixed(2)} ${recipe.ingredient.unit}).`,
-            );
-          }
-
-          // Ghi nhật ký xuất kho
-          await tx.inventoryLog.create({
-            data: {
-              ingredientId,
-              type: 'ORDER_DEDUCTION',
-              quantity: -neededQty,
-              note: `Bán món "${foodName}" x${item.quantity} (Tiêu hao ${neededQty} ${recipe.ingredient.unit})`,
-            },
-          });
-
-          // 4. Cảnh báo hết hàng nếu tồn kho chạm hoặc dưới ngưỡng minStock
-          if (updatedIngredient.quantity <= updatedIngredient.minStock) {
-            this.logger.warn(
-              `Nguyên liệu "${ingredientName}" sắp hết! Hiện tại: ${updatedIngredient.quantity} ${updatedIngredient.unit}`,
-            );
-            await this.createLowStockNotification(
-              restaurantId,
-              ingredientName,
-              updatedIngredient.quantity,
-              updatedIngredient.unit,
-            );
-          }
-        });
+      for (const recipe of recipes.filter((r) => r.foodId === item.foodId)) {
+        const { ingredient } = recipe;
+        const qty =
+          (required.get(ingredient.id) ?? 0) +
+          recipe.usedQuantity * item.quantity;
+        if (
+          ingredient.restaurantId !== restaurantId ||
+          !Number.isFinite(qty) ||
+          qty <= 0 ||
+          qty > ingredient.quantity
+        ) {
+          throw new BadRequestException(
+            `Không đủ nguyên liệu "${ingredient.name}" để thanh toán.`,
+          );
+        }
+        required.set(ingredient.id, qty);
       }
     }
+  }
+
+  // Chỉ phát cảnh báo sau khi toàn bộ hóa đơn đã được lưu.
+  // allowShortage: dùng cho đơn khách ĐÃ trả tiền (PayOS). Lúc đó không được
+  // chặn đơn vì kho nữa: vẫn trừ kho (có thể âm) và ghi cảnh báo để quản lý đối soát.
+  async deductIngredientsForOrder<T>(
+    restaurantId: number,
+    items: { foodId: number; quantity: number; name: string }[],
+    persist: (
+      stock: import('@prisma/inventory-client').Prisma.TransactionClient,
+    ) => Promise<T>,
+    options: { allowShortage?: boolean } = {},
+  ): Promise<T> {
+    const allowShortage = options.allowShortage === true;
+    const alerts = new Map<
+      string,
+      { name: string; quantity: number; unit: string }
+    >();
+    const result = await this.inventoryPrisma.$transaction(
+      async (stock) => {
+        const recipes = await stock.recipeItem.findMany({
+          where: { foodId: { in: items.map((i) => i.foodId) } },
+          include: { ingredient: true },
+        });
+        for (const item of items) {
+          for (const recipe of recipes.filter(
+            (r) => r.foodId === item.foodId,
+          )) {
+            const { ingredient, ingredientId } = recipe;
+            const needed = recipe.usedQuantity * item.quantity;
+            if (
+              ingredient.restaurantId !== restaurantId ||
+              !Number.isFinite(needed) ||
+              needed <= 0
+            ) {
+              if (allowShortage) {
+                this.logger.warn(
+                  `Bỏ qua định lượng không hợp lệ của "${item.name}" (nguyên liệu ${ingredientId}) cho đơn đã thanh toán.`,
+                );
+                continue;
+              }
+              throw new BadRequestException(
+                'Định lượng hoặc chi nhánh không hợp lệ.',
+              );
+            }
+            const changed = await stock.ingredient.updateMany({
+              where: allowShortage
+                ? { id: ingredientId, restaurantId }
+                : {
+                    id: ingredientId,
+                    restaurantId,
+                    quantity: { gte: needed },
+                  },
+              data: { quantity: { decrement: needed } },
+            });
+            if (!changed.count) {
+              throw new BadRequestException(
+                `Không đủ nguyên liệu "${ingredient.name}" để hoàn thành đơn.`,
+              );
+            }
+            await stock.inventoryLog.create({
+              data: {
+                ingredientId,
+                type: 'ORDER_DEDUCTION',
+                quantity: -needed,
+                note: `Bán món "${item.name}" x${item.quantity} (Tiêu hao ${needed} ${ingredient.unit})`,
+              },
+            });
+            const current = await stock.ingredient.findUniqueOrThrow({
+              where: { id: ingredientId },
+            });
+            if (current.quantity < 0) {
+              this.logger.warn(
+                `Nguyên liệu "${ingredient.name}" bị âm kho (${current.quantity} ${ingredient.unit}) sau đơn đã thanh toán. Cần kiểm kho.`,
+              );
+            }
+            if (current.quantity <= current.minStock)
+              alerts.set(ingredientId, current);
+          }
+        }
+        // Nếu ghi đơn hoặc đánh dấu voucher lỗi, Prisma hoàn tác cả kho lẫn nhật ký.
+        return persist(stock);
+      },
+      { timeout: 25000, maxWait: 10000 },
+    );
+    for (const a of alerts.values()) {
+      await this.createLowStockNotification(
+        restaurantId,
+        a.name,
+        a.quantity,
+        a.unit,
+      );
+    }
+    return result;
   }
 
   /**

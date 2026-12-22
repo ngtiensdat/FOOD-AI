@@ -1,5 +1,9 @@
 import {
   IsNumber,
+  IsInt,
+  Min,
+  IsUUID,
+  IsIn,
   IsOptional,
   IsString,
   IsArray,
@@ -12,7 +16,8 @@ class CreateOrderItemDto {
   @IsNumber()
   foodId: number;
 
-  @IsNumber()
+  @IsInt()
+  @Min(1)
   quantity: number;
 
   @IsNumber()
@@ -46,6 +51,7 @@ export class CreateOrderDto {
 
   @IsString()
   @IsOptional()
+  @IsIn(['CASH', 'TRANSFER'])
   paymentMethod?: string;
 
   @IsArray()
@@ -53,4 +59,9 @@ export class CreateOrderDto {
   @ValidateNested({ each: true })
   @Type(() => CreateOrderItemDto)
   items: CreateOrderItemDto[];
+}
+
+export class PaymentLinkDto extends CreateOrderDto {
+  @IsUUID()
+  requestId: string;
 }

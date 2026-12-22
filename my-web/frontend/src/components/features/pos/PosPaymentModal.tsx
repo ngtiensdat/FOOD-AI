@@ -1,15 +1,9 @@
-/**
- * Mục đích file này để làm gì: Component Modal thanh toán VietQR qua PayOS dành cho máy POS.
- * Các file khác hay file này có ý nghĩa như thế nào: Được gọi từ màn hình bán hàng POS (PosPage) để thực hiện thanh toán chuyển khoản trước khi tạo đơn hàng trên cơ sở dữ liệu.
- * Các chức năng đặc biệt: Tự động polling kiểm tra trạng thái thanh toán từ PayOS, đếm ngược thời gian hết hiệu lực QR 5 phút, cooldown nút hủy giao dịch 30 giây để tránh lỗi và cung cấp nút đối soát thủ công để xử lý khi kết nối lag.
- * Các biến, hàm đặc biệt trong file: PAYMENT_TIMEOUT_SECONDS, CANCEL_COOLDOWN_SECONDS, POLLING_INTERVAL_MS, handleForceCheckStatus, handleSuccessCheckout.
- */
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
 import { QrCode, Copy, CheckCircle2, Loader2, X, AlertTriangle, RefreshCw, Clock } from 'lucide-react';
 import { Button } from '@/components/base/Button';
-import { orderService } from '@/services/order.service';
+import { orderService, type CreateOrderPayload, type PaymentState } from '@/services/order.service';
 import { formatCurrency } from '@/utils/formatters';
 import { toast } from '@/store/useToastStore';
 import { LABELS } from '@/constants/labels';
@@ -22,15 +16,17 @@ const POLLING_INTERVAL_MS = 3000; // Poll status every 3 seconds
 interface PosPaymentModalProps {
   isOpen: boolean;
   onClose: () => void;
-  totalAmount: number;
+  storageKey: string;
+  checkout: CreateOrderPayload | null;
   tableName: string;
-  onPaymentSuccess: () => Promise<void>;
+  onPaymentSuccess: () => void;
 }
 
 export const PosPaymentModal = ({
   isOpen,
   onClose,
-  totalAmount,
+  storageKey,
+  checkout,
   tableName,
   onPaymentSuccess,
 }: PosPaymentModalProps) => {
@@ -38,196 +34,114 @@ export const PosPaymentModal = ({
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [paymentData, setPaymentData] = useState<{
-    orderCode: number;
-    checkoutUrl: string;
-    qrCode: string;
-    amount: number;
-    description: string;
-  } | null>(null);
+  const [paymentData, setPaymentData] = useState<PaymentState | null>(null);
   const [copied, setCopied] = useState(false);
-  const [paymentStatus, setPaymentStatus] = useState<'PENDING' | 'PAID' | 'CANCELLED'>('PENDING');
-  const [confirmingOrder, setConfirmingOrder] = useState(false);
   const [checkingStatus, setCheckingStatus] = useState(false);
-
-  // Timers states
   const [timeLeft, setTimeLeft] = useState(PAYMENT_TIMEOUT_SECONDS);
   const [cancelTimeLeft, setCancelTimeLeft] = useState(CANCEL_COOLDOWN_SECONDS);
+  const busy = useRef(false);
+  const done = useRef(false);
+  const mounted = useRef(false);
+  const paymentStatus = paymentData?.status;
+  const formatTime = (seconds: number) =>
+    `${Math.floor(seconds / 60).toString().padStart(2, '0')}:${(seconds % 60).toString().padStart(2, '0')}`;
 
-  const pollingRef = useRef<NodeJS.Timeout | null>(null);
-
-  // Format seconds to MM:SS
-  const formatTime = (seconds: number) => {
-    const mins = Math.floor(seconds / 60);
-    const secs = seconds % 60;
-    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
-  };
-
-  const createPayment = async () => {
-    setLoading(true);
+  function receive(data: PaymentState) {
+    if (!mounted.current || done.current) return;
+    setPaymentData(data);
     setError(null);
-    setPaymentStatus('PENDING');
-    setTimeLeft(PAYMENT_TIMEOUT_SECONDS);
-    setCancelTimeLeft(CANCEL_COOLDOWN_SECONDS);
-    try {
-      const desc = `Ban ${tableName}`.trim();
-      const data = await orderService.createPaymentLink(totalAmount, desc);
-      setPaymentData(data);
-    } catch (err: any) {
-      console.error('Lỗi khi tạo mã QR PayOS:', err);
-      setError(err?.message || t.ERROR);
-    } finally {
-      setLoading(false);
+    setTimeLeft(Math.max(0, Math.ceil((data.expiresAt - Date.now()) / 1000)));
+    if (data.status === 'PAID' && data.orderId) {
+      done.current = true;
+      localStorage.removeItem(storageKey);
+      onClose();
+      onPaymentSuccess();
+    } else if (data.status === 'CANCELLED') {
+      done.current = true;
+      localStorage.removeItem(storageKey);
+      toast.error(t.CANCEL);
+      onClose();
     }
-  };
+  }
 
-  const handleSuccessCheckout = async () => {
-    setConfirmingOrder(true);
+  async function createPayment() {
+    if (busy.current || done.current) return;
+    busy.current = true;
+    setLoading(true);
     try {
-      await onPaymentSuccess();
-      setTimeout(() => {
-        onClose();
-      }, 1500);
+      const stored = localStorage.getItem(storageKey);
+      if (stored) {
+        const data = await orderService.resumePayment(stored);
+        if (data.status !== 'CANCELLED') {
+          receive(data);
+          return;
+        }
+        // Lần trước chưa tạo được QR hoặc đã hủy: bỏ mã cũ và tạo giao dịch mới
+        // theo giỏ hàng HIỆN TẠI (không dùng lại giỏ hàng cũ).
+        localStorage.removeItem(storageKey);
+      }
+      if (!checkout) throw new Error('Chưa có giỏ hàng.');
+      const requestId = crypto.randomUUID();
+      localStorage.setItem(storageKey, requestId);
+      const data = await orderService.createPaymentLink(checkout, requestId);
+      receive(data);
     } catch (err) {
-      console.error('Lỗi khi lưu đơn hàng sau thanh toán:', err);
-      toast.error(LABELS.POS.TOAST.CHECKOUT_ERROR);
+      if (mounted.current) setError(err instanceof Error ? err.message : t.ERROR);
     } finally {
-      setConfirmingOrder(false);
+      busy.current = false;
+      if (mounted.current) setLoading(false);
     }
-  };
+  }
 
-  // Initialize and create payment request
   useEffect(() => {
-    if (!isOpen) return;
-    createPayment();
-
-    return () => {
-      if (pollingRef.current) {
-        clearInterval(pollingRef.current);
-        pollingRef.current = null;
-      }
-    };
-    // Chỉ kích hoạt lại khi modal đóng/mở (isOpen thay đổi), không lắng nghe totalAmount hay tableName
-    // để tránh bị gọi lại khi đơn hàng hoàn tất làm thay đổi state giỏ hàng/bàn ăn ở component cha.
+    mounted.current = true;
+    if (isOpen) void createPayment();
+    return () => {mounted.current = false;};
+    // The payment snapshot is fixed at the time the dialog opens.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isOpen]);
+  }, [isOpen,storageKey]);
 
-  // Timers countdown
+  const expiresAt = paymentData?.expiresAt;
   useEffect(() => {
-    if (loading || error || paymentStatus === 'PAID' || paymentStatus === 'CANCELLED') return;
-
+    if (!expiresAt) return;
     const timer = setInterval(() => {
-      // 1. Overall payment timeout countdown
-      setTimeLeft((prev) => {
-        if (prev <= 1) {
-          clearInterval(timer);
-          setPaymentStatus('CANCELLED');
-          toast.error(LABELS.POS.PAYMENT_MODAL.EXPIRED_TITLE);
-          return 0;
-        }
-        return prev - 1;
-      });
-
-      // 2. Cancel button block countdown
-      setCancelTimeLeft((prev) => {
-        if (prev <= 1) return 0;
-        return prev - 1;
-      });
-    }, 1000);
-
+      setTimeLeft(Math.max(0,Math.ceil((expiresAt - Date.now())/1000)));
+      setCancelTimeLeft(prev => Math.max(0,prev-1));
+    },1000);
     return () => clearInterval(timer);
-  }, [loading, error, paymentStatus]);
+  }, [expiresAt]);
 
-  // Polling for payment status
-  useEffect(() => {
-    if (!paymentData || paymentStatus === 'PAID' || paymentStatus === 'CANCELLED' || timeLeft === 0) return;
-
-    pollingRef.current = setInterval(async () => {
-      try {
-        console.log(`[PayOS Polling] Checking status for orderCode: ${paymentData.orderCode}`);
-        const res = await orderService.getPaymentLinkStatus(paymentData.orderCode);
-        console.log(`[PayOS Polling] Result status:`, res?.status, res);
-        
-        if (res && res.status) {
-          const normalizedStatus = res.status.toUpperCase();
-          if (normalizedStatus === 'PAID') {
-            console.log('[PayOS Polling] Payment successful!');
-            setPaymentStatus('PAID');
-            if (pollingRef.current) {
-              clearInterval(pollingRef.current);
-              pollingRef.current = null;
-            }
-            toast.success(t.SUCCESS);
-            handleSuccessCheckout();
-          } else if (normalizedStatus === 'CANCELLED') {
-            console.log('[PayOS Polling] Payment cancelled.');
-            setPaymentStatus('CANCELLED');
-            if (pollingRef.current) {
-              clearInterval(pollingRef.current);
-              pollingRef.current = null;
-            }
-            toast.error(t.CANCEL);
-          }
-        }
-      } catch (err) {
-        console.warn('Lỗi khi cập nhật trạng thái PayOS:', err);
-      }
-    }, POLLING_INTERVAL_MS);
-
-    return () => {
-      if (pollingRef.current) {
-        clearInterval(pollingRef.current);
-        pollingRef.current = null;
-      }
-    };
-  }, [paymentData, paymentStatus, timeLeft]);
-
-  const handleCancelTransaction = () => {
-    if (cancelTimeLeft > 0) return;
-    if (pollingRef.current) {
-      clearInterval(pollingRef.current);
-      pollingRef.current = null;
-    }
-    setPaymentStatus('CANCELLED');
-    onClose();
-  };
-
-  const handleForceCheckStatus = async () => {
-    if (!paymentData || checkingStatus) return;
-    setCheckingStatus(true);
+  async function check(cancel=false,manual=false) {
+    if (!paymentData || busy.current || done.current) return;
+    busy.current = true;
+    if (manual) setCheckingStatus(true);
     try {
-      console.log(`[PayOS Manual Check] Checking status for orderCode: ${paymentData.orderCode}`);
-      const res = await orderService.getPaymentLinkStatus(paymentData.orderCode);
-      console.log(`[PayOS Manual Check] Result status:`, res?.status, res);
-
-      if (res && res.status) {
-        const normalizedStatus = res.status.toUpperCase();
-        if (normalizedStatus === 'PAID') {
-          console.log('[PayOS Manual Check] Payment verified successfully!');
-          setPaymentStatus('PAID');
-          if (pollingRef.current) {
-            clearInterval(pollingRef.current);
-            pollingRef.current = null;
-          }
-          toast.success(t.SUCCESS);
-          await handleSuccessCheckout();
-        } else {
-          console.log('[PayOS Manual Check] Payment not verified yet.');
-          toast.error(t.NOT_RECEIVED);
-        }
-      } else {
-        toast.error(t.CHECK_FAILED);
-      }
-    } catch (err: any) {
-      console.error('Lỗi khi kiểm tra thủ công:', err);
-      toast.error(t.CHECK_ERROR);
+      const data = cancel
+        ? await orderService.cancelPaymentLink(paymentData.orderCode)
+        : await orderService.getPaymentLinkStatus(paymentData.orderCode);
+      receive(data);
+      if (manual && data.status === 'PENDING') toast.error(t.NOT_RECEIVED);
+    } catch {
+      if (manual) toast.error(t.CHECK_ERROR);
     } finally {
-      setCheckingStatus(false);
+      busy.current = false;
+      if (mounted.current) setCheckingStatus(false);
     }
-  };
+  }
+
+  useEffect(() => {
+    if (!paymentData?.orderCode) return;
+    const timer=setInterval(()=>void check(),POLLING_INTERVAL_MS);
+    return ()=>clearInterval(timer);
+    // A one-second countdown must not restart the three-second polling interval.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [paymentData?.orderCode]);
+
+  const handleCancelTransaction = () => void check(true,true);
+  const handleForceCheckStatus = () => void check(false,true);
 
   const handleCopy = () => {
-    if (!paymentData) return;
+    if (!paymentData?.description) return;
     navigator.clipboard.writeText(paymentData.description);
     setCopied(true);
     toast.success(t.COPY_SUCCESS);
@@ -237,12 +151,13 @@ export const PosPaymentModal = ({
   if (!isOpen) return null;
 
   const isExpired = timeLeft === 0;
+  const received = paymentStatus === 'RECEIVED' || paymentStatus === 'REVIEW';
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div 
         className="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity" 
-        onClick={cancelTimeLeft === 0 ? onClose : undefined}
+        onClick={cancelTimeLeft === 0 && error ? onClose : undefined}
       />
       <div className="bg-white dark:bg-slate-900 border border-gray-150 dark:border-slate-800 rounded-3xl p-6 shadow-2xl max-w-2xl w-full relative z-10 space-y-5 animate-in scale-in duration-200">
         
@@ -257,7 +172,7 @@ export const PosPaymentModal = ({
               {t.DESC(tableName)}
             </p>
           </div>
-          {cancelTimeLeft === 0 && (
+          {cancelTimeLeft === 0 && error && (
             <button 
               onClick={onClose} 
               className="p-1 hover:bg-gray-100 dark:hover:bg-slate-800 rounded-lg text-gray-400 hover:text-gray-650 transition-colors"
@@ -277,6 +192,7 @@ export const PosPaymentModal = ({
           <div className="py-10 flex flex-col items-center justify-center text-center space-y-3">
             <AlertTriangle size={40} className="text-rose-500" />
             <p className="text-sm font-bold text-gray-700 dark:text-slate-300">{error}</p>
+            <Button size="sm" onClick={createPayment}>Kiểm tra lại</Button>
             <Button size="sm" onClick={onClose} className="px-5">{t.CLOSE}</Button>
           </div>
         ) : paymentStatus === 'PAID' ? (
@@ -285,31 +201,16 @@ export const PosPaymentModal = ({
             <p className="text-base font-extrabold text-emerald-600 dark:text-emerald-400">{t.SUCCESS}</p>
             <p className="text-xs text-gray-400">{t.SUCCESS_SUB}</p>
           </div>
-        ) : isExpired ? (
-          <div className="py-12 flex flex-col items-center justify-center text-center space-y-4">
-            <div className="w-16 h-16 bg-rose-50 dark:bg-rose-950/20 border border-rose-100 dark:border-rose-900/30 rounded-2xl flex items-center justify-center text-rose-500">
-              <Clock size={32} />
-            </div>
-            <div className="space-y-1">
-              <p className="text-sm font-extrabold text-gray-800 dark:text-white">{t.EXPIRED_TITLE}</p>
-              <p className="text-[11px] text-gray-400 font-bold">{t.EXPIRED_DESC}</p>
-            </div>
-            <div className="flex gap-3 w-full max-w-sm pt-2">
-              <Button
-                variant="outline"
-                onClick={onClose}
-                className="flex-1 py-2.5 rounded-xl font-bold text-xs"
-              >
-                {t.CLOSE}
-              </Button>
-              <Button
-                onClick={createPayment}
-                className="flex-1 py-2.5 rounded-xl bg-primary text-white font-bold text-xs flex items-center justify-center gap-1.5"
-              >
-                <RefreshCw size={14} />
-                {t.RECREATE}
-              </Button>
-            </div>
+        ) : received || isExpired ? (
+          <div className="space-y-3 py-8 text-center">
+            <Clock className="mx-auto" />
+            <p className="font-bold">{received
+              ? 'Đã nhận tiền. Đang đối soát đơn hàng, không thu tiền lần nữa.'
+              : 'Mã đã hết thời gian hiển thị. Đang kiểm tra trạng thái với PayOS.'}</p>
+            <p>Giao dịch #{paymentData?.orderCode}</p>
+            <Button onClick={handleForceCheckStatus}><RefreshCw size={14}/> Kiểm tra lại</Button>
+            {!received && <Button onClick={handleCancelTransaction}>{t.CANCEL}</Button>}
+            <Button variant="outline" onClick={onClose}>{t.CLOSE}</Button>
           </div>
         ) : (
           <div className="flex flex-col md:flex-row gap-6 items-center">
@@ -339,7 +240,7 @@ export const PosPaymentModal = ({
               <div className="bg-gray-50 dark:bg-slate-950/40 border border-gray-100 dark:border-slate-850 p-4 rounded-2xl space-y-3">
                 <div className="flex justify-between items-center">
                   <span className="text-gray-400">{t.AMOUNT_LABEL}</span>
-                  <span className="text-lg font-black text-primary">{formatCurrency(totalAmount)}</span>
+                  <span className="text-lg font-black text-primary">{formatCurrency(paymentData?.amount ?? 0)}</span>
                 </div>
                 
                 <div className="border-t border-gray-100 dark:border-slate-850 pt-2.5 flex justify-between items-center">
@@ -380,7 +281,7 @@ export const PosPaymentModal = ({
         )}
 
         {/* Footer */}
-        {!loading && !error && paymentStatus !== 'PAID' && !isExpired && (
+        {!loading && !error && paymentStatus === 'PENDING' && !isExpired && (
           <div className="flex gap-4 pt-3 border-t border-gray-100 dark:border-slate-800">
             <button
               onClick={handleCancelTransaction}
