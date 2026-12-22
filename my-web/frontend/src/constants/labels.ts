@@ -1391,6 +1391,8 @@ const LABELS_VI = {
       'Tìm kiếm món ăn (cơm gà, phở...), quán ăn hoặc theo tag...',
     EMPTY_TITLE: 'Rất tiếc, không tìm thấy món ăn hoặc quán ăn nào!',
     EMPTY_DESC: 'Bạn hãy thử tìm kiếm với từ khóa khác nhé.',
+    RELATED_RESULTS: (query: string) =>
+      `Chưa có món nào khớp với “${query}”. Bạn có thể thử các món liên quan dưới đây.`,
     LOADING: 'Đang tải trang khám phá...',
     SEARCHING: 'Đang tìm kiếm món ăn và quán ăn cho bạn...',
     TAG_PLACEHOLDER:

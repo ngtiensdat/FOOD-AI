@@ -1,3 +1,4 @@
+import { FoodSearchIndexService } from './food-search-index.service';
 import { Test, TestingModule } from '@nestjs/testing';
 import { FoodService } from './food.service';
 import { FoodRepository } from './food.repository';
@@ -16,6 +17,7 @@ describe('FoodService', () => {
   let repository: Record<string, jest.Mock>;
   let cacheService: Record<string, jest.Mock>;
   let restaurantRepository: Record<string, jest.Mock>;
+  let searchIndex: Record<string, jest.Mock>;
 
   beforeEach(async () => {
     const mockFoodRepository = {
@@ -25,6 +27,7 @@ describe('FoodService', () => {
       delete: jest.fn(),
       update: jest.fn(),
       findFavoriteFoodIds: jest.fn(),
+      findIdsWhere: jest.fn().mockResolvedValue([]),
     };
 
     const mockRestaurantRepository = {
@@ -47,6 +50,14 @@ describe('FoodService', () => {
         { provide: AiLearningService, useValue: {} },
         { provide: CacheService, useValue: mockCacheService },
         {
+          provide: FoodSearchIndexService,
+          useValue: {
+            findIdsByPhrase: jest.fn().mockResolvedValue([]),
+            findRelated: jest.fn().mockResolvedValue([]),
+            invalidate: jest.fn(),
+          },
+        },
+        {
           provide: MediaService,
           useValue: { deleteImage: jest.fn().mockResolvedValue({}) },
         },
@@ -67,6 +78,7 @@ describe('FoodService', () => {
     repository = module.get(FoodRepository);
     cacheService = module.get(CacheService);
     restaurantRepository = module.get(RestaurantRepository);
+    searchIndex = module.get(FoodSearchIndexService);
   });
 
   it('should be defined', () => {
@@ -74,6 +86,70 @@ describe('FoodService', () => {
   });
 
   describe('getAllFoods', () => {
+    it.each(['Mỳ tôm', 'mì tôm', 'mi tom', 'MÌ TÔM'])(
+      'matches any spelling or accents of the same phrase (%s)',
+      async (search) => {
+        searchIndex.findIdsByPhrase.mockResolvedValue([5]);
+        repository.findAll.mockResolvedValue({
+          data: [{ id: 5, name: 'Mì tôm Hảo Hảo' }],
+          total: 1,
+        });
+        const result = await service.getAllFoods({ search, curated: true });
+        expect(searchIndex.findIdsByPhrase).toHaveBeenCalledWith('mi tom');
+        expect(JSON.stringify(repository.findAll.mock.calls[0][0])).toContain(
+          '"in":[5]',
+        );
+        expect(searchIndex.findRelated).not.toHaveBeenCalled();
+        expect(result.data[0]).not.toHaveProperty('relatedMatch');
+      },
+    );
+    it('suggests related foods by word when nothing matches, keeping other filters', async () => {
+      searchIndex.findIdsByPhrase.mockResolvedValue([]);
+      searchIndex.findRelated.mockResolvedValue([
+        { id: 1, score: 1 },
+        { id: 2, score: 4 },
+        { id: 3, score: 9 },
+      ]);
+      // Món 3 điểm cao nhất nhưng ở thành phố khác: bị lọc trước khi cắt danh sách.
+      repository.findIdsWhere.mockResolvedValue([1, 2]);
+      repository.findAll
+        .mockResolvedValueOnce({ data: [], total: 0 })
+        .mockResolvedValueOnce({
+          data: [
+            { id: 1, name: 'Tôm rang' },
+            { id: 2, name: 'Bún bò tôm' },
+          ],
+          total: 2,
+        });
+      const result = await service.getAllFoods({
+        search: 'bún tôm cay',
+        curated: true,
+        city: 'Huế',
+      });
+      expect(searchIndex.findRelated).toHaveBeenCalledWith([
+        'bun',
+        'tom',
+        'cay',
+      ]);
+      const relatedWhere = JSON.stringify(
+        repository.findIdsWhere.mock.calls[0][0],
+      );
+      expect(relatedWhere).toContain('Huế');
+      expect(relatedWhere).toContain('"in":[1,2,3]');
+      expect(relatedWhere).not.toContain('bún tôm cay');
+      expect(repository.findAll.mock.calls[1][0]).toEqual({
+        id: { in: [2, 1] },
+      });
+      expect(result.data.map((f: { id: number }) => f.id)).toEqual([2, 1]);
+      expect(result.data[0]).toMatchObject({ relatedMatch: true });
+    });
+    it('does not suggest related foods outside the curated explore list', async () => {
+      searchIndex.findIdsByPhrase.mockResolvedValue([]);
+      repository.findAll.mockResolvedValue({ data: [], total: 0 });
+      const result = await service.getAllFoods({ search: 'xyz' });
+      expect(searchIndex.findRelated).not.toHaveBeenCalled();
+      expect(result.data).toEqual([]);
+    });
     it('should call repository.findAll and return paginated data', async () => {
       const mockResult = {
         data: [{ id: 1, name: 'Pho' }],

@@ -247,6 +247,11 @@ function ExploreContent() {
                   )}
                 </div>
 
+                {foods[0]?.relatedMatch && (
+                  <p className="mb-4 text-sm text-gray-600 dark:text-gray-300">
+                    {LABELS.EXPLORE.RELATED_RESULTS(searchQuery)}
+                  </p>
+                )}
                 {foods.length === 0 ? (
                   <EmptySectionMessage message="Không tìm thấy món ăn nào có hình ảnh và phù hợp với tiêu chí lọc hiện tại." />
                 ) : (

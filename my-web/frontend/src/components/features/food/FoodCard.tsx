@@ -18,6 +18,8 @@ import { getValidImageUrl, getGoogleMapsUrl } from '@/utils/helpers';
 
 export interface FoodCardData {
   id?: number | string;
+  /** Backend đánh dấu khi đây là món gợi ý liên quan, không khớp đúng từ khóa tìm kiếm. */
+  relatedMatch?: boolean;
   name: string;
   price?: number;
   image?: string;
