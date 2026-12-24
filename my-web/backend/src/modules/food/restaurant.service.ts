@@ -32,6 +32,7 @@ import { CreateStaffReviewDto } from './dto/create-staff-review.dto';
 import { StaffAction } from '../../common/constants/enums.constant';
 import { MediaService } from '../media/media.service';
 import { extractPublicId } from '../../common/utils/cloudinary.helper';
+import { t } from '../../common/i18n/i18n.context';
 
 /** Locale hỗ trợ format ngày giᤁ theo chuẩn tiếng Việt */
 const VI_LOCALE = 'vi-VN' as const;
@@ -423,7 +424,9 @@ export class RestaurantService {
     );
     const branchIds = branches.map((b) => b.id);
     if (!branchIds.includes(dto.restaurantId)) {
-      throw new ForbiddenException('Bạn không sở hữu chi nhánh này.');
+      throw new ForbiddenException(
+        t('ERRORS.BRANCH_NOT_OWNED', 'Bạn không sở hữu chi nhánh này.'),
+      );
     }
 
     const targetUser = await this.prisma.user.findFirst({
@@ -431,7 +434,10 @@ export class RestaurantService {
     });
     if (!targetUser) {
       throw new NotFoundException(
-        'Người dùng với email này chưa đăng ký tài khoản trên hệ thống.',
+        t(
+          'ERRORS.EMAIL_NOT_REGISTERED',
+          'Người dùng với email này chưa đăng ký tài khoản trên hệ thống.',
+        ),
       );
     }
 
@@ -441,7 +447,10 @@ export class RestaurantService {
       targetUser.role === UserRole.ADMIN
     ) {
       throw new ForbiddenException(
-        'Người dùng này đã có vai trò đặc biệt và không thể làm nhân viên.',
+        t(
+          'ERRORS.USER_HAS_SPECIAL_ROLE',
+          'Người dùng này đã có vai trò đặc biệt và không thể làm nhân viên.',
+        ),
       );
     }
 
@@ -454,7 +463,10 @@ export class RestaurantService {
     });
     if (existingInv) {
       throw new ConflictException(
-        'Đã gửi lời mời tới nhân viên này trước đó và đang chờ xác nhận.',
+        t(
+          'ERRORS.INVITE_ALREADY_PENDING',
+          'Đã gửi lời mời tới nhân viên này trước đó và đang chờ xác nhận.',
+        ),
       );
     }
 
@@ -517,12 +529,17 @@ export class RestaurantService {
       include: { restaurant: true },
     });
     if (!invitation) {
-      throw new NotFoundException('Không tìm thấy lời mời.');
+      throw new NotFoundException(
+        t('ERRORS.INVITE_NOT_FOUND', 'Không tìm thấy lời mời.'),
+      );
     }
 
     if (invitation.status !== StaffInvitationStatus.PENDING) {
       throw new ForbiddenException(
-        'Chỉ có thể hủy lời mời đang ở trạng thái chờ.',
+        t(
+          'ERRORS.INVITE_NOT_PENDING',
+          'Chỉ có thể hủy lời mời đang ở trạng thái chờ.',
+        ),
       );
     }
 
@@ -574,11 +591,15 @@ export class RestaurantService {
       },
     });
     if (!staff) {
-      throw new NotFoundException('Không tìm thấy nhân viên này.');
+      throw new NotFoundException(
+        t('ERRORS.STAFF_NOT_FOUND', 'Không tìm thấy nhân viên này.'),
+      );
     }
 
     if (dto.restaurantId && !branchIds.includes(dto.restaurantId)) {
-      throw new ForbiddenException('Bạn không sở hữu chi nhánh mới này.');
+      throw new ForbiddenException(
+        t('ERRORS.NEW_BRANCH_NOT_OWNED', 'Bạn không sở hữu chi nhánh mới này.'),
+      );
     }
 
     const updateData: Prisma.UserUpdateInput = {};
@@ -629,7 +650,9 @@ export class RestaurantService {
       },
     });
     if (!staff) {
-      throw new NotFoundException('Không tìm thấy nhân viên này.');
+      throw new NotFoundException(
+        t('ERRORS.STAFF_NOT_FOUND', 'Không tìm thấy nhân viên này.'),
+      );
     }
 
     const oldRestaurantId = staff.restaurantId;
@@ -746,7 +769,9 @@ export class RestaurantService {
       },
     });
     if (!staff) {
-      throw new NotFoundException('Không tìm thấy nhân viên này.');
+      throw new NotFoundException(
+        t('ERRORS.STAFF_NOT_FOUND', 'Không tìm thấy nhân viên này.'),
+      );
     }
 
     const review = await this.prisma.staffReview.create({
@@ -790,11 +815,16 @@ export class RestaurantService {
       include: { restaurant: true },
     });
     if (!invitation) {
-      throw new NotFoundException('Không tìm thấy lời mời nhận việc.');
+      throw new NotFoundException(
+        t('ERRORS.JOB_INVITE_NOT_FOUND', 'Không tìm thấy lời mời nhận việc.'),
+      );
     }
     if (invitation.status !== StaffInvitationStatus.PENDING) {
       throw new ForbiddenException(
-        'Lời mời này đã được phản hồi hoặc đã bị thu hồi.',
+        t(
+          'ERRORS.INVITE_ALREADY_HANDLED',
+          'Lời mời này đã được phản hồi hoặc đã bị thu hồi.',
+        ),
       );
     }
 
@@ -864,7 +894,10 @@ export class RestaurantService {
   async resignStaff(user: User) {
     if (user.role !== UserRole.STAFF || !user.restaurantId) {
       throw new ForbiddenException(
-        'Bạn không có vai trò nhân viên hoặc chưa thuộc chi nhánh nào.',
+        t(
+          'ERRORS.NOT_STAFF',
+          'Bạn không có vai trò nhân viên hoặc chưa thuộc chi nhánh nào.',
+        ),
       );
     }
 

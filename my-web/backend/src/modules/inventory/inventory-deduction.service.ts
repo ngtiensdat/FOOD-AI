@@ -2,6 +2,7 @@ import { Injectable, Logger, BadRequestException } from '@nestjs/common';
 import { UserRole, UserStatus, NotificationType } from '@prisma/client';
 import { PrismaService } from '../../database/prisma.service';
 import { InventoryPrismaService } from '../../database/inventory-prisma.service';
+import { t } from '../../common/i18n/i18n.context';
 
 @Injectable()
 export class InventoryDeductionService {
@@ -36,7 +37,11 @@ export class InventoryDeductionService {
           qty > ingredient.quantity
         ) {
           throw new BadRequestException(
-            `Không đủ nguyên liệu "${ingredient.name}" để thanh toán.`,
+            t(
+              'ERRORS.INGREDIENT_SHORT_PAYMENT',
+              `Không đủ nguyên liệu "${ingredient.name}" để thanh toán.`,
+              String(ingredient.name),
+            ),
           );
         }
         required.set(ingredient.id, qty);
@@ -84,7 +89,10 @@ export class InventoryDeductionService {
                 continue;
               }
               throw new BadRequestException(
-                'Định lượng hoặc chi nhánh không hợp lệ.',
+                t(
+                  'ERRORS.RECIPE_OR_BRANCH_INVALID',
+                  'Định lượng hoặc chi nhánh không hợp lệ.',
+                ),
               );
             }
             const changed = await stock.ingredient.updateMany({
@@ -99,7 +107,11 @@ export class InventoryDeductionService {
             });
             if (!changed.count) {
               throw new BadRequestException(
-                `Không đủ nguyên liệu "${ingredient.name}" để hoàn thành đơn.`,
+                t(
+                  'ERRORS.INGREDIENT_SHORT_ORDER',
+                  `Không đủ nguyên liệu "${ingredient.name}" để hoàn thành đơn.`,
+                  String(ingredient.name),
+                ),
               );
             }
             await stock.inventoryLog.create({

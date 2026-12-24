@@ -21,6 +21,7 @@ import { NotificationGateway } from '../notification/notification.gateway';
 import { GamificationQueueService } from '../badge/gamification-queue.service';
 import { VectorSyncService } from '../ai/services/vector-sync.service';
 import { VectorRepository } from '../ai/vector.repository';
+import { t } from '../../common/i18n/i18n.context';
 
 @Injectable()
 export class PostService {
@@ -456,11 +457,18 @@ export class PostService {
     });
 
     if (!post || post.deletedAt) {
-      throw new NotFoundException('Không tìm thấy bài viết');
+      throw new NotFoundException(
+        t('ERRORS.POST_NOT_FOUND', 'Không tìm thấy bài viết'),
+      );
     }
 
     if (post.authorId !== userId && role !== UserRole.ADMIN) {
-      throw new ForbiddenException('Bạn không có quyền chỉnh sửa bài viết này');
+      throw new ForbiddenException(
+        t(
+          'ERRORS.POST_UPDATE_FORBIDDEN',
+          'Bạn không có quyền chỉnh sửa bài viết này',
+        ),
+      );
     }
 
     const sanitizedContent = dto.content
@@ -515,11 +523,18 @@ export class PostService {
     });
 
     if (!post || post.deletedAt) {
-      throw new NotFoundException('Không tìm thấy bài viết');
+      throw new NotFoundException(
+        t('ERRORS.POST_NOT_FOUND', 'Không tìm thấy bài viết'),
+      );
     }
 
     if (post.authorId !== userId && role !== UserRole.ADMIN) {
-      throw new ForbiddenException('Bạn không có quyền xóa bài viết này');
+      throw new ForbiddenException(
+        t(
+          'ERRORS.POST_DELETE_FORBIDDEN',
+          'Bạn không có quyền xóa bài viết này',
+        ),
+      );
     }
 
     await this.prisma.post.update({
@@ -569,7 +584,9 @@ export class PostService {
     });
 
     if (!post || post.deletedAt) {
-      throw new NotFoundException('Không tìm thấy bài viết');
+      throw new NotFoundException(
+        t('ERRORS.POST_NOT_FOUND', 'Không tìm thấy bài viết'),
+      );
     }
 
     const existing = await this.prisma.like.findUnique({
@@ -723,7 +740,9 @@ export class PostService {
     });
 
     if (!post || post.deletedAt) {
-      throw new NotFoundException('Không tìm thấy bài viết');
+      throw new NotFoundException(
+        t('ERRORS.POST_NOT_FOUND', 'Không tìm thấy bài viết'),
+      );
     }
 
     const sanitizedContent = dto.content

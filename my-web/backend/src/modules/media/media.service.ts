@@ -7,6 +7,7 @@ import { Injectable, BadRequestException, Logger } from '@nestjs/common';
 import { v2 as cloudinary, UploadApiResponse } from 'cloudinary';
 import { appConfig } from '../../config/app.config';
 import * as streamifier from 'streamifier';
+import { t } from '../../common/i18n/i18n.context';
 
 @Injectable()
 export class MediaService {
@@ -64,7 +65,13 @@ export class MediaService {
               error?.message || 'Lỗi không xác định từ Cloudinary';
             this.logger.error(`Cloudinary upload failed: ${errorMsg}`, error);
             return reject(
-              new BadRequestException(`Upload ảnh thất bại: ${errorMsg}`),
+              new BadRequestException(
+                t(
+                  'ERRORS.UPLOAD_FAILED',
+                  `Upload ảnh thất bại: ${errorMsg}`,
+                  String(errorMsg),
+                ),
+              ),
             );
           }
           resolve(result.secure_url);
@@ -103,7 +110,13 @@ export class MediaService {
               error,
             );
             return reject(
-              new BadRequestException(`Upload ảnh thất bại: ${errorMsg}`),
+              new BadRequestException(
+                t(
+                  'ERRORS.UPLOAD_FAILED',
+                  `Upload ảnh thất bại: ${errorMsg}`,
+                  String(errorMsg),
+                ),
+              ),
             );
           }
           resolve(result.secure_url);
@@ -126,7 +139,11 @@ export class MediaService {
             `Failed to delete image with publicId: ${publicId}`,
             error,
           );
-          return reject(new BadRequestException('Xóa ảnh thất bại.'));
+          return reject(
+            new BadRequestException(
+              t('ERRORS.IMAGE_DELETE_FAILED', 'Xóa ảnh thất bại.'),
+            ),
+          );
         }
         this.logger.log(
           `Deleted image from Cloudinary: ${publicId}, result: ${JSON.stringify(result)}`,

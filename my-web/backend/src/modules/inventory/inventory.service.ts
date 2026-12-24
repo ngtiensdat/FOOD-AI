@@ -14,6 +14,7 @@ import { BulkCreateIngredientDto } from './dto/bulk-create-ingredient.dto';
 import { UpdateRecipeDto } from './dto/recipe.dto';
 import { LIMITS } from '../../common/constants/limits.constant';
 import { User, UserRole } from '@prisma/client';
+import { t } from '../../common/i18n/i18n.context';
 
 /** Một nguyên liệu trong công thức của món ăn */
 export interface RecipeGroupItem {
@@ -50,7 +51,10 @@ export class InventoryService {
     if (user.role === UserRole.STAFF) {
       if (!user.restaurantId) {
         throw new ForbiddenException(
-          'Nhân viên chưa được gán chi nhánh làm việc.',
+          t(
+            'ERRORS.STAFF_NO_BRANCH',
+            'Nhân viên chưa được gán chi nhánh làm việc.',
+          ),
         );
       }
       return user.restaurantId;
@@ -59,7 +63,10 @@ export class InventoryService {
     const parsedId = explicitId ? parseInt(explicitId, 10) : NaN;
     if (isNaN(parsedId)) {
       throw new ForbiddenException(
-        'Vui lòng cung cấp mã chi nhánh (restaurantId).',
+        t(
+          'ERRORS.RESTAURANT_ID_REQUIRED',
+          'Vui lòng cung cấp mã chi nhánh (restaurantId).',
+        ),
       );
     }
 
@@ -68,7 +75,10 @@ export class InventoryService {
     });
     if (!restaurant) {
       throw new ForbiddenException(
-        'Bạn không sở hữu hoặc không có quyền quản lý chi nhánh này.',
+        t(
+          'ERRORS.BRANCH_NO_PERMISSION',
+          'Bạn không sở hữu hoặc không có quyền quản lý chi nhánh này.',
+        ),
       );
     }
 
@@ -107,10 +117,17 @@ export class InventoryService {
     });
 
     if (!ingredient) {
-      throw new NotFoundException('Không tìm thấy nguyên liệu');
+      throw new NotFoundException(
+        t('ERRORS.INGREDIENT_NOT_FOUND', 'Không tìm thấy nguyên liệu'),
+      );
     }
     if (ingredient.restaurantId !== restaurantId) {
-      throw new ForbiddenException('Không có quyền thay đổi nguyên liệu này');
+      throw new ForbiddenException(
+        t(
+          'ERRORS.INGREDIENT_UPDATE_FORBIDDEN',
+          'Không có quyền thay đổi nguyên liệu này',
+        ),
+      );
     }
 
     return this.inventoryPrisma.ingredient.update({
@@ -131,10 +148,17 @@ export class InventoryService {
     });
 
     if (!ingredient) {
-      throw new NotFoundException('Không tìm thấy nguyên liệu');
+      throw new NotFoundException(
+        t('ERRORS.INGREDIENT_NOT_FOUND', 'Không tìm thấy nguyên liệu'),
+      );
     }
     if (ingredient.restaurantId !== restaurantId) {
-      throw new ForbiddenException('Không có quyền xóa nguyên liệu này');
+      throw new ForbiddenException(
+        t(
+          'ERRORS.INGREDIENT_DELETE_FORBIDDEN',
+          'Không có quyền xóa nguyên liệu này',
+        ),
+      );
     }
 
     await this.inventoryPrisma.ingredient.delete({
@@ -152,11 +176,16 @@ export class InventoryService {
     });
 
     if (!ingredient) {
-      throw new NotFoundException('Không tìm thấy nguyên liệu');
+      throw new NotFoundException(
+        t('ERRORS.INGREDIENT_NOT_FOUND', 'Không tìm thấy nguyên liệu'),
+      );
     }
     if (ingredient.restaurantId !== restaurantId) {
       throw new ForbiddenException(
-        'Không có quyền nhập kho cho nguyên liệu này',
+        t(
+          'ERRORS.INGREDIENT_IMPORT_FORBIDDEN',
+          'Không có quyền nhập kho cho nguyên liệu này',
+        ),
       );
     }
 
@@ -277,10 +306,14 @@ export class InventoryService {
     });
 
     if (!food) {
-      throw new NotFoundException('Không tìm thấy món ăn');
+      throw new NotFoundException(
+        t('ERRORS.FOOD_NOT_FOUND', 'Không tìm thấy món ăn'),
+      );
     }
     if (food.restaurantId !== restaurantId) {
-      throw new ForbiddenException('Món ăn không thuộc chi nhánh quản lý');
+      throw new ForbiddenException(
+        t('ERRORS.FOOD_NOT_IN_BRANCH', 'Món ăn không thuộc chi nhánh quản lý'),
+      );
     }
 
     // 2. Verify all ingredients belong to the restaurant
@@ -295,7 +328,10 @@ export class InventoryService {
 
       if (ingredients.length !== ingredientIds.length) {
         throw new ForbiddenException(
-          'Có nguyên liệu không hợp lệ hoặc không thuộc chi nhánh',
+          t(
+            'ERRORS.RECIPE_INGREDIENT_INVALID',
+            'Có nguyên liệu không hợp lệ hoặc không thuộc chi nhánh',
+          ),
         );
       }
     }

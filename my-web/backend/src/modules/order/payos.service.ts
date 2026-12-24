@@ -1,6 +1,7 @@
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import * as crypto from 'crypto';
+import { t } from '../../common/i18n/i18n.context';
 
 @Injectable()
 export class PayosService {
@@ -89,7 +90,11 @@ export class PayosService {
     } catch (err: any) {
       console.error('PayOS Create Payment Link Error:', err);
       throw new InternalServerErrorException(
-        `Không thể tạo link thanh toán PayOS: ${err.message}`,
+        t(
+          'ERRORS.PAYOS_CREATE_FAILED',
+          `Không thể tạo link thanh toán PayOS: ${err.message}`,
+          String(err.message),
+        ),
       );
     }
   }
@@ -120,7 +125,11 @@ export class PayosService {
     } catch (err: any) {
       console.error('PayOS Get Payment Link Error:', err);
       throw new InternalServerErrorException(
-        `Không thể lấy thông tin thanh toán PayOS: ${err.message}`,
+        t(
+          'ERRORS.PAYOS_FETCH_FAILED',
+          `Không thể lấy thông tin thanh toán PayOS: ${err.message}`,
+          String(err.message),
+        ),
       );
     }
   }

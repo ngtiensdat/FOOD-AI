@@ -18,6 +18,7 @@ import { FileInterceptor, FilesInterceptor } from '@nestjs/platform-express';
 import { memoryStorage } from 'multer';
 import { MediaService } from './media.service';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
+import { t } from '../../common/i18n/i18n.context';
 
 @Controller('media')
 @UseGuards(JwtAuthGuard)
@@ -36,7 +37,9 @@ export class MediaController {
       fileFilter: (_req, file, callback) => {
         if (!file.mimetype.startsWith('image/')) {
           return callback(
-            new BadRequestException('Chỉ chấp nhận file ảnh (image/*)'),
+            new BadRequestException(
+              t('ERRORS.IMAGE_ONLY', 'Chỉ chấp nhận file ảnh (image/*)'),
+            ),
             false,
           );
         }
@@ -48,7 +51,9 @@ export class MediaController {
     @UploadedFile() file: Express.Multer.File,
   ): Promise<{ url: string }> {
     if (!file) {
-      throw new BadRequestException('Vui lòng chọn file ảnh để upload.');
+      throw new BadRequestException(
+        t('ERRORS.IMAGE_REQUIRED', 'Vui lòng chọn file ảnh để upload.'),
+      );
     }
     const url = await this.mediaService.uploadBuffer(file.buffer, 'avatars');
     return { url };
@@ -66,7 +71,9 @@ export class MediaController {
       fileFilter: (_req, file, callback) => {
         if (!file.mimetype.startsWith('image/')) {
           return callback(
-            new BadRequestException('Chỉ chấp nhận file ảnh (image/*)'),
+            new BadRequestException(
+              t('ERRORS.IMAGE_ONLY', 'Chỉ chấp nhận file ảnh (image/*)'),
+            ),
             false,
           );
         }
@@ -78,7 +85,9 @@ export class MediaController {
     @UploadedFile() file: Express.Multer.File,
   ): Promise<{ url: string }> {
     if (!file) {
-      throw new BadRequestException('Vui lòng chọn file ảnh để upload.');
+      throw new BadRequestException(
+        t('ERRORS.IMAGE_REQUIRED', 'Vui lòng chọn file ảnh để upload.'),
+      );
     }
     const url = await this.mediaService.uploadBuffer(file.buffer, 'covers');
     return { url };
@@ -96,7 +105,9 @@ export class MediaController {
       fileFilter: (_req, file, callback) => {
         if (!file.mimetype.startsWith('image/')) {
           return callback(
-            new BadRequestException('Chỉ chấp nhận file ảnh (image/*)'),
+            new BadRequestException(
+              t('ERRORS.IMAGE_ONLY', 'Chỉ chấp nhận file ảnh (image/*)'),
+            ),
             false,
           );
         }
@@ -108,7 +119,9 @@ export class MediaController {
     @UploadedFile() file: Express.Multer.File,
   ): Promise<{ url: string }> {
     if (!file) {
-      throw new BadRequestException('Vui lòng chọn file ảnh để upload.');
+      throw new BadRequestException(
+        t('ERRORS.IMAGE_REQUIRED', 'Vui lòng chọn file ảnh để upload.'),
+      );
     }
     const url = await this.mediaService.uploadPostBuffer(file.buffer, 'posts');
     return { url };
@@ -126,7 +139,9 @@ export class MediaController {
       fileFilter: (_req, file, callback) => {
         if (!file.mimetype.startsWith('image/')) {
           return callback(
-            new BadRequestException('Chỉ chấp nhận file ảnh (image/*)'),
+            new BadRequestException(
+              t('ERRORS.IMAGE_ONLY', 'Chỉ chấp nhận file ảnh (image/*)'),
+            ),
             false,
           );
         }
@@ -138,10 +153,14 @@ export class MediaController {
     @UploadedFiles() files: Express.Multer.File[],
   ): Promise<{ urls: string[] }> {
     if (!files || files.length === 0) {
-      throw new BadRequestException('Vui lòng chọn ít nhất một file ảnh.');
+      throw new BadRequestException(
+        t('ERRORS.IMAGES_REQUIRED', 'Vui lòng chọn ít nhất một file ảnh.'),
+      );
     }
     if (files.length > 5) {
-      throw new BadRequestException('Tối đa 5 ảnh mỗi bài đăng.');
+      throw new BadRequestException(
+        t('ERRORS.MAX_5_IMAGES', 'Tối đa 5 ảnh mỗi bài đăng.'),
+      );
     }
 
     const urls = await Promise.all(
@@ -164,7 +183,9 @@ export class MediaController {
       fileFilter: (_req, file, callback) => {
         if (!file.mimetype.startsWith('image/')) {
           return callback(
-            new BadRequestException('Chỉ chấp nhận file ảnh (image/*)'),
+            new BadRequestException(
+              t('ERRORS.IMAGE_ONLY', 'Chỉ chấp nhận file ảnh (image/*)'),
+            ),
             false,
           );
         }
@@ -176,7 +197,9 @@ export class MediaController {
     @UploadedFile() file: Express.Multer.File,
   ): Promise<{ url: string }> {
     if (!file) {
-      throw new BadRequestException('Vui lòng chọn file ảnh để upload.');
+      throw new BadRequestException(
+        t('ERRORS.IMAGE_REQUIRED', 'Vui lòng chọn file ảnh để upload.'),
+      );
     }
     const url = await this.mediaService.uploadPostBuffer(file.buffer, 'foods');
     return { url };
@@ -191,7 +214,9 @@ export class MediaController {
     @Body('publicId') publicId: string,
   ): Promise<{ success: boolean }> {
     if (!publicId) {
-      throw new BadRequestException('publicId là bắt buộc.');
+      throw new BadRequestException(
+        t('ERRORS.PUBLIC_ID_REQUIRED', 'publicId là bắt buộc.'),
+      );
     }
     await this.mediaService.deleteImage(publicId);
     return { success: true };

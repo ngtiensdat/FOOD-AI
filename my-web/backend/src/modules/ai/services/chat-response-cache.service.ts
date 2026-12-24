@@ -51,6 +51,8 @@ export interface ChatCacheContext {
   offset: number;
   currentHour?: number;
   preferences: Record<string, unknown>;
+  // Ngôn ngữ trả lời: cùng câu hỏi nhưng khác ngôn ngữ thì không được dùng chung cache
+  lang?: string;
 }
 
 interface CacheEntry<T> {
@@ -103,6 +105,7 @@ export class ChatResponseCacheService {
       context.offset,
       context.currentHour ?? this.getVietnamHour(),
       context.preferences,
+      context.lang ?? 'vi',
       feedback._count.id,
       feedback._max.createdAt,
     ];

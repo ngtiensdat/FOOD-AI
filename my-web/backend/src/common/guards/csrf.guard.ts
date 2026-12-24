@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { Request, Response } from 'express';
 import * as crypto from 'crypto';
+import { t } from '../i18n/i18n.context';
 
 @Injectable()
 export class CsrfGuard implements CanActivate {
@@ -50,7 +51,10 @@ export class CsrfGuard implements CanActivate {
 
     if (!clientHeaderToken || !csrfToken || clientHeaderToken !== csrfToken) {
       throw new ForbiddenException(
-        'Yêu cầu bị từ chối do thiếu hoặc sai CSRF token',
+        t(
+          'ERRORS.CSRF_INVALID',
+          'Yêu cầu bị từ chối do thiếu hoặc sai CSRF token',
+        ),
       );
     }
 

@@ -16,6 +16,7 @@ import { UpdatePosTerminalDto } from './dto/update-pos-terminal.dto';
 import { LoginPosTerminalDto } from './dto/login-pos-terminal.dto';
 import { User, UserRole } from '@prisma/client';
 import { NotificationGateway } from '../notification/notification.gateway';
+import { t } from '../../common/i18n/i18n.context';
 
 @Injectable()
 export class PosTerminalService {
@@ -29,17 +30,26 @@ export class PosTerminalService {
       where: { id: dto.restaurantId },
     });
     if (!restaurant) {
-      throw new NotFoundException('Không tìm thấy chi nhánh nhà hàng.');
+      throw new NotFoundException(
+        t('ERRORS.BRANCH_NOT_FOUND', 'Không tìm thấy chi nhánh nhà hàng.'),
+      );
     }
     if (user.role === UserRole.RESTAURANT && restaurant.ownerId !== user.id) {
-      throw new ForbiddenException('Bạn không có quyền quản lý nhà hàng này.');
+      throw new ForbiddenException(
+        t(
+          'ERRORS.RESTAURANT_MANAGE_FORBIDDEN',
+          'Bạn không có quyền quản lý nhà hàng này.',
+        ),
+      );
     }
 
     const existingCode = await this.prisma.posTerminal.findUnique({
       where: { code: dto.code },
     });
     if (existingCode) {
-      throw new ConflictException('Mã máy POS này đã tồn tại trên hệ thống.');
+      throw new ConflictException(
+        t('ERRORS.POS_CODE_EXISTS', 'Mã máy POS này đã tồn tại trên hệ thống.'),
+      );
     }
 
     const existingName = await this.prisma.posTerminal.findUnique({
@@ -52,7 +62,10 @@ export class PosTerminalService {
     });
     if (existingName) {
       throw new ConflictException(
-        'Tên máy POS này đã được sử dụng tại chi nhánh.',
+        t(
+          'ERRORS.POS_NAME_EXISTS',
+          'Tên máy POS này đã được sử dụng tại chi nhánh.',
+        ),
       );
     }
 
@@ -87,14 +100,21 @@ export class PosTerminalService {
       include: { restaurant: true },
     });
     if (!terminal) {
-      throw new NotFoundException('Không tìm thấy máy POS.');
+      throw new NotFoundException(
+        t('ERRORS.POS_NOT_FOUND', 'Không tìm thấy máy POS.'),
+      );
     }
 
     if (
       user.role === UserRole.RESTAURANT &&
       terminal.restaurant.ownerId !== user.id
     ) {
-      throw new ForbiddenException('Bạn không có quyền cập nhật máy POS này.');
+      throw new ForbiddenException(
+        t(
+          'ERRORS.POS_UPDATE_FORBIDDEN',
+          'Bạn không có quyền cập nhật máy POS này.',
+        ),
+      );
     }
 
     const updateData: any = {};
@@ -110,7 +130,10 @@ export class PosTerminalService {
         });
         if (existingName) {
           throw new ConflictException(
-            'Tên máy POS này đã được sử dụng tại chi nhánh.',
+            t(
+              'ERRORS.POS_NAME_EXISTS',
+              'Tên máy POS này đã được sử dụng tại chi nhánh.',
+            ),
           );
         }
       }
@@ -158,14 +181,18 @@ export class PosTerminalService {
       include: { restaurant: true },
     });
     if (!terminal) {
-      throw new NotFoundException('Không tìm thấy máy POS.');
+      throw new NotFoundException(
+        t('ERRORS.POS_NOT_FOUND', 'Không tìm thấy máy POS.'),
+      );
     }
 
     if (
       user.role === UserRole.RESTAURANT &&
       terminal.restaurant.ownerId !== user.id
     ) {
-      throw new ForbiddenException('Bạn không có quyền xóa máy POS này.');
+      throw new ForbiddenException(
+        t('ERRORS.POS_DELETE_FORBIDDEN', 'Bạn không có quyền xóa máy POS này.'),
+      );
     }
 
     return this.prisma.$transaction(async (tx) => {
@@ -181,18 +208,25 @@ export class PosTerminalService {
       where: { id: restaurantId },
     });
     if (!restaurant) {
-      throw new NotFoundException('Không tìm thấy nhà hàng.');
+      throw new NotFoundException(
+        t('ERRORS.RESTAURANT_NOT_FOUND', 'Không tìm thấy nhà hàng.'),
+      );
     }
 
     if (user.role === UserRole.RESTAURANT && restaurant.ownerId !== user.id) {
       throw new ForbiddenException(
-        'Bạn không có quyền truy cập thông tin của nhà hàng này.',
+        t(
+          'ERRORS.RESTAURANT_INFO_FORBIDDEN',
+          'Bạn không có quyền truy cập thông tin của nhà hàng này.',
+        ),
       );
     } else if (
       user.role === UserRole.STAFF &&
       user.restaurantId !== restaurantId
     ) {
-      throw new ForbiddenException('Bạn không thuộc chi nhánh nhà hàng này.');
+      throw new ForbiddenException(
+        t('ERRORS.NOT_IN_BRANCH', 'Bạn không thuộc chi nhánh nhà hàng này.'),
+      );
     }
 
     return this.prisma.posTerminal.findMany({
@@ -206,18 +240,25 @@ export class PosTerminalService {
       where: { id: restaurantId },
     });
     if (!restaurant) {
-      throw new NotFoundException('Không tìm thấy nhà hàng.');
+      throw new NotFoundException(
+        t('ERRORS.RESTAURANT_NOT_FOUND', 'Không tìm thấy nhà hàng.'),
+      );
     }
 
     if (user.role === UserRole.RESTAURANT && restaurant.ownerId !== user.id) {
       throw new ForbiddenException(
-        'Bạn không có quyền truy cập nhật ký của nhà hàng này.',
+        t(
+          'ERRORS.RESTAURANT_LOGS_FORBIDDEN',
+          'Bạn không có quyền truy cập nhật ký của nhà hàng này.',
+        ),
       );
     } else if (
       user.role === UserRole.STAFF &&
       user.restaurantId !== restaurantId
     ) {
-      throw new ForbiddenException('Bạn không thuộc chi nhánh nhà hàng này.');
+      throw new ForbiddenException(
+        t('ERRORS.NOT_IN_BRANCH', 'Bạn không thuộc chi nhánh nhà hàng này.'),
+      );
     }
 
     return this.prisma.posTerminalLog.findMany({
@@ -240,13 +281,16 @@ export class PosTerminalService {
     });
     if (!terminal) {
       throw new UnauthorizedException(
-        'Mã máy POS hoặc mật khẩu không chính xác.',
+        t(
+          'ERRORS.POS_LOGIN_INVALID',
+          'Mã máy POS hoặc mật khẩu không chính xác.',
+        ),
       );
     }
 
     if (!terminal.isActive) {
       throw new ForbiddenException(
-        'Máy POS này hiện đã bị tạm dừng hoạt động.',
+        t('ERRORS.POS_DISABLED', 'Máy POS này hiện đã bị tạm dừng hoạt động.'),
       );
     }
 
@@ -255,13 +299,18 @@ export class PosTerminalService {
       user.restaurantId !== terminal.restaurantId
     ) {
       throw new ForbiddenException(
-        'Bạn không thuộc chi nhánh sở hữu máy POS này.',
+        t(
+          'ERRORS.POS_NOT_IN_BRANCH',
+          'Bạn không thuộc chi nhánh sở hữu máy POS này.',
+        ),
       );
     } else if (
       user.role === UserRole.RESTAURANT &&
       terminal.restaurant.ownerId !== user.id
     ) {
-      throw new ForbiddenException('Bạn không sở hữu chi nhánh này.');
+      throw new ForbiddenException(
+        t('ERRORS.BRANCH_NOT_OWNED', 'Bạn không sở hữu chi nhánh này.'),
+      );
     }
 
     const isPasswordValid = await BcryptHelper.compare(
@@ -270,7 +319,10 @@ export class PosTerminalService {
     );
     if (!isPasswordValid) {
       throw new UnauthorizedException(
-        'Mã máy POS hoặc mật khẩu không chính xác.',
+        t(
+          'ERRORS.POS_LOGIN_INVALID',
+          'Mã máy POS hoặc mật khẩu không chính xác.',
+        ),
       );
     }
 
@@ -330,7 +382,9 @@ export class PosTerminalService {
       where: { id },
     });
     if (!terminal) {
-      throw new NotFoundException('Không tìm thấy máy POS.');
+      throw new NotFoundException(
+        t('ERRORS.POS_NOT_FOUND', 'Không tìm thấy máy POS.'),
+      );
     }
 
     if (terminal.currentUserId !== user.id) {
