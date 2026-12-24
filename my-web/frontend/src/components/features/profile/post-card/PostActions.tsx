@@ -33,7 +33,7 @@ export function PostActions({
         <Button
           onClick={handleLikeToggle}
           className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-all ${isLiked
-              ? 'bg-rose-500/10 text-rose-500 border border-rose-500/20'
+              ? 'bg-rose-500/10 text-rose-700 dark:text-rose-400 border border-rose-500/20'
               : 'hover:bg-gray-100 dark:hover:bg-slate-800 text-gray-500'
             }`}
           aria-label={isLiked ? LABELS.SOCIAL.UNLIKE : LABELS.SOCIAL.LIKE}
@@ -48,7 +48,7 @@ export function PostActions({
         <Button
           onClick={() => setShowComments(!showComments)}
           className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold hover:bg-gray-100 dark:hover:bg-slate-800 transition-colors text-gray-500 ${
-            showComments ? 'bg-gray-100 dark:bg-slate-800 text-primary' : ''
+            showComments ? 'bg-gray-100 dark:bg-slate-800 text-primary-ink' : ''
           }`}
           aria-label={LABELS.SOCIAL.TOGGLE_COMMENTS}
           variant="none"

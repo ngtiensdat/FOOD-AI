@@ -7,6 +7,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { LIMITS } from '@/constants/limits.constant';
 
+import { LABELS } from '@/constants/labels';
 export const useGeolocation = (defaultLat: number, defaultLng: number) => {
   const [lat, setLat] = useState(defaultLat);
   const [lng, setLng] = useState(defaultLng);
@@ -43,7 +44,7 @@ export const useGeolocation = (defaultLat: number, defaultLng: number) => {
       setLng(pos.longitude);
       setError(null);
     } else {
-      setError('Không thể lấy tọa độ GPS từ thiết bị.');
+      setError(LABELS.UI.USE_GEOLOCATION.GPS_FAILED);
     }
     setLoading(false);
     return pos;

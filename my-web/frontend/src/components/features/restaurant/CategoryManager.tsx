@@ -71,11 +71,11 @@ export const CategoryManager: React.FC<CategoryManagerProps> = ({ restaurantId }
               <div className="flex items-center gap-3">
                 <FileText size={16} className="text-gray-400" />
                 <span className="font-semibold text-gray-700 dark:text-slate-200 text-sm">{category.name}</span>
-                <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/30 px-2 py-0.5 rounded-md border border-emerald-100 dark:border-emerald-800">{LABELS.RESTAURANT.PUBLIC_PROFILE.CATEGORY_MANAGER.PRIORITY_SHORT}{category.order}</span>
+                <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/30 px-2 py-0.5 rounded-md border border-emerald-100 dark:border-emerald-800">{LABELS.RESTAURANT.PUBLIC_PROFILE.CATEGORY_MANAGER.PRIORITY_SHORT}{category.order}</span>
               </div>
               <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
                 {level < 3 && (
-                  <Button onClick={() => handleOpenAddCategory(category.groupId, category.id)} className="p-1.5 text-primary hover:bg-orange-50 dark:hover:bg-orange-900/20 rounded-lg" title={LABELS.RESTAURANT.PUBLIC_PROFILE.CATEGORY_MANAGER.ADD_SUB_CATEGORY} variant="none" size="none">
+                  <Button onClick={() => handleOpenAddCategory(category.groupId, category.id)} className="p-1.5 text-primary-ink hover:bg-orange-50 dark:hover:bg-orange-900/20 rounded-lg" title={LABELS.RESTAURANT.PUBLIC_PROFILE.CATEGORY_MANAGER.ADD_SUB_CATEGORY} variant="none" size="none">
                     <Plus size={14} />
                   </Button>
                 )}
@@ -103,7 +103,7 @@ export const CategoryManager: React.FC<CategoryManagerProps> = ({ restaurantId }
           <h2 className="text-2xl font-bold text-gray-800 dark:text-slate-100">
             {LABELS.RESTAURANT.PUBLIC_PROFILE.CATEGORY_MANAGER.TITLE}
           </h2>
-          <div title={LABELS.RESTAURANT.PUBLIC_PROFILE.CATEGORY_MANAGER.HELP_TOOLTIP} className="cursor-help text-gray-400 hover:text-primary transition-colors bg-gray-100 p-1.5 rounded-full dark:bg-slate-800">
+          <div title={LABELS.RESTAURANT.PUBLIC_PROFILE.CATEGORY_MANAGER.HELP_TOOLTIP} className="cursor-help text-gray-400 hover:text-primary-ink transition-colors bg-gray-100 p-1.5 rounded-full dark:bg-slate-800">
             <HelpCircle size={16} />
           </div>
         </div>
@@ -113,7 +113,7 @@ export const CategoryManager: React.FC<CategoryManagerProps> = ({ restaurantId }
       </header>
 
       {/* Hướng dẫn sử dụng */}
-      <div className="bg-primary/5 dark:bg-primary/10 border border-primary/10 p-4 rounded-2xl text-primary dark:text-primary-light text-sm">
+      <div className="bg-primary/5 dark:bg-primary/10 border border-primary/10 p-4 rounded-2xl text-primary-ink dark:text-primary-light text-sm">
         <p className="font-bold mb-1">{LABELS.RESTAURANT.PUBLIC_PROFILE.CATEGORY_MANAGER.GUIDE_TITLE}</p>
         <ul className="list-disc pl-5 space-y-1 text-gray-500 dark:text-slate-400">
           <li>{LABELS.RESTAURANT.PUBLIC_PROFILE.CATEGORY_MANAGER.GUIDE_GROUP}</li>
@@ -127,12 +127,12 @@ export const CategoryManager: React.FC<CategoryManagerProps> = ({ restaurantId }
             <div className="flex items-center justify-between group">
               <div className="flex items-center gap-3 cursor-pointer" onClick={() => toggleGroup(group.id)}>
                 {expandedGroups[group.id] ? <ChevronDown size={20} className="text-gray-400" /> : <ChevronRight size={20} className="text-gray-400" />}
-                <Folder size={20} className="text-primary" />
+                <Folder size={20} className="text-primary-ink" />
                 <span className="font-bold text-gray-800 dark:text-slate-100 text-body">{group.name}</span>
-                <span className="text-xs font-bold text-orange-600 dark:text-orange-400 bg-orange-50 dark:bg-orange-900/30 px-2.5 py-1 rounded-md border border-orange-100 dark:border-orange-800">{LABELS.RESTAURANT.PUBLIC_PROFILE.CATEGORY_MANAGER.PRIORITY_PREFIX}{group.order}</span>
+                <span className="text-xs font-bold text-orange-700 dark:text-orange-400 bg-orange-50 dark:bg-orange-900/30 px-2.5 py-1 rounded-md border border-orange-100 dark:border-orange-800">{LABELS.RESTAURANT.PUBLIC_PROFILE.CATEGORY_MANAGER.PRIORITY_PREFIX}{group.order}</span>
               </div>
               <div className="flex items-center gap-2">
-                <Button onClick={() => handleOpenAddCategory(group.id)} className="p-2 text-primary hover:bg-orange-50 dark:hover:bg-orange-900/20 rounded-xl" title={LABELS.RESTAURANT.PUBLIC_PROFILE.CATEGORY_MANAGER.ADD_ROOT_CATEGORY} variant="none" size="none">
+                <Button onClick={() => handleOpenAddCategory(group.id)} className="p-2 text-primary-ink hover:bg-orange-50 dark:hover:bg-orange-900/20 rounded-xl" title={LABELS.RESTAURANT.PUBLIC_PROFILE.CATEGORY_MANAGER.ADD_ROOT_CATEGORY} variant="none" size="none">
                   <Plus size={16} />
                 </Button>
                 <Button onClick={() => handleOpenEditGroup(group)} className="icon-btn-blue" variant="none" size="none">
@@ -197,11 +197,11 @@ export const CategoryManager: React.FC<CategoryManagerProps> = ({ restaurantId }
               <h3 className="text-h3 mb-6 text-gray-800 dark:text-white">{editingGroup ? LABELS.RESTAURANT.PUBLIC_PROFILE.CATEGORY_MANAGER.EDIT_GROUP : LABELS.RESTAURANT.PUBLIC_PROFILE.CATEGORY_MANAGER.ADD_GROUP}</h3>
               <form onSubmit={handleSubmitGroup} className="space-y-4">
                 <div>
-                  <label className="block text-sm font-bold text-gray-700 dark:text-slate-300 mb-2">{LABELS.RESTAURANT.PUBLIC_PROFILE.CATEGORY_MANAGER.GROUP_NAME} <span className="text-rose-500">*</span></label>
+                  <label className="block text-sm font-bold text-gray-700 dark:text-slate-300 mb-2">{LABELS.RESTAURANT.PUBLIC_PROFILE.CATEGORY_MANAGER.GROUP_NAME} <span className="text-rose-600 dark:text-rose-400">*</span></label>
                   <Input required minLength={2} maxLength={50} type="text" placeholder={LABELS.RESTAURANT.PUBLIC_PROFILE.CATEGORY_MANAGER.GROUP_PLACEHOLDER} value={groupFormData.name} onChange={e => setGroupFormData({ ...groupFormData, name: (e.target as HTMLInputElement).value })} variant="none" className="form-input rounded-xl px-4 py-3 text-sm w-full" />
                 </div>
                 <div>
-                  <label className="block text-sm font-bold text-gray-700 dark:text-slate-300 mb-1">{LABELS.RESTAURANT.PUBLIC_PROFILE.CATEGORY_MANAGER.DISPLAY_ORDER} <span className="text-rose-500">*</span></label>
+                  <label className="block text-sm font-bold text-gray-700 dark:text-slate-300 mb-1">{LABELS.RESTAURANT.PUBLIC_PROFILE.CATEGORY_MANAGER.DISPLAY_ORDER} <span className="text-rose-600 dark:text-rose-400">*</span></label>
                   <p className="text-xs text-gray-500 dark:text-slate-400 mb-2 leading-relaxed">
                     {LABELS.RESTAURANT.PUBLIC_PROFILE.CATEGORY_MANAGER.ORDER_DESC_GROUP}
                   </p>
@@ -238,11 +238,11 @@ export const CategoryManager: React.FC<CategoryManagerProps> = ({ restaurantId }
               <h3 className="text-h3 mb-6 text-gray-800 dark:text-white">{editingCategory ? LABELS.RESTAURANT.PUBLIC_PROFILE.CATEGORY_MANAGER.EDIT_CATEGORY : LABELS.RESTAURANT.PUBLIC_PROFILE.CATEGORY_MANAGER.ADD_CATEGORY}</h3>
               <form onSubmit={handleSubmitCategory} className="space-y-4">
                 <div>
-                  <label className="block text-sm font-bold text-gray-700 dark:text-slate-300 mb-2">{LABELS.RESTAURANT.PUBLIC_PROFILE.CATEGORY_MANAGER.CATEGORY_NAME} <span className="text-rose-500">*</span></label>
+                  <label className="block text-sm font-bold text-gray-700 dark:text-slate-300 mb-2">{LABELS.RESTAURANT.PUBLIC_PROFILE.CATEGORY_MANAGER.CATEGORY_NAME} <span className="text-rose-600 dark:text-rose-400">*</span></label>
                   <Input required minLength={2} maxLength={50} type="text" placeholder={LABELS.RESTAURANT.PUBLIC_PROFILE.CATEGORY_MANAGER.CATEGORY_PLACEHOLDER} value={categoryFormData.name} onChange={e => setCategoryFormData({ ...categoryFormData, name: (e.target as HTMLInputElement).value })} variant="none" className="form-input rounded-xl px-4 py-3 text-sm w-full" />
                 </div>
                 <div>
-                  <label className="block text-sm font-bold text-gray-700 dark:text-slate-300 mb-1">{LABELS.RESTAURANT.PUBLIC_PROFILE.CATEGORY_MANAGER.DISPLAY_ORDER} <span className="text-rose-500">*</span></label>
+                  <label className="block text-sm font-bold text-gray-700 dark:text-slate-300 mb-1">{LABELS.RESTAURANT.PUBLIC_PROFILE.CATEGORY_MANAGER.DISPLAY_ORDER} <span className="text-rose-600 dark:text-rose-400">*</span></label>
                   <p className="text-xs text-gray-500 dark:text-slate-400 mb-2 leading-relaxed">
                     {LABELS.RESTAURANT.PUBLIC_PROFILE.CATEGORY_MANAGER.ORDER_DESC_CATEGORY}
                   </p>
@@ -261,7 +261,7 @@ export const CategoryManager: React.FC<CategoryManagerProps> = ({ restaurantId }
       <ConfirmModal
         isOpen={deleteConfirm !== null}
         title={LABELS.RESTAURANT.PUBLIC_PROFILE.CATEGORY_MANAGER.CONFIRM_DELETE_TITLE}
-        message={deleteConfirm ? LABELS.RESTAURANT.PUBLIC_PROFILE.CATEGORY_MANAGER.CONFIRM_DELETE_MESSAGE(deleteConfirm.type === 'group' ? 'nhóm' : 'phân loại') : ''}
+        message={deleteConfirm ? LABELS.RESTAURANT.PUBLIC_PROFILE.CATEGORY_MANAGER.CONFIRM_DELETE_MESSAGE(deleteConfirm.type === 'group' ? LABELS.UI.CATEGORY_MANAGER.GROUP : LABELS.UI.CATEGORY_MANAGER.CATEGORY) : ''}
         onConfirm={handleConfirmDelete}
         onCancel={() => setDeleteConfirm(null)}
         confirmText={LABELS.COMMON.DELETE}

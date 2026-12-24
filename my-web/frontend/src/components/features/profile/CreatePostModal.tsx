@@ -204,7 +204,7 @@ export const CreatePostModal = ({ isOpen, onClose, onCreated }: CreatePostModalP
       })
       .catch((err) => {
         console.error(err);
-        setError('Lỗi khi đăng bài viết. Vui lòng thử lại.');
+        setError(LABELS.UI.CREATE_POST.POST_FAILED);
         setLoading(false);
       });
   };
@@ -216,7 +216,7 @@ export const CreatePostModal = ({ isOpen, onClose, onCreated }: CreatePostModalP
         {/* Header */}
         <div className="flex justify-between items-center mb-6 pb-4 border-b border-gray-100 dark:border-slate-800">
           <h2 className="text-h3 text-gray-900 flex items-center gap-2">
-            <MessageSquare className="text-primary" size={24} />
+            <MessageSquare className="text-primary-ink" size={24} />
             {LABELS.SOCIAL.CREATE_POST}
           </h2>
           <Button
@@ -247,9 +247,9 @@ export const CreatePostModal = ({ isOpen, onClose, onCreated }: CreatePostModalP
             <div className="grid grid-cols-2 gap-3">
               {[
                 { type: 'NORMAL' as const, label: LABELS.SOCIAL.POST_TYPE_NORMAL, allowedRoles: ['USER', 'MERCHANT'] },
-                { type: 'REVIEW' as const, label: 'Bài viết đánh giá', allowedRoles: ['USER'] },
-                { type: 'PROMOTION' as const, label: 'Bài viết quảng cáo', allowedRoles: ['MERCHANT'] },
-                { type: 'ANNOUNCEMENT' as const, label: 'Thông báo hệ thống', allowedRoles: ['ADMIN'] }
+                { type: 'REVIEW' as const, label: LABELS.UI.CREATE_POST.TYPE_REVIEW, allowedRoles: ['USER'] },
+                { type: 'PROMOTION' as const, label: LABELS.UI.CREATE_POST.TYPE_PROMOTION, allowedRoles: ['MERCHANT'] },
+                { type: 'ANNOUNCEMENT' as const, label: LABELS.UI.CREATE_POST.TYPE_ANNOUNCEMENT, allowedRoles: ['ADMIN'] }
               ]
                 // Bộ lọc: Chỉ giữ lại những nút bấm phù hợp với Role hiện tại của người dùng
                 .filter((item) => item.allowedRoles.includes(userRole || 'USER'))
@@ -259,7 +259,7 @@ export const CreatePostModal = ({ isOpen, onClose, onCreated }: CreatePostModalP
                     type="button"
                     onClick={() => setPostType(item.type)}
                     className={`py-3 px-4 rounded-xl border text-xs font-bold transition-all ${postType === item.type
-                      ? 'border-primary bg-primary/10 text-primary shadow-sm'
+                      ? 'border-primary bg-primary/10 text-primary-ink shadow-sm'
                       : 'border-gray-200 dark:border-slate-800 hover:bg-gray-50 dark:hover:bg-slate-900/50'
                       }`}
                     variant="none"
@@ -295,7 +295,7 @@ export const CreatePostModal = ({ isOpen, onClose, onCreated }: CreatePostModalP
                 {LABELS.SOCIAL.CONTENT_LABEL}
               </label>
               <span className="text-[11px] text-gray-400">
-                Gõ <strong>@</strong> để gắn thẻ người dùng hoặc quán đang theo dõi
+                {LABELS.UI.CREATE_POST.TYPE} <strong>@</strong> {LABELS.UI.CREATE_POST.TAG_HINT}
               </span>
             </div>
             <Input
@@ -335,8 +335,8 @@ export const CreatePostModal = ({ isOpen, onClose, onCreated }: CreatePostModalP
                     return (
                       <div className="px-4 py-3 text-xs text-gray-400 italic">
                         {mentionCandidates.length === 0
-                          ? 'Bạn chưa theo dõi người dùng hoặc nhà hàng nào để gắn thẻ.'
-                          : 'Không tìm thấy người dùng hoặc nhà hàng đang theo dõi khớp tên.'}
+                          ? LABELS.UI.CREATE_POST.NO_FOLLOWING
+                          : LABELS.UI.CREATE_POST.NO_MATCH}
                       </div>
                     );
                   }
@@ -361,7 +361,7 @@ export const CreatePostModal = ({ isOpen, onClose, onCreated }: CreatePostModalP
                         {m.type === 'user' ? (
                           <Avatar src={m.avatar || undefined} name={m.name} size={28} />
                         ) : (
-                          <div className="w-7 h-7 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                          <div className="w-7 h-7 rounded-full bg-primary/10 text-primary-ink flex items-center justify-center shrink-0">
                             <Store size={14} />
                           </div>
                         )}
@@ -373,10 +373,10 @@ export const CreatePostModal = ({ isOpen, onClose, onCreated }: CreatePostModalP
                         className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
                           m.type === 'user'
                             ? 'bg-blue-50 text-blue-600 dark:bg-blue-950/40 dark:text-blue-300'
-                            : 'bg-amber-50 text-amber-600 dark:bg-amber-950/40 dark:text-amber-300'
+                            : 'bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300'
                         }`}
                       >
-                        {m.type === 'user' ? 'Người dùng' : 'Nhà hàng'}
+                        {m.type === 'user' ? LABELS.UI.CREATE_POST.USER : LABELS.UI.CREATE_POST.RESTAURANT}
                       </span>
                     </button>
                   ));
@@ -421,7 +421,7 @@ export const CreatePostModal = ({ isOpen, onClose, onCreated }: CreatePostModalP
           <div>
             <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2 flex items-center gap-1.5">
               <ImageIcon size={14} />
-              Ảnh bài đăng
+              {LABELS.UI.CREATE_POST.IMAGES}
             </label>
             <PostImageUploader
               images={images}
@@ -452,7 +452,7 @@ export const CreatePostModal = ({ isOpen, onClose, onCreated }: CreatePostModalP
                   <Input
                     variant="none"
                     className="form-input w-full bg-none cursor-pointer"
-                    placeholder="-- Tìm kiếm hoặc chọn quán --"
+                    placeholder={LABELS.UI.CREATE_POST.RESTAURANT_PLACEHOLDER}
                     value={restaurantSearch}
                     onChange={(e) => {
                       setRestaurantSearch((e.target as HTMLInputElement).value);
@@ -475,7 +475,7 @@ export const CreatePostModal = ({ isOpen, onClose, onCreated }: CreatePostModalP
                           setShowRestaurantDropdown(false);
                         }}
                       >
-                        -- Không liên kết --
+                        {LABELS.UI.CREATE_POST.NOT_LINKED}
                       </Button>
                       {restaurants
                         .filter(r => r.name.toLowerCase().includes(restaurantSearch.toLowerCase()))
@@ -498,7 +498,7 @@ export const CreatePostModal = ({ isOpen, onClose, onCreated }: CreatePostModalP
                           </Button>
                       ))}
                       {restaurants.filter(r => r.name.toLowerCase().includes(restaurantSearch.toLowerCase())).length === 0 && (
-                        <div className="px-4 py-2 text-sm text-gray-400 italic">Không tìm thấy quán nào đã theo dõi</div>
+                        <div className="px-4 py-2 text-sm text-gray-400 italic">{LABELS.UI.CREATE_POST.NO_FOLLOWED_RESTAURANT}</div>
                       )}
                     </div>
                   )}
@@ -516,7 +516,7 @@ export const CreatePostModal = ({ isOpen, onClose, onCreated }: CreatePostModalP
                   selectedFoodId={selectedFoodId}
                   onSelectFood={(id, name) => setSelectedFoodId(id)}
                   disabled={loading || !selectedRestaurantId}
-                  placeholder={!selectedRestaurantId ? "Vui lòng chọn quán trước" : "-- Tìm kiếm món ăn --"}
+                  placeholder={!selectedRestaurantId ? LABELS.UI.CREATE_POST.CHOOSE_RESTAURANT_FIRST : LABELS.UI.CREATE_POST.FOOD_PLACEHOLDER}
                 />
               </div>
             </div>

@@ -7,7 +7,7 @@
 
 import { useState } from 'react';
 import { toast } from '@/store/useToastStore';
-import { CUSTOMER_QUESTIONS, RESTAURANT_QUESTIONS } from '@/configs/onboarding.config';
+import { getCustomerQuestions, getRestaurantQuestions } from '@/configs/onboarding.config';
 import { LABELS } from '@/constants/labels';
 import { isValidOpeningHours } from '@/utils/helpers';
 import { User, UserRole } from '@/types/user';
@@ -69,7 +69,7 @@ export function useOnboardingActions({ user, onComplete }: UseOnboardingActionsP
     }
   ]);
 
-  const questions = isRestaurant ? RESTAURANT_QUESTIONS : CUSTOMER_QUESTIONS;
+  const questions = isRestaurant ? getRestaurantQuestions() : getCustomerQuestions();
   const totalSteps = isRestaurant ? questions.length + 1 : questions.length;
   const isBranchStep = isRestaurant && step === questions.length;
   const currentQuestion = !isBranchStep ? questions[step] : null;

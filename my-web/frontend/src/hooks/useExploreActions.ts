@@ -17,6 +17,7 @@ import { useDebounce } from '@/hooks/useDebounce';
 import { LIMITS } from '@/constants/limits.constant';
 import { useAuthStore } from '@/store/useAuthStore';
 
+import { LABELS } from '@/constants/labels';
 export type ExploreViewType = 'all' | 'foods' | 'restaurants';
 
 function parseRestaurantsPayload(raw: unknown): { restaurants: Restaurant[]; total: number } {
@@ -84,25 +85,25 @@ export const useExploreActions = () => {
   const personalizationInfo = useMemo<PersonalizationInfo>(() => {
     if (isVegetarianUser) {
       return {
-        title: 'Món Chay & Thanh Đạm Dành Riêng Cho Bạn',
-        badge: '🥗 Cá nhân hóa: Gu Ăn Chay',
-        description: 'Tự động hiển thị các món chay, salad và thực đơn thanh tịnh từ cơ sở dữ liệu dựa trên hồ sơ của bạn.',
+        title: LABELS.UI.USE_EXPLORE.VEG_TITLE,
+        badge: LABELS.UI.USE_EXPLORE.VEG_BADGE,
+        description: LABELS.UI.USE_EXPLORE.VEG_DESC,
         isPersonalized: true,
       };
     }
     if (isSpicyUser) {
       return {
-        title: 'Món Cay Nồng Đậm Vị Dành Riêng Cho Bạn',
-        badge: '🌶️ Cá nhân hóa: Gu Đồ Cay',
-        description: 'Tự động hiển thị các món cay nóng, đậm đà chuẩn vị từ cơ sở dữ liệu dựa trên sở thích của bạn.',
+        title: LABELS.UI.USE_EXPLORE.SPICY_TITLE,
+        badge: LABELS.UI.USE_EXPLORE.SPICY_BADGE,
+        description: LABELS.UI.USE_EXPLORE.SPICY_DESC,
         isPersonalized: true,
       };
     }
     if (isMuscleGain) {
       return {
-        title: 'Món Giàu Protein & Tăng Cơ Dành Riêng Cho Bạn',
-        badge: '💪 Cá nhân hóa: Mục tiêu Tăng cơ',
-        description: 'Tự động lọc các món giàu đạm (bò, gà, trứng, hải sản) hỗ trợ tối ưu mục tiêu dinh dưỡng của bạn.',
+        title: LABELS.UI.USE_EXPLORE.PROTEIN_TITLE,
+        badge: LABELS.UI.USE_EXPLORE.PROTEIN_BADGE,
+        description: LABELS.UI.USE_EXPLORE.PROTEIN_DESC,
         isPersonalized: true,
       };
     }
@@ -110,26 +111,26 @@ export const useExploreActions = () => {
       const cLower = userPrefs.cuisine.toLowerCase();
       const displayCuisine =
         cLower === 'western'
-          ? 'Âu - Mỹ (Western)'
+          ? LABELS.UI.USE_EXPLORE.CUISINE_WESTERN
           : cLower === 'korean'
-            ? 'Hàn Quốc'
+            ? LABELS.UI.USE_EXPLORE.CUISINE_KOREAN
             : cLower === 'japanese'
-              ? 'Nhật Bản'
+              ? LABELS.UI.USE_EXPLORE.CUISINE_JAPANESE
               : cLower === 'vietnamese'
-                ? 'Món Việt'
+                ? LABELS.UI.USE_EXPLORE.CUISINE_VIETNAMESE
                 : userPrefs.cuisine;
 
       return {
-        title: `Món Ngon Dành Riêng Cho Bạn (${displayCuisine})`,
-        badge: `✨ Cá nhân hóa: Gu ${displayCuisine}`,
-        description: `Tự động hiển thị các món ăn khớp với gu ẩm thực "${displayCuisine}" của bạn.`,
+        title: LABELS.UI.USE_EXPLORE.CUISINE_TITLE(displayCuisine),
+        badge: LABELS.UI.USE_EXPLORE.CUISINE_BADGE(displayCuisine),
+        description: LABELS.UI.USE_EXPLORE.CUISINE_DESC(displayCuisine),
         isPersonalized: true,
       };
     }
     return {
-      title: 'Món Ngon Tinh Chọn',
-      badge: '⭐ Tuyển chọn chất lượng cao',
-      description: 'Chỉ hiển thị các món có hình ảnh thực tế, chuẩn chất lượng & hương vị được cộng đồng yêu thích.',
+      title: LABELS.UI.USE_EXPLORE.CURATED_TITLE,
+      badge: LABELS.UI.USE_EXPLORE.CURATED_BADGE,
+      description: LABELS.UI.USE_EXPLORE.CURATED_DESC,
       isPersonalized: false,
     };
   }, [isVegetarianUser, isSpicyUser, isMuscleGain, userPrefs]);

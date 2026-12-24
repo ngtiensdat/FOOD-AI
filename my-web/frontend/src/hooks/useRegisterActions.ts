@@ -9,7 +9,7 @@ import { useState, useMemo } from 'react';
 import { authService } from '@/services/auth.service';
 import { LABELS } from '@/constants/labels';
 import { toast } from '@/store/useToastStore';
-import { registerSchema } from '@/schemas/auth.schema';
+import { getRegisterSchema } from '@/schemas/auth.schema';
 import { UserRole } from '@/types/user';
 
 interface ApiError {
@@ -32,7 +32,7 @@ export const useRegisterActions = () => {
   const [apiErrorMsg, setApiErrorMsg] = useState<string | null>(null);
 
   const errors = useMemo(() => {
-    const result = registerSchema.safeParse({
+    const result = getRegisterSchema().safeParse({
       name,
       email,
       password,
@@ -64,7 +64,7 @@ export const useRegisterActions = () => {
     setShowAllErrors(true);
     setApiErrorMsg(null);
 
-    const result = registerSchema.safeParse({
+    const result = getRegisterSchema().safeParse({
       name,
       email,
       password,

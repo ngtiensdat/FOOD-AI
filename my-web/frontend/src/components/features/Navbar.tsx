@@ -19,7 +19,7 @@ import { UserDropdown } from './UserDropdown';
 import { ChatCenter } from './chat/ChatCenter';
 import { chatService } from '@/services/chat.service';
 import { SafeImage } from '@/components/base/SafeImage';
-import { LABELS } from '@/constants/labels';
+import { LABELS, getDateLocale } from '@/constants/labels';
 import { FeatureSearchModal } from './FeatureSearchModal';
 
 interface NavbarProps {
@@ -168,7 +168,7 @@ export const Navbar = ({ activeTab, setActiveTab }: NavbarProps) => {
     switch (notif.type) {
       case 'LIKE':
         return (
-          <div className={`${fallbackClasses} text-rose-500 bg-rose-50 dark:bg-rose-950/20`} style={{ width: size, height: size }}>
+          <div className={`${fallbackClasses} text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/20`} style={{ width: size, height: size }}>
             <Heart size={size * 0.5} className="fill-current" />
           </div>
         );
@@ -181,7 +181,7 @@ export const Navbar = ({ activeTab, setActiveTab }: NavbarProps) => {
         );
       case 'SHARE':
         return (
-          <div className={`${fallbackClasses} text-amber-500 bg-amber-50 dark:bg-amber-950/20`} style={{ width: size, height: size }}>
+          <div className={`${fallbackClasses} text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/20`} style={{ width: size, height: size }}>
             <Forward size={size * 0.5} />
           </div>
         );
@@ -199,7 +199,7 @@ export const Navbar = ({ activeTab, setActiveTab }: NavbarProps) => {
         );
       default:
         return (
-          <div className={`${fallbackClasses} text-primary bg-primary/5`} style={{ width: size, height: size }}>
+          <div className={`${fallbackClasses} text-primary-ink bg-primary/5`} style={{ width: size, height: size }}>
             <Bell size={size * 0.5} />
           </div>
         );
@@ -294,7 +294,7 @@ export const Navbar = ({ activeTab, setActiveTab }: NavbarProps) => {
                 }}
                 className={`h-full px-6 flex items-center justify-center border-b-4 transition-all ${
                   isActive
-                    ? 'text-primary border-primary font-black scale-105'
+                    ? 'text-primary-ink border-primary font-black scale-105'
                     : 'text-gray-400 border-transparent hover:text-gray-600 dark:hover:text-slate-300'
                 }`}
               >
@@ -317,7 +317,7 @@ export const Navbar = ({ activeTab, setActiveTab }: NavbarProps) => {
           aria-label={LABELS.NAV.SEARCH}
           title={LABELS.NAV.SEARCH_TOOLTIP}
         >
-          <Search size={15} className="text-gray-400 dark:text-slate-500 group-hover:text-primary transition-colors shrink-0" />
+          <Search size={15} className="text-gray-400 dark:text-slate-400 group-hover:text-primary-ink transition-colors shrink-0" />
           <span className="truncate flex-1 text-left select-none text-[12px]">{LABELS.NAV.SEARCH_PLACEHOLDER}</span>
         </button>
 
@@ -325,7 +325,7 @@ export const Navbar = ({ activeTab, setActiveTab }: NavbarProps) => {
         <button
           type="button"
           onClick={() => setShowFeatureSearch(true)}
-          className="sm:hidden p-2 text-gray-500 hover:text-primary dark:text-slate-400 dark:hover:text-primary rounded-xl hover:bg-gray-100/60 dark:hover:bg-slate-900/60 transition-colors cursor-pointer"
+          className="sm:hidden p-2 text-gray-500 hover:text-primary-ink dark:text-slate-400 dark:hover:text-primary-ink rounded-xl hover:bg-gray-100/60 dark:hover:bg-slate-900/60 transition-colors cursor-pointer"
           aria-label={LABELS.NAV.SEARCH}
           title={LABELS.NAV.SEARCH_TOOLTIP}
         >
@@ -340,7 +340,7 @@ export const Navbar = ({ activeTab, setActiveTab }: NavbarProps) => {
             <div className="relative">
               <Button
                 onClick={() => setShowChatCenter(!showChatCenter)}
-                className="p-2 text-gray-500 hover:text-primary dark:text-slate-400 dark:hover:text-primary rounded-xl hover:bg-gray-50/50 dark:hover:bg-slate-900/50 transition-colors relative focus:outline-none cursor-pointer"
+                className="p-2 text-gray-500 hover:text-primary-ink dark:text-slate-400 dark:hover:text-primary-ink rounded-xl hover:bg-gray-50/50 dark:hover:bg-slate-900/50 transition-colors relative focus:outline-none cursor-pointer"
                 aria-label="Direct Messages"
                 variant="none"
                 size="none"
@@ -358,7 +358,7 @@ export const Navbar = ({ activeTab, setActiveTab }: NavbarProps) => {
             <div className="relative">
               <Button
                 onClick={() => setShowNotifications(!showNotifications)}
-                className="p-2 text-gray-500 hover:text-primary dark:text-slate-400 dark:hover:text-primary rounded-xl hover:bg-gray-50/50 dark:hover:bg-slate-900/50 transition-colors relative focus:outline-none cursor-pointer"
+                className="p-2 text-gray-500 hover:text-primary-ink dark:text-slate-400 dark:hover:text-primary-ink rounded-xl hover:bg-gray-50/50 dark:hover:bg-slate-900/50 transition-colors relative focus:outline-none cursor-pointer"
                 aria-label={LABELS.NAV.NOTIFICATIONS.TITLE}
                 variant="none"
                 size="none"
@@ -377,10 +377,10 @@ export const Navbar = ({ activeTab, setActiveTab }: NavbarProps) => {
                   <div className="absolute right-0 mt-2 w-80 md:w-96 bg-white dark:bg-slate-950 border border-gray-100 dark:border-slate-900 rounded-2xl shadow-xl z-50 p-4 space-y-3">
                     <div className="flex items-center justify-between border-b border-gray-50 dark:border-slate-900 pb-2">
                       <span className="font-extrabold text-sm text-gray-900 dark:text-white">{LABELS.NAV.NOTIFICATIONS.TITLE}</span>
-                      <div className="flex gap-2 text-[10px] font-bold text-primary">
+                      <div className="flex gap-2 text-[10px] font-bold text-primary-ink">
                         <Button onClick={handleMarkAllAsRead} className="hover:underline" variant="none" size="none">{LABELS.NAV.NOTIFICATIONS.MARK_ALL_READ}</Button>
                         <span className="text-gray-300">|</span>
-                        <Button onClick={handleClearAll} className="hover:underline text-rose-500" variant="none" size="none">{LABELS.NAV.NOTIFICATIONS.CLEAR_ALL}</Button>
+                        <Button onClick={handleClearAll} className="hover:underline text-rose-600 dark:text-rose-400" variant="none" size="none">{LABELS.NAV.NOTIFICATIONS.CLEAR_ALL}</Button>
                       </div>
                     </div>
 
@@ -408,7 +408,7 @@ export const Navbar = ({ activeTab, setActiveTab }: NavbarProps) => {
                               <div className="flex justify-between items-start gap-2 mb-1">
                                 <span className="font-black text-xs truncate block pr-2">{notif.title}</span>
                                 <span className="text-[9px] text-gray-400 font-bold shrink-0">
-                                  {new Date(notif.createdAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}
+                                  {new Date(notif.createdAt).toLocaleTimeString(getDateLocale(), { hour: '2-digit', minute: '2-digit' })}
                                 </span>
                               </div>
                               <p className="leading-relaxed font-bold truncate block">{notif.content}</p>
@@ -438,7 +438,7 @@ export const Navbar = ({ activeTab, setActiveTab }: NavbarProps) => {
               <ChevronDown 
                 size={16} 
                 className={`text-gray-500 dark:text-slate-400 transition-transform duration-300 ${
-                  showMenu ? 'rotate-180 text-primary' : ''
+                  showMenu ? 'rotate-180 text-primary-ink' : ''
                 }`} 
               />
             </Button>
@@ -485,7 +485,7 @@ export const Navbar = ({ activeTab, setActiveTab }: NavbarProps) => {
     {/* Thanh điều hướng chân trang trên thiết bị di động (Mobile Bottom Navigation) */}
     {!isManagementPage && (
       <nav
-        aria-label="Thanh điều hướng di động"
+        aria-label={LABELS.UI.NAVBAR.MOBILE_NAV}
         className="block md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-slate-950/95 backdrop-blur-lg border-t border-gray-100 dark:border-slate-900 py-1.5 px-2 safe-area-bottom shadow-lg"
       >
         <div className="flex items-center justify-around">
@@ -500,7 +500,7 @@ export const Navbar = ({ activeTab, setActiveTab }: NavbarProps) => {
             }}
             className={`flex flex-col items-center justify-center py-1 px-3 min-w-[56px] rounded-xl transition-all ${
               currentActive === 'home'
-                ? 'text-primary font-bold'
+                ? 'text-primary-ink font-bold'
                 : 'text-gray-400 dark:text-slate-400 hover:text-gray-600'
             }`}
           >
@@ -512,7 +512,7 @@ export const Navbar = ({ activeTab, setActiveTab }: NavbarProps) => {
             href="/explore"
             className={`flex flex-col items-center justify-center py-1 px-3 min-w-[56px] rounded-xl transition-all ${
               currentActive === 'explore'
-                ? 'text-primary font-bold'
+                ? 'text-primary-ink font-bold'
                 : 'text-gray-400 dark:text-slate-400 hover:text-gray-600'
             }`}
           >
@@ -531,7 +531,7 @@ export const Navbar = ({ activeTab, setActiveTab }: NavbarProps) => {
             }}
             className={`flex flex-col items-center justify-center py-1 px-3 min-w-[56px] rounded-xl transition-all ${
               currentActive === 'offers'
-                ? 'text-primary font-bold'
+                ? 'text-primary-ink font-bold'
                 : 'text-gray-400 dark:text-slate-400 hover:text-gray-600'
             }`}
           >
@@ -543,7 +543,7 @@ export const Navbar = ({ activeTab, setActiveTab }: NavbarProps) => {
             href="/forum"
             className={`flex flex-col items-center justify-center py-1 px-3 min-w-[56px] rounded-xl transition-all ${
               currentActive === 'forum'
-                ? 'text-primary font-bold'
+                ? 'text-primary-ink font-bold'
                 : 'text-gray-400 dark:text-slate-400 hover:text-gray-600'
             }`}
           >
@@ -555,7 +555,7 @@ export const Navbar = ({ activeTab, setActiveTab }: NavbarProps) => {
             href={user ? (isRestaurant ? '/restaurant-admin' : isAdmin ? '/admin' : '/dashboard') : '/login'}
             className={`flex flex-col items-center justify-center py-1 px-3 min-w-[56px] rounded-xl transition-all ${
               ['dashboard', 'profile', 'restaurant-admin', 'admin'].includes(currentActive)
-                ? 'text-primary font-bold'
+                ? 'text-primary-ink font-bold'
                 : 'text-gray-400 dark:text-slate-400 hover:text-gray-600'
             }`}
           >
@@ -591,7 +591,7 @@ export const Navbar = ({ activeTab, setActiveTab }: NavbarProps) => {
           >
             {/* Top category label & close button */}
             <div className="flex justify-between items-center border-b border-gray-50 dark:border-slate-900 pb-3">
-              <span className="text-[10px] font-black tracking-widest text-primary uppercase bg-primary/5 dark:bg-primary/10 px-3 py-1 rounded-full">
+              <span className="text-[10px] font-black tracking-widest text-primary-ink uppercase bg-primary/5 dark:bg-primary/10 px-3 py-1 rounded-full">
                 {LABELS.NAV.NOTIFICATIONS.TYPES[activeNotification.type as keyof typeof LABELS.NAV.NOTIFICATIONS.TYPES] || LABELS.NAV.NOTIFICATIONS.TYPES.DEFAULT}
               </span>
               <Button 
@@ -616,18 +616,18 @@ export const Navbar = ({ activeTab, setActiveTab }: NavbarProps) => {
                     className="rounded-full object-cover"
                   />
                 ) : (
-                  <div className="w-full h-full rounded-full bg-primary/5 flex items-center justify-center text-primary">
+                  <div className="w-full h-full rounded-full bg-primary/5 flex items-center justify-center text-primary-ink">
                     {activeNotification.type === 'LIKE' && <Heart size={36} className="fill-current text-rose-500" />}
                     {(activeNotification.type === 'COMMENT' || activeNotification.type === 'REPLY') && <MessageSquare size={36} className="text-blue-500" />}
-                    {activeNotification.type === 'SHARE' && <Forward size={36} className="text-amber-500" />}
+                    {activeNotification.type === 'SHARE' && <Forward size={36} className="text-amber-700 dark:text-amber-400" />}
                     {activeNotification.type === 'LEVEL_UP' && <Trophy size={36} className="text-yellow-500" />}
                     {activeNotification.type === 'PROFILE_UPDATE' && <User size={36} className="text-gray-500" />}
-                    {(!activeNotification.senderAvatar && ['SYSTEM', 'WARNING', 'PROMOTION', 'MODERATION_REMOVE', 'MODERATION_RESOLVE', 'MODERATION_DISMISS'].includes(activeNotification.type)) && <Bell size={36} className="text-primary" />}
+                    {(!activeNotification.senderAvatar && ['SYSTEM', 'WARNING', 'PROMOTION', 'MODERATION_REMOVE', 'MODERATION_RESOLVE', 'MODERATION_DISMISS'].includes(activeNotification.type)) && <Bell size={36} className="text-primary-ink" />}
                   </div>
                 )}
               </div>
               <span className="text-[10px] text-gray-400 font-bold mt-2">
-                {LABELS.NAV.NOTIFICATIONS.SENT_AT(new Date(activeNotification.createdAt).toLocaleString(typeof window !== 'undefined' && localStorage.getItem('lang') === 'en' ? 'en-US' : 'vi-VN'))}
+                {LABELS.NAV.NOTIFICATIONS.SENT_AT(new Date(activeNotification.createdAt).toLocaleString(getDateLocale()))}
               </span>
             </div>
 

@@ -74,7 +74,7 @@ export const AdminMerchantApprovalTable = ({
               <div className="space-y-1 text-left">
                 <p className="font-semibold text-gray-600 dark:text-slate-400 truncate">{item.email}</p>
                 {!!item.legalDocs && (
-                  <p className="text-[10px] text-gray-400 dark:text-slate-500 truncate" title={item.legalDocs}>
+                  <p className="text-[10px] text-gray-400 dark:text-slate-400 truncate" title={item.legalDocs}>
                     {LABELS.ADMIN.LEGAL_DOCS(item.legalDocs)}
                   </p>
                 )}

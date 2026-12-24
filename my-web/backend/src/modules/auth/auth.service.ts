@@ -34,6 +34,7 @@ import { PrismaService } from '../../database/prisma.service';
 import { RedisService } from '../../common/redis/redis.service';
 import { MailService } from '../mail/mail.service';
 import * as crypto from 'crypto';
+import { t } from '../../common/i18n/i18n.context';
 
 @Injectable()
 export class AuthService {
@@ -185,25 +186,35 @@ export class AuthService {
     }
 
     if (user.isEmailVerified) {
-      throw new BadRequestException('Email đã được xác thực trước đó.');
+      throw new BadRequestException(
+        t('ERRORS.EMAIL_ALREADY_VERIFIED', 'Email đã được xác thực trước đó.'),
+      );
     }
 
     if (!user.verificationOtpHash || !user.verificationOtpExpiresAt) {
       throw new BadRequestException(
-        'Không tìm thấy yêu cầu xác thực hoặc mã OTP đã hết hạn.',
+        t(
+          'ERRORS.VERIFY_REQUEST_NOT_FOUND',
+          'Không tìm thấy yêu cầu xác thực hoặc mã OTP đã hết hạn.',
+        ),
       );
     }
 
     const now = new Date();
     if (now > user.verificationOtpExpiresAt) {
       throw new BadRequestException(
-        'Mã xác thực OTP đã hết hạn. Vui lòng yêu cầu gửi lại.',
+        t(
+          'ERRORS.OTP_EXPIRED',
+          'Mã xác thực OTP đã hết hạn. Vui lòng yêu cầu gửi lại.',
+        ),
       );
     }
 
     const inputHash = crypto.createHash('sha256').update(otp).digest('hex');
     if (inputHash !== user.verificationOtpHash) {
-      throw new BadRequestException('Mã xác thực OTP không chính xác.');
+      throw new BadRequestException(
+        t('ERRORS.OTP_INCORRECT', 'Mã xác thực OTP không chính xác.'),
+      );
     }
 
     // Cập nhật trạng thái xác thực và xóa OTP
@@ -232,7 +243,9 @@ export class AuthService {
     }
 
     if (user.isEmailVerified) {
-      throw new BadRequestException('Email đã được xác thực trước đó.');
+      throw new BadRequestException(
+        t('ERRORS.EMAIL_ALREADY_VERIFIED', 'Email đã được xác thực trước đó.'),
+      );
     }
 
     const now = new Date();
@@ -241,7 +254,11 @@ export class AuthService {
       if (diff < 60000) {
         const remaining = Math.ceil((60000 - diff) / 1000);
         throw new BadRequestException(
-          `Vui lòng đợi ${remaining} giây trước khi yêu cầu gửi lại mã.`,
+          t(
+            'ERRORS.OTP_RESEND_WAIT',
+            `Vui lòng đợi ${remaining} giây trước khi yêu cầu gửi lại mã.`,
+            String(remaining),
+          ),
         );
       }
     }
@@ -262,7 +279,9 @@ export class AuthService {
       otp,
     );
 
-    return { message: 'Đã gửi lại mã xác thực OTP mới.' };
+    return {
+      message: t('ERRORS.OTP_RESENT', 'Đã gửi lại mã xác thực OTP mới.'),
+    };
   }
 
   async forgotPassword(email: string) {
@@ -299,7 +318,10 @@ export class AuthService {
     );
 
     return {
-      message: 'Mã OTP khôi phục mật khẩu đã được gửi đến email của bạn.',
+      message: t(
+        'ERRORS.RESET_OTP_SENT',
+        'Mã OTP khôi phục mật khẩu đã được gửi đến email của bạn.',
+      ),
     };
   }
 
@@ -311,19 +333,27 @@ export class AuthService {
 
     if (!user.resetOtpHash || !user.resetOtpExpiresAt) {
       throw new BadRequestException(
-        'Yêu cầu khôi phục mật khẩu không hợp lệ hoặc đã hết hạn.',
+        t(
+          'ERRORS.RESET_REQUEST_INVALID',
+          'Yêu cầu khôi phục mật khẩu không hợp lệ hoặc đã hết hạn.',
+        ),
       );
     }
 
     const now = new Date();
     if (now > user.resetOtpExpiresAt) {
-      throw new BadRequestException('Mã khôi phục mật khẩu OTP đã hết hạn.');
+      throw new BadRequestException(
+        t('ERRORS.RESET_OTP_EXPIRED', 'Mã khôi phục mật khẩu OTP đã hết hạn.'),
+      );
     }
 
     const inputHash = crypto.createHash('sha256').update(otp).digest('hex');
     if (inputHash !== user.resetOtpHash) {
       throw new BadRequestException(
-        'Mã OTP khôi phục mật khẩu không chính xác.',
+        t(
+          'ERRORS.RESET_OTP_INCORRECT',
+          'Mã OTP khôi phục mật khẩu không chính xác.',
+        ),
       );
     }
 

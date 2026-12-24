@@ -13,7 +13,7 @@ import { authService } from '@/services/auth.service';
 import { toast } from '@/store/useToastStore';
 import { useAuth } from '@/hooks/useAuth';
 import { LABELS } from '@/constants/labels';
-import { verifyEmailSchema } from '@/schemas/auth.schema';
+import { getVerifyEmailSchema } from '@/schemas/auth.schema';
 
 function VerifyEmailForm() {
   const router = useRouter();
@@ -91,7 +91,7 @@ function VerifyEmailForm() {
     setError(null);
     const otpCode = otp.join('');
 
-    const validation = verifyEmailSchema.safeParse({ email, otp: otpCode });
+    const validation = getVerifyEmailSchema().safeParse({ email, otp: otpCode });
     if (!validation.success) {
       setError(validation.error.issues[0].message);
       return;
@@ -149,7 +149,7 @@ function VerifyEmailForm() {
           animate={{ opacity: 1, scale: 1 }}
           className="text-center py-6 space-y-6"
         >
-          <div className="w-20 h-20 bg-green-50 rounded-full flex items-center justify-center text-green-500 mx-auto">
+          <div className="w-20 h-20 bg-green-50 rounded-full flex items-center justify-center text-green-700 dark:text-emerald-400 mx-auto">
             <CheckCircle2 className="w-12 h-12" />
           </div>
           <div className="space-y-3">
@@ -169,7 +169,7 @@ function VerifyEmailForm() {
       ) : (
         <>
           <div className="text-center mb-8">
-            <div className="w-16 h-16 bg-orange-50 dark:bg-orange-500/10 rounded-2xl flex items-center justify-center text-primary mx-auto mb-4">
+            <div className="w-16 h-16 bg-orange-50 dark:bg-orange-500/10 rounded-2xl flex items-center justify-center text-primary-ink mx-auto mb-4">
               <Mail className="w-8 h-8" />
             </div>
             <h1 className="text-h2 text-gray-900 mb-2">{LABELS.AUTH.VERIFY_EMAIL_TITLE}</h1>
@@ -198,7 +198,7 @@ function VerifyEmailForm() {
                   onChange={(e) => handleOtpChange(idx, e.target.value)}
                   onKeyDown={(e) => handleKeyDown(idx, e as React.KeyboardEvent<HTMLInputElement>)}
                   onPaste={idx === 0 ? (e) => handlePaste(e as React.ClipboardEvent<HTMLInputElement>) : undefined}
-                  className="w-12 h-14 md:w-14 md:h-16 text-center text-2xl font-extrabold text-gray-900 border-2 border-gray-150 rounded-2xl bg-gray-50 focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all outline-none"
+                  className="w-12 h-14 md:w-14 md:h-16 text-center text-2xl font-extrabold text-gray-900 border-2 border-gray-200 rounded-2xl bg-gray-50 focus:bg-white focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all outline-none"
                   disabled={isLoading || !!success}
                 />
               ))}
@@ -220,7 +220,7 @@ function VerifyEmailForm() {
               className={`font-bold transition-colors ${
                 resendCooldown > 0
                   ? 'text-gray-400 cursor-not-allowed'
-                  : 'text-primary hover:underline cursor-pointer'
+                  : 'text-primary-ink hover:underline cursor-pointer'
               }`}
             >
               {resendCooldown > 0 ? LABELS.AUTH.RESEND_OTP_COOLDOWN(resendCooldown) : LABELS.AUTH.RESEND_OTP_BTN}
@@ -235,7 +235,7 @@ function VerifyEmailForm() {
 export default function VerifyEmailPage() {
   return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center p-6 relative">
-      <Link href="/register" className="absolute top-8 left-8 flex items-center gap-2 text-gray-500 hover:text-primary font-bold transition-all text-small">
+      <Link href="/register" className="absolute top-8 left-8 flex items-center gap-2 text-gray-500 hover:text-primary-ink font-bold transition-all text-small">
         <ArrowLeft size={20} /> {LABELS.COMMON.BACK}
       </Link>
 
@@ -254,7 +254,7 @@ export default function VerifyEmailPage() {
         </div>
 
         <Suspense fallback={
-          <div className="bg-white p-8 rounded-3xl shadow-2xl border border-gray-100 text-center py-20 text-gray-500">
+          <div className="bg-gray-100 p-8 rounded-3xl shadow-2xl border border-gray-100 text-center py-20 text-gray-500">
             {LABELS.AUTH.LOADING_VERIFY}
           </div>
         }>

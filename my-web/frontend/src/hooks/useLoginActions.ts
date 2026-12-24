@@ -11,7 +11,7 @@ import { authService } from '@/services/auth.service';
 import { useAuthStore } from '@/store/useAuthStore';
 import { LABELS } from '@/constants/labels';
 import { toast } from '@/store/useToastStore';
-import { loginSchema } from '@/schemas/auth.schema';
+import { getLoginSchema } from '@/schemas/auth.schema';
 
 interface ApiError {
   message?: string;
@@ -28,7 +28,7 @@ export const useLoginActions = () => {
   const [isLoading, setIsLoading] = useState(false);
 
   const validate = useCallback((currentEmail = email, currentPassword = password, forceCheckAll = false) => {
-    const result = loginSchema.safeParse({ email: currentEmail, password: currentPassword });
+    const result = getLoginSchema().safeParse({ email: currentEmail, password: currentPassword });
     const newErrors: Record<string, string> = {};
     if (!result.success) {
       result.error.issues.forEach((issue) => {

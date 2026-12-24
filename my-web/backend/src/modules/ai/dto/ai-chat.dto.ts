@@ -11,10 +11,14 @@ import {
   IsBoolean,
   MaxLength,
 } from 'class-validator';
+import { t } from '../../../common/i18n/i18n.context';
 
 export class AiChatDto {
   @IsString()
-  @MaxLength(1000, { message: 'Tin nhắn quá dài (tối đa 1000 ký tự)' })
+  @MaxLength(1000, {
+    message: () =>
+      t('ERRORS.CHAT_MESSAGE_TOO_LONG', 'Tin nhắn quá dài (tối đa 1000 ký tự)'),
+  })
   message: string;
 
   @IsOptional()

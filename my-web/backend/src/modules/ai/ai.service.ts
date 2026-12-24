@@ -90,6 +90,7 @@ import { WeatherService, WeatherData } from './services/weather.service';
 import { SlotExtractorService } from './services/slot-extractor.service';
 import { VectorSyncService } from './services/vector-sync.service';
 import { ChatResponseCacheService } from './services/chat-response-cache.service';
+import { getLang, t } from '../../common/i18n/i18n.context';
 
 @Injectable()
 export class AiService implements OnModuleInit {
@@ -238,7 +239,7 @@ export class AiService implements OnModuleInit {
     });
     if (!user) {
       const notFoundRes = {
-        reply: 'Người dùng không tồn tại.',
+        reply: t('ERRORS.USER_NOT_EXIST', 'Người dùng không tồn tại.'),
         suggestions: [],
       };
       streamCallbacks?.onToken(notFoundRes.reply);
@@ -304,11 +305,15 @@ export class AiService implements OnModuleInit {
 
     let localReply = '';
     if (greetings.includes(lowercaseMsg)) {
-      localReply =
-        'Xin chào! Tôi là AI tư vấn ẩm thực của bạn. Hôm nay tôi có thể giúp gì cho bạn? Bạn muốn tìm món ăn ngon hay quán ăn lân cận?';
+      localReply = t(
+        'AI.LOCAL_GREETING',
+        'Xin chào! Tôi là AI tư vấn ẩm thực của bạn. Hôm nay tôi có thể giúp gì cho bạn? Bạn muốn tìm món ăn ngon hay quán ăn lân cận?',
+      );
     } else if (thanks.includes(lowercaseMsg)) {
-      localReply =
-        'Rất sẵn lòng! Chúc bạn có những trải nghiệm ẩm thực ngon miệng và thú vị!';
+      localReply = t(
+        'AI.LOCAL_THANKS',
+        'Rất sẵn lòng! Chúc bạn có những trải nghiệm ẩm thực ngon miệng và thú vị!',
+      );
     }
 
     if (localReply) {
@@ -421,6 +426,7 @@ export class AiService implements OnModuleInit {
               offset,
               currentHour,
               preferences: savedPrefs,
+              lang: getLang(),
             })
           : null;
       const cachedResult = contextHash

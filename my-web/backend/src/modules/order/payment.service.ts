@@ -14,6 +14,7 @@ import { PrismaService } from '../../database/prisma.service';
 import { PaymentLinkDto } from './dto/create-order.dto';
 import { CheckoutSnapshot, OrderService } from './order.service';
 import { PayosService } from './payos.service';
+import { t } from '../../common/i18n/i18n.context';
 
 type Link = {
   paymentLinkId: string;
@@ -56,7 +57,12 @@ export class PaymentService implements OnModuleInit, OnModuleDestroy {
     if (!row || row.userId !== user.id || row.status === 'CANCELLED')
       return { status: 'CANCELLED' };
     if (!row.link)
-      throw new ConflictException('Đang tạo giao dịch. Vui lòng kiểm tra lại.');
+      throw new ConflictException(
+        t(
+          'ERRORS.PAYMENT_CREATING',
+          'Đang tạo giao dịch. Vui lòng kiểm tra lại.',
+        ),
+      );
     return this.reconcile(row);
   }
 
@@ -69,7 +75,12 @@ export class PaymentService implements OnModuleInit, OnModuleDestroy {
       dto.total <= 0 ||
       dto.total > 2147483647
     ) {
-      throw new BadRequestException('Cần bàn và số tiền thanh toán hợp lệ.');
+      throw new BadRequestException(
+        t(
+          'ERRORS.PAYMENT_TABLE_AMOUNT_REQUIRED',
+          'Cần bàn và số tiền thanh toán hợp lệ.',
+        ),
+      );
     }
     const saved = await this.db.posPayment.findUnique({ where: { requestId } });
     if (saved) {
@@ -78,12 +89,17 @@ export class PaymentService implements OnModuleInit, OnModuleDestroy {
         saved.userId !== user.id ||
         !isDeepStrictEqual(snapshot.dto, JSON.parse(JSON.stringify(dto)))
       ) {
-        throw new ConflictException('Thông tin giao dịch không khớp.');
+        throw new ConflictException(
+          t('ERRORS.PAYMENT_MISMATCH', 'Thông tin giao dịch không khớp.'),
+        );
       }
       if (saved.status === 'CANCELLED') return this.view(saved);
       if (!saved.link)
         throw new ConflictException(
-          'Đang tạo giao dịch. Vui lòng kiểm tra lại.',
+          t(
+            'ERRORS.PAYMENT_CREATING',
+            'Đang tạo giao dịch. Vui lòng kiểm tra lại.',
+          ),
         );
       return this.view(saved);
     }
@@ -108,7 +124,10 @@ export class PaymentService implements OnModuleInit, OnModuleDestroy {
         err.code === 'P2002'
       ) {
         throw new ConflictException(
-          'Bàn đã có giao dịch PayOS đang xử lý. Không thu tiền lần nữa.',
+          t(
+            'ERRORS.TABLE_PAYMENT_PENDING',
+            'Bàn đã có giao dịch PayOS đang xử lý. Không thu tiền lần nữa.',
+          ),
         );
       }
       throw err;
@@ -126,7 +145,12 @@ export class PaymentService implements OnModuleInit, OnModuleDestroy {
         link.amount !== dto.total ||
         !link.qrCode
       ) {
-        throw new BadRequestException('Thông tin liên kết PayOS không khớp.');
+        throw new BadRequestException(
+          t(
+            'ERRORS.PAYOS_LINK_MISMATCH',
+            'Thông tin liên kết PayOS không khớp.',
+          ),
+        );
       }
       const row = await this.db.posPayment.update({
         where: { code, status: 'CREATING' },
@@ -163,7 +187,9 @@ export class PaymentService implements OnModuleInit, OnModuleDestroy {
   async check(code: number, user: User, cancel = false) {
     const row = await this.db.posPayment.findUnique({ where: { code } });
     if (!row || row.userId !== user.id)
-      throw new NotFoundException('Không tìm thấy giao dịch.');
+      throw new NotFoundException(
+        t('ERRORS.PAYMENT_NOT_FOUND', 'Không tìm thấy giao dịch.'),
+      );
     return this.reconcile(row, cancel);
   }
 
@@ -181,7 +207,10 @@ export class PaymentService implements OnModuleInit, OnModuleDestroy {
         info.amount !== row.amount
       ) {
         throw new ConflictException(
-          'Không khớp mã hoặc số tiền giao dịch PayOS.',
+          t(
+            'ERRORS.PAYOS_CODE_AMOUNT_MISMATCH',
+            'Không khớp mã hoặc số tiền giao dịch PayOS.',
+          ),
         );
       }
       if (

@@ -46,7 +46,7 @@ export const AiInsightsSection = React.memo(({ myFoods, restaurantName }: AiInsi
   return (
     <div className="card-premium p-6 space-y-4 bg-gradient-to-br from-primary/5 via-secondary/5 to-transparent border-primary/20">
       <h3 className="text-body font-black text-gray-800 dark:text-white flex items-center gap-2">
-        <Lightbulb className="text-primary" size={20} aria-hidden="true" />
+        <Lightbulb className="text-primary-ink" size={20} aria-hidden="true" />
         {LABELS.ANALYTICS.AI_INSIGHTS}
       </h3>
 

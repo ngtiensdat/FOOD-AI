@@ -45,7 +45,7 @@ export function ChatInputForm({
                 onClick={() => sendDirectMessage(opt.text)}
                 variant="none"
                 size="none"
-                className="px-3 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-orange-100 dark:border-slate-800 hover:border-primary dark:hover:border-primary text-xs font-semibold text-gray-700 dark:text-slate-300 hover:text-primary dark:hover:text-primary transition-all shadow-sm hover:shadow"
+                className="px-3 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-orange-100 dark:border-slate-800 hover:border-primary dark:hover:border-primary text-xs font-semibold text-gray-700 dark:text-slate-300 hover:text-primary-ink dark:hover:text-primary-ink transition-all shadow-sm hover:shadow"
               >
                 {opt.label}
               </Button>

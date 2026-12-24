@@ -12,6 +12,7 @@ import {
   TransferTableDto,
 } from './dto/table.dto';
 import { UserRole, type User } from '@prisma/client';
+import { t } from '../../common/i18n/i18n.context';
 
 @Injectable()
 export class TableService {
@@ -25,17 +26,25 @@ export class TableService {
       });
       if (!restaurant || restaurant.ownerId !== user.id) {
         throw new ForbiddenException(
-          'Bạn không có quyền quản lý bàn ăn của nhà hàng này.',
+          t(
+            'ERRORS.TABLE_RESTAURANT_FORBIDDEN',
+            'Bạn không có quyền quản lý bàn ăn của nhà hàng này.',
+          ),
         );
       }
     } else if (user.role === UserRole.STAFF) {
       if (user.restaurantId !== restaurantId) {
         throw new ForbiddenException(
-          'Bạn không có quyền quản lý bàn ăn của chi nhánh này.',
+          t(
+            'ERRORS.TABLE_BRANCH_FORBIDDEN',
+            'Bạn không có quyền quản lý bàn ăn của chi nhánh này.',
+          ),
         );
       }
     } else if (user.role !== UserRole.ADMIN) {
-      throw new ForbiddenException('Không có quyền thực hiện chức năng này.');
+      throw new ForbiddenException(
+        t('ERRORS.ACTION_FORBIDDEN', 'Không có quyền thực hiện chức năng này.'),
+      );
     }
   }
 
@@ -55,7 +64,12 @@ export class TableService {
       where: { restaurantId: dto.restaurantId, name: dto.name },
     });
     if (existing) {
-      throw new ConflictException('Tên bàn ăn này đã tồn tại ở chi nhánh này');
+      throw new ConflictException(
+        t(
+          'ERRORS.TABLE_NAME_EXISTS',
+          'Tên bàn ăn này đã tồn tại ở chi nhánh này',
+        ),
+      );
     }
 
     return this.prisma.diningTable.create({
@@ -76,7 +90,10 @@ export class TableService {
     const count = dto.toNumber - dto.fromNumber + 1;
     if (count > 100) {
       throw new ConflictException(
-        'Số lượng bàn tạo hàng loạt tối đa là 100 bàn mỗi lần',
+        t(
+          'ERRORS.TABLE_BULK_MAX',
+          'Số lượng bàn tạo hàng loạt tối đa là 100 bàn mỗi lần',
+        ),
       );
     }
     const createdTables: any[] = [];
@@ -111,7 +128,9 @@ export class TableService {
   async updateTable(id: number, dto: UpdateTableDto, user: User) {
     const table = await this.prisma.diningTable.findUnique({ where: { id } });
     if (!table) {
-      throw new NotFoundException('Không tìm thấy bàn ăn');
+      throw new NotFoundException(
+        t('ERRORS.TABLE_NOT_FOUND', 'Không tìm thấy bàn ăn'),
+      );
     }
     await this.checkRestaurantAccess(table.restaurantId, user);
 
@@ -125,7 +144,10 @@ export class TableService {
       });
       if (existing) {
         throw new ConflictException(
-          'Tên bàn ăn này đã tồn tại ở chi nhánh này',
+          t(
+            'ERRORS.TABLE_NAME_EXISTS',
+            'Tên bàn ăn này đã tồn tại ở chi nhánh này',
+          ),
         );
       }
     }
@@ -152,14 +174,24 @@ export class TableService {
     });
 
     if (!fromTable || !toTable) {
-      throw new NotFoundException('Không tìm thấy bàn ăn nguồn hoặc đích');
+      throw new NotFoundException(
+        t(
+          'ERRORS.TABLE_SOURCE_TARGET_NOT_FOUND',
+          'Không tìm thấy bàn ăn nguồn hoặc đích',
+        ),
+      );
     }
 
     await this.checkRestaurantAccess(fromTable.restaurantId, user);
     await this.checkRestaurantAccess(toTable.restaurantId, user);
 
     if (fromTable.restaurantId !== toTable.restaurantId) {
-      throw new ConflictException('Hai bàn ăn phải thuộc cùng một chi nhánh');
+      throw new ConflictException(
+        t(
+          'ERRORS.TABLES_DIFFERENT_BRANCH',
+          'Hai bàn ăn phải thuộc cùng một chi nhánh',
+        ),
+      );
     }
 
     return this.prisma.$transaction(async (tx) => {
@@ -182,7 +214,9 @@ export class TableService {
   async deleteTable(id: number, user: User) {
     const table = await this.prisma.diningTable.findUnique({ where: { id } });
     if (!table) {
-      throw new NotFoundException('Không tìm thấy bàn ăn');
+      throw new NotFoundException(
+        t('ERRORS.TABLE_NOT_FOUND', 'Không tìm thấy bàn ăn'),
+      );
     }
     await this.checkRestaurantAccess(table.restaurantId, user);
 

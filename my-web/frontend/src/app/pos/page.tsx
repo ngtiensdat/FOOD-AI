@@ -104,9 +104,9 @@ export default function PosPage() {
       <div className="min-h-screen bg-gray-50 dark:bg-slate-950 flex flex-col text-slate-800 dark:text-slate-200 pt-20">
         <Navbar />
         <div className="flex-1 flex items-center justify-center px-4 py-12">
-          <div className="bg-white dark:bg-slate-900 border border-gray-150 dark:border-slate-800/80 p-8 rounded-3xl shadow-lg max-w-md w-full space-y-6">
+          <div className="bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800/80 p-8 rounded-3xl shadow-lg max-w-md w-full space-y-6">
             <div className="text-center space-y-2">
-              <div className="mx-auto w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center text-primary">
+              <div className="mx-auto w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center text-primary-ink">
                 <Laptop size={32} />
               </div>
               <h1 className="text-xl font-black text-gray-900 dark:text-white">
@@ -125,7 +125,7 @@ export default function PosPage() {
                 <input 
                   type="text" 
                   required 
-                  placeholder="Nhập mã máy POS..."
+                  placeholder={LABELS.UI.POS_PAGE.CODE_PLACEHOLDER}
                   value={terminalCode}
                   onChange={(e) => setTerminalCode(e.target.value)}
                   className="w-full bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-slate-800 px-4 py-3 rounded-xl text-sm font-semibold outline-none focus:border-primary text-slate-800 dark:text-slate-200"
@@ -139,7 +139,7 @@ export default function PosPage() {
                 <input 
                   type="password" 
                   required 
-                  placeholder="Nhập mật khẩu máy POS..."
+                  placeholder={LABELS.UI.POS_PAGE.PASSWORD_PLACEHOLDER}
                   value={terminalPassword}
                   onChange={(e) => setTerminalPassword(e.target.value)}
                   className="w-full bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-slate-800 px-4 py-3 rounded-xl text-sm font-semibold outline-none focus:border-primary text-slate-800 dark:text-slate-200"
@@ -152,7 +152,7 @@ export default function PosPage() {
                 disabled={loggingIn}
                 className="bg-primary hover:bg-primary-light text-white font-bold py-3 rounded-xl shadow-md shadow-primary/10 flex items-center justify-center gap-2"
               >
-                {loggingIn ? 'Đang xác thực...' : LABELS.RESTAURANT.POS_TERMINAL_MANAGER.LOGIN_MODAL.SUBMIT}
+                {loggingIn ? LABELS.UI.POS_PAGE.AUTHENTICATING : LABELS.RESTAURANT.POS_TERMINAL_MANAGER.LOGIN_MODAL.SUBMIT}
               </Button>
             </form>
           </div>
@@ -175,16 +175,16 @@ export default function PosPage() {
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
               </span>
               <span>
-                Thiết bị POS active: <strong className="text-gray-900 dark:text-white font-extrabold">{activeTerminal.name}</strong> (Mã: {activeTerminal.code})
+                {LABELS.UI.POS_PAGE.ACTIVE_DEVICE} <strong className="text-gray-900 dark:text-white font-extrabold">{activeTerminal.name}</strong> {LABELS.UI.POS_PAGE.CODE_PREFIX} {activeTerminal.code})
               </span>
             </div>
             <button 
               onClick={() => {
-                if (window.confirm('Bạn có chắc chắn muốn đăng xuất khỏi máy POS này?')) {
+                if (window.confirm(LABELS.UI.POS_PAGE.LOGOUT_CONFIRM)) {
                   handleLogoutTerminal();
                 }
               }}
-              className="text-red-500 hover:text-red-600 transition-colors uppercase text-[10px] tracking-wider font-extrabold cursor-pointer hover:underline"
+              className="text-red-600 dark:text-rose-400 hover:text-red-600 transition-colors uppercase text-[10px] tracking-wider font-extrabold cursor-pointer hover:underline"
             >
               {LABELS.RESTAURANT.POS_TERMINAL_MANAGER.LOGIN_MODAL.LOGOUT_BTN}
             </button>

@@ -14,6 +14,7 @@ import { CreateOrderDto } from './dto/create-order.dto';
 import { InventoryDeductionService } from '../inventory/inventory-deduction.service';
 import { UserRole, type User } from '@prisma/client';
 import { PosTerminalService } from '../pos-terminal/pos-terminal.service';
+import { t } from '../../common/i18n/i18n.context';
 export interface CheckoutSnapshot {
   dto: CreateOrderDto;
   staffId: number;
@@ -33,7 +34,12 @@ export class OrderService {
 
   async createOrder(dto: CreateOrderDto, user: User) {
     if (dto.paymentMethod === 'TRANSFER') {
-      throw new BadRequestException('Chuyển khoản cần xác nhận qua PayOS.');
+      throw new BadRequestException(
+        t(
+          'ERRORS.TRANSFER_NEEDS_PAYOS',
+          'Chuyển khoản cần xác nhận qua PayOS.',
+        ),
+      );
     }
     return this.persistOrder(await this.prepareOrder(dto, user));
   }
@@ -46,7 +52,9 @@ export class OrderService {
       !dto.items.length ||
       dto.items.some((i) => !Number.isSafeInteger(i.quantity) || i.quantity < 1)
     ) {
-      throw new BadRequestException('Số lượng món phải là số nguyên dương.');
+      throw new BadRequestException(
+        t('ERRORS.QUANTITY_INVALID', 'Số lượng món phải là số nguyên dương.'),
+      );
     }
     // 0. Kiểm tra phiên hoạt động của máy POS
     if (dto.posTerminalId) {
@@ -63,7 +71,10 @@ export class OrderService {
       });
       if (!table || table.restaurantId !== dto.restaurantId) {
         throw new BadRequestException(
-          'Bàn ăn được chọn không thuộc về chi nhánh nhà hàng này.',
+          t(
+            'ERRORS.TABLE_NOT_IN_BRANCH',
+            'Bàn ăn được chọn không thuộc về chi nhánh nhà hàng này.',
+          ),
         );
       }
     }
@@ -76,13 +87,19 @@ export class OrderService {
       });
       if (!restaurant || restaurant.ownerId !== user.id) {
         throw new ForbiddenException(
-          'Bạn không có quyền tạo hóa đơn cho nhà hàng này.',
+          t(
+            'ERRORS.ORDER_RESTAURANT_FORBIDDEN',
+            'Bạn không có quyền tạo hóa đơn cho nhà hàng này.',
+          ),
         );
       }
     } else if (user.role === UserRole.STAFF) {
       if (user.restaurantId !== dto.restaurantId) {
         throw new ForbiddenException(
-          'Bạn không có quyền tạo hóa đơn cho chi nhánh khác.',
+          t(
+            'ERRORS.ORDER_BRANCH_FORBIDDEN',
+            'Bạn không có quyền tạo hóa đơn cho chi nhánh khác.',
+          ),
         );
       }
     }
@@ -100,14 +117,21 @@ export class OrderService {
 
     if (dbFoods.length !== new Set(foodIds).size) {
       throw new BadRequestException(
-        'Một hoặc nhiều món ăn không tồn tại hoặc không thuộc chi nhánh nhà hàng này.',
+        t(
+          'ERRORS.ORDER_FOODS_INVALID',
+          'Một hoặc nhiều món ăn không tồn tại hoặc không thuộc chi nhánh nhà hàng này.',
+        ),
       );
     }
 
     const inactiveFood = dbFoods.find((f) => !f.isActive);
     if (inactiveFood) {
       throw new BadRequestException(
-        `Món ăn "${inactiveFood.name}" hiện đang ngừng kinh doanh.`,
+        t(
+          'ERRORS.FOOD_INACTIVE',
+          `Món ăn "${inactiveFood.name}" hiện đang ngừng kinh doanh.`,
+          String(inactiveFood.name),
+        ),
       );
     }
 
@@ -117,13 +141,19 @@ export class OrderService {
     for (const item of dto.items) {
       const dbPrice = foodPriceMap.get(item.foodId);
       if (dbPrice === undefined) {
-        throw new BadRequestException('Món ăn không hợp lệ.');
+        throw new BadRequestException(
+          t('ERRORS.FOOD_INVALID', 'Món ăn không hợp lệ.'),
+        );
       }
 
       // Kiểm tra chênh lệch đơn giá của món ăn gửi từ client
       if (Math.abs(item.price - dbPrice) > 0.01) {
         throw new BadRequestException(
-          `Đơn giá của món ăn "${dbFoods.find((f) => f.id === item.foodId)?.name}" không khớp với hệ thống.`,
+          t(
+            'ERRORS.PRICE_MISMATCH',
+            `Đơn giá của món ăn "${dbFoods.find((f) => f.id === item.foodId)?.name}" không khớp với hệ thống.`,
+            String(dbFoods.find((f) => f.id === item.foodId)?.name),
+          ),
         );
       }
 
@@ -133,7 +163,10 @@ export class OrderService {
     // Kiểm tra chênh lệch subtotal
     if (Math.abs(dto.subtotal - expectedSubtotal) > 0.01) {
       throw new BadRequestException(
-        'Tổng tiền tạm tính (subtotal) không khớp với giá trị trên hệ thống.',
+        t(
+          'ERRORS.SUBTOTAL_MISMATCH',
+          'Tổng tiền tạm tính (subtotal) không khớp với giá trị trên hệ thống.',
+        ),
       );
     }
 
@@ -147,12 +180,20 @@ export class OrderService {
 
       if (!userVoucher) {
         throw new BadRequestException(
-          'Mã voucher không tồn tại hoặc không hợp lệ.',
+          t(
+            'ERRORS.VOUCHER_CODE_INVALID',
+            'Mã voucher không tồn tại hoặc không hợp lệ.',
+          ),
         );
       }
 
       if (userVoucher.isUsed) {
-        throw new BadRequestException('Voucher này đã được sử dụng trước đó.');
+        throw new BadRequestException(
+          t(
+            'ERRORS.VOUCHER_ALREADY_USED',
+            'Voucher này đã được sử dụng trước đó.',
+          ),
+        );
       }
 
       const voucher = userVoucher.voucher;
@@ -166,7 +207,10 @@ export class OrderService {
 
       if (!isVoucherApplicable) {
         throw new BadRequestException(
-          'Voucher này không được áp dụng tại chi nhánh nhà hàng này.',
+          t(
+            'ERRORS.VOUCHER_NOT_FOR_BRANCH',
+            'Voucher này không được áp dụng tại chi nhánh nhà hàng này.',
+          ),
         );
       }
 
@@ -180,7 +224,9 @@ export class OrderService {
       const isExpiredDays = now > expiryLimit;
 
       if (isExpiredDate || isExpiredDays) {
-        throw new BadRequestException('Voucher này đã hết hạn sử dụng.');
+        throw new BadRequestException(
+          t('ERRORS.VOUCHER_EXPIRED', 'Voucher này đã hết hạn sử dụng.'),
+        );
       }
 
       // Kiểm tra chi tiêu tối thiểu (minSpend)
@@ -190,7 +236,11 @@ export class OrderService {
       }
       if (expectedSubtotal < minSpendValue) {
         throw new BadRequestException(
-          `Đơn hàng chưa đạt giá trị tối thiểu ${voucher.minSpend} để áp dụng voucher này.`,
+          t(
+            'ERRORS.VOUCHER_MIN_SPEND',
+            `Đơn hàng chưa đạt giá trị tối thiểu ${voucher.minSpend} để áp dụng voucher này.`,
+            String(voucher.minSpend),
+          ),
         );
       }
 
@@ -209,7 +259,10 @@ export class OrderService {
     // Kiểm tra chênh lệch discount
     if (Math.abs(dto.discount - expectedDiscount) > 0.01) {
       throw new BadRequestException(
-        'Số tiền giảm giá (discount) không khớp với hệ thống.',
+        t(
+          'ERRORS.DISCOUNT_MISMATCH',
+          'Số tiền giảm giá (discount) không khớp với hệ thống.',
+        ),
       );
     }
 
@@ -219,7 +272,10 @@ export class OrderService {
     // Kiểm tra chênh lệch tổng tiền
     if (Math.abs(dto.total - expectedTotal) > 0.01) {
       throw new BadRequestException(
-        'Tổng tiền thanh toán cuối cùng (total) không khớp với giá trị hệ thống.',
+        t(
+          'ERRORS.TOTAL_MISMATCH',
+          'Tổng tiền thanh toán cuối cùng (total) không khớp với giá trị hệ thống.',
+        ),
       );
     }
 
@@ -257,7 +313,12 @@ export class OrderService {
                 data: { status: 'COMPLETED', activeTableId: null },
               });
               if (!claim.count)
-                throw new BadRequestException('Giao dịch đã được xử lý.');
+                throw new BadRequestException(
+                  t(
+                    'ERRORS.PAYMENT_ALREADY_PROCESSED',
+                    'Giao dịch đã được xử lý.',
+                  ),
+                );
             } else if (
               dto.tableId &&
               (await tx.posPayment.findUnique({
@@ -265,7 +326,10 @@ export class OrderService {
               }))
             ) {
               throw new BadRequestException(
-                'Bàn đang chờ đối soát PayOS. Hãy kiểm tra giao dịch trước khi thu tiền.',
+                t(
+                  'ERRORS.TABLE_AWAITING_PAYOS',
+                  'Bàn đang chờ đối soát PayOS. Hãy kiểm tra giao dịch trước khi thu tiền.',
+                ),
               );
             }
             const order = await tx.order.create({
@@ -315,7 +379,10 @@ export class OrderService {
                 // Khách đã chuyển khoản số tiền sau giảm giá: không thể từ chối đơn nữa.
                 if (paymentCode === undefined) {
                   throw new BadRequestException(
-                    'Voucher này đã được sử dụng trước đó.',
+                    t(
+                      'ERRORS.VOUCHER_ALREADY_USED',
+                      'Voucher này đã được sử dụng trước đó.',
+                    ),
                   );
                 }
                 this.logger.warn(
@@ -437,18 +504,27 @@ export class OrderService {
       });
       if (!restaurant || restaurant.ownerId !== user.id) {
         throw new ForbiddenException(
-          'Bạn không có quyền truy cập báo cáo hóa đơn của nhà hàng này.',
+          t(
+            'ERRORS.ORDER_REPORT_RESTAURANT_FORBIDDEN',
+            'Bạn không có quyền truy cập báo cáo hóa đơn của nhà hàng này.',
+          ),
         );
       }
     } else if (user.role === UserRole.STAFF) {
       if (user.restaurantId !== restaurantId) {
         throw new ForbiddenException(
-          'Bạn không có quyền truy cập báo cáo hóa đơn của chi nhánh này.',
+          t(
+            'ERRORS.ORDER_REPORT_BRANCH_FORBIDDEN',
+            'Bạn không có quyền truy cập báo cáo hóa đơn của chi nhánh này.',
+          ),
         );
       }
     } else if (user.role !== UserRole.ADMIN) {
       throw new ForbiddenException(
-        'Chỉ ADMIN, Chủ nhà hàng hoặc Nhân viên được cấp quyền mới được xem lịch sử hóa đơn.',
+        t(
+          'ERRORS.ORDER_HISTORY_FORBIDDEN',
+          'Chỉ ADMIN, Chủ nhà hàng hoặc Nhân viên được cấp quyền mới được xem lịch sử hóa đơn.',
+        ),
       );
     }
 

@@ -3,10 +3,13 @@
 // Các chức năng đặc biệt: Tổ chức văn bản theo từng phân hệ (Auth, Restaurant, Admin, Customer, Settings, Nav, Footer, Hero, Home, Form, Explore, Food, AI Chat).
 // Kiến thức, Design Pattern, nguyên tắc (SOLID, OOP...) đang được áp dụng trong file: Constant pattern, Namespace grouping, Localization/i18n.
 // Các biến, hàm đặc biệt trong file: LABELS.
+import { UI_VI } from './labels.ui';
 
 import { LABELS_EN } from './labels.en';
 
-const LABELS_VI = {
+// Kiểu ép theo bản tiếng Anh: thiếu hoặc thừa mục nào so với LABELS_EN sẽ báo lỗi khi build.
+const LABELS_VI: typeof LABELS_EN = {
+  UI: UI_VI,
   METADATA: {
     RESTAURANT_NOT_FOUND_TITLE: 'Không tìm thấy nhà hàng | FOOD AI',
     RESTAURANT_NOT_FOUND_DESC: 'Không tìm thấy thông tin nhà hàng yêu cầu.',
@@ -378,16 +381,6 @@ const LABELS_VI = {
       RECOMMEND: 'Đề xuất',
     },
     MODAL: {
-      INTRO: {
-        TITLE: 'Giới thiệu',
-        WORK_AT: 'Làm việc tại',
-        LIVE_IN: 'Sống tại',
-        EMAIL: 'Email',
-        JOINED_YEAR: 'Tham gia từ năm',
-        EDIT_BTN: 'Sửa',
-        EDIT_DETAILS_BTN: 'Chỉnh sửa chi tiết',
-        BIO_PLACEHOLDER: 'Chưa có thông tin giới thiệu. Hãy thêm vài dòng về bản thân nhé!',
-      },
       ADD_TITLE: 'Đăng món mới',
       EDIT_TITLE: 'Chỉnh sửa món ăn',
       SUBMIT_ADD: 'Đăng món ngay',
@@ -731,6 +724,7 @@ const LABELS_VI = {
     FILTER_ALL: 'Tất cả',
     FILTER_RECOMMENDED: 'Đề xuất',
     FILTER_UNRECOMMENDED: 'Chưa đề xuất',
+    SOURCE_PARTNER: 'Đối tác',
     DONE: 'Hoàn tất',
     SAVE_SUCCESS: 'Cập nhật thành công!',
     DELETE_SUCCESS: 'Xóa thành công!',
@@ -939,6 +933,14 @@ const LABELS_VI = {
         LIVES: (city: string) => `Sống tại ${city}`,
         JOINED: (year: number) => `Tham gia từ ${year}`,
         EDIT_DETAILS: 'Chỉnh sửa chi tiết',
+        TITLE2: 'Giới thiệu',
+        WORK_AT: 'Làm việc tại',
+        LIVE_IN: 'Sống tại',
+        EMAIL: 'Email',
+        JOINED_YEAR: 'Tham gia từ năm',
+        EDIT_BTN: 'Sửa',
+        EDIT_DETAILS_BTN: 'Chỉnh sửa chi tiết',
+        BIO_PLACEHOLDER: 'Chưa có thông tin giới thiệu. Hãy thêm vài dòng về bản thân nhé!',
       },
       POSTS: {
         EMPTY_TITLE: 'Chưa có bài viết nào',
@@ -2569,6 +2571,9 @@ const getIsEnglish = () => {
   }
   return clientLanguage === 'en';
 };
+
+// Locale cho ngày giờ theo ngôn ngữ đang chọn (tiền tệ vẫn giữ định dạng vi-VN).
+export const getDateLocale = () => (getIsEnglish() ? 'en-US' : 'vi-VN');
 
 export const LABELS = new Proxy({}, {
   get(target, prop) {

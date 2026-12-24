@@ -1,3 +1,4 @@
+import { getDateLocale } from '@/constants/labels';
 /**
  * Định dạng số thành tiền Việt Nam (VND)
  * Ví dụ: 10000 -> 10.000đ
@@ -13,7 +14,7 @@ export const formatCurrency = (amount: number | undefined | null): string => {
  */
 export const formatDate = (date: string | Date | undefined | null): string => {
   if (!date) return '';
-  return new Date(date).toLocaleDateString('vi-VN');
+  return new Date(date).toLocaleDateString(getDateLocale());
 };
 
 /**
@@ -22,7 +23,7 @@ export const formatDate = (date: string | Date | undefined | null): string => {
  */
 export const formatDateTime = (date: string | Date | undefined | null): string => {
   if (!date) return '';
-  return new Date(date).toLocaleDateString('vi-VN', {
+  return new Date(date).toLocaleDateString(getDateLocale(), {
     hour: '2-digit',
     minute: '2-digit',
     day: '2-digit',
@@ -36,7 +37,7 @@ export const formatDateTime = (date: string | Date | undefined | null): string =
  */
 export const formatTime = (date: string | Date | undefined | null): string => {
   if (!date) return '';
-  return new Date(date).toLocaleDateString('vi-VN', {
+  return new Date(date).toLocaleDateString(getDateLocale(), {
     hour: '2-digit',
     minute: '2-digit',
   });

@@ -37,8 +37,8 @@ export const VoucherCard = ({ voucher, user, onRedeem }: VoucherCardProps) => {
 
       <div className="pl-2">
         <div className="flex justify-between items-start gap-2">
-          <span className="text-h2 !text-2xl text-primary font-black">{voucher.discountValue}</span>
-          <span className="text-mini font-black uppercase tracking-widest px-2.5 py-1 bg-amber-500/10 text-amber-500 rounded-md">
+          <span className="text-h2 !text-2xl text-primary-ink font-black">{voucher.discountValue}</span>
+          <span className="text-mini font-black uppercase tracking-widest px-2.5 py-1 bg-amber-500/10 text-amber-700 dark:text-amber-400 rounded-md">
             {LABELS.LOYALTY.REQUIRED_POINTS(voucher.pointsCost)}
           </span>
         </div>

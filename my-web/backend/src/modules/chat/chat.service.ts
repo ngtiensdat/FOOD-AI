@@ -12,6 +12,7 @@ import {
   SendDirectMessageDto,
 } from './dto/chat.dto';
 import { NotificationGateway } from '../notification/notification.gateway';
+import { t } from '../../common/i18n/i18n.context';
 
 @Injectable()
 export class ChatService {
@@ -102,7 +103,10 @@ export class ChatService {
     });
     if (!part) {
       throw new NotFoundException(
-        'Không tìm thấy cuộc trò chuyện hoặc bạn không tham gia',
+        t(
+          'ERRORS.CONVERSATION_NOT_FOUND',
+          'Không tìm thấy cuộc trò chuyện hoặc bạn không tham gia',
+        ),
       );
     }
 
@@ -138,7 +142,9 @@ export class ChatService {
   async createDirectChat(senderId: number, dto: CreateDirectChatDto) {
     const { recipientId } = dto;
     if (senderId === recipientId) {
-      throw new BadRequestException('Không thể trò chuyện với chính mình');
+      throw new BadRequestException(
+        t('ERRORS.CHAT_WITH_SELF', 'Không thể trò chuyện với chính mình'),
+      );
     }
 
     // Check if conversation already exists
@@ -259,7 +265,10 @@ export class ChatService {
     });
     if (!part) {
       throw new NotFoundException(
-        'Không thể gửi tin nhắn vào cuộc trò chuyện này',
+        t(
+          'ERRORS.CHAT_SEND_FORBIDDEN',
+          'Không thể gửi tin nhắn vào cuộc trò chuyện này',
+        ),
       );
     }
 
@@ -316,7 +325,12 @@ export class ChatService {
     });
 
     if (!part) {
-      throw new NotFoundException('Không tìm thấy yêu cầu tin nhắn');
+      throw new NotFoundException(
+        t(
+          'ERRORS.MESSAGE_REQUEST_NOT_FOUND',
+          'Không tìm thấy yêu cầu tin nhắn',
+        ),
+      );
     }
 
     return this.prisma.directParticipant.update({

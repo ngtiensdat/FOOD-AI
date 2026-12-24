@@ -143,7 +143,7 @@ export const AdminMerchantFoodTable = ({
                         window.open(`/restaurant/${rId}`, '_blank');
                       }
                     }}
-                    title={rId > 0 ? `${group.restaurantName} - Nhấn để mở trang nhà hàng` : group.restaurantName}
+                    title={rId > 0 ? LABELS.UI.ADMIN_MERCHANT_FOOD_TABLE.OPEN_RESTAURANT(group.restaurantName) : group.restaurantName}
                   >
                     <Avatar
                       src={group.restaurantLogo}
@@ -155,7 +155,7 @@ export const AdminMerchantFoodTable = ({
                   </div>
 
                   <div className="flex items-center gap-2 min-w-0">
-                    <span className="font-extrabold text-gray-800 dark:text-slate-200 text-base hover:text-primary transition-colors truncate">
+                    <span className="font-extrabold text-gray-800 dark:text-slate-200 text-base hover:text-primary-ink transition-colors truncate">
                       {group.restaurantName}
                     </span>
                     {hasPending && (
@@ -209,7 +209,7 @@ export const AdminMerchantFoodTable = ({
                             e.stopPropagation();
                             setEditModeRestaurants(prev => [...prev, rId]);
                           }}
-                          className="text-xs h-8 py-0 px-3.5 rounded-xl border-gray-200 text-gray-700 hover:text-primary hover:border-primary font-bold transition-all"
+                          className="text-xs h-8 py-0 px-3.5 rounded-xl border-gray-200 text-gray-700 hover:text-primary-ink hover:border-primary font-bold transition-all"
                         >
                           {LABELS.ADMIN.EDIT_MODE_LABEL}
                         </Button>

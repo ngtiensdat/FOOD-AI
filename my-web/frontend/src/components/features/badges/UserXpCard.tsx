@@ -83,13 +83,13 @@ export const UserXpCard: React.FC<UserXpCardProps> = ({
                   </span>
                 )}
               </h2>
-              <p className="text-xs font-bold text-gray-400 dark:text-slate-500 uppercase tracking-wider">
+              <p className="text-xs font-bold text-gray-400 dark:text-slate-400 uppercase tracking-wider">
                 {profile?.role === UserRole.RESTAURANT ? labels.RESTAURANT_ROLE_LABEL : labels.CUSTOMER_ROLE_LABEL}
               </p>
               
               <div className="flex flex-wrap justify-center sm:justify-start gap-4 text-sm font-semibold text-gray-600 dark:text-slate-300">
                 <div className="flex items-center gap-1.5">
-                  <span className="text-amber-500">⭐</span>
+                  <span className="text-amber-700 dark:text-amber-400">⭐</span>
                   <span>{userPoints.toLocaleString()} {labels.POINTS_BALANCE_LABEL}</span>
                 </div>
                 <span>•</span>
@@ -121,7 +121,7 @@ export const UserXpCard: React.FC<UserXpCardProps> = ({
         </div>
       ) : (
         <div className="text-center py-6 space-y-4">
-          <Sparkles className="w-12 h-12 text-amber-500 mx-auto animate-pulse" />
+          <Sparkles className="w-12 h-12 text-amber-700 dark:text-amber-400 mx-auto animate-pulse" />
           <div>
             <h3 className="text-lg font-bold text-gray-800 dark:text-white">{labels.GUEST_TITLE}</h3>
             <p className="text-sm text-gray-500 dark:text-slate-400 mt-1 max-w-sm mx-auto">

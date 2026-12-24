@@ -139,7 +139,7 @@ export const ModerationTab = () => {
     <div className="space-y-6 fade-in">
       <div>
         <h2 className="text-2xl font-bold text-gray-800 dark:text-slate-100 flex items-center gap-2 mb-1">
-          <ShieldAlert className="text-rose-500" size={28} />
+          <ShieldAlert className="text-rose-600 dark:text-rose-400" size={28} />
           {LABELS.MODERATION.TITLE}
         </h2>
         <p className="text-sm text-gray-500 dark:text-slate-400">{LABELS.MODERATION.DESCRIPTION}</p>
@@ -151,7 +151,7 @@ export const ModerationTab = () => {
           onClick={() => setActiveSubTab('REPORTS')}
           className={`pb-3 text-sm font-bold border-b-2 transition-all cursor-pointer ${
             activeSubTab === 'REPORTS'
-              ? 'border-rose-500 text-rose-500'
+              ? 'border-rose-500 text-rose-600 dark:text-rose-400'
               : 'border-transparent text-gray-400 hover:text-gray-600 dark:hover:text-slate-200'
           }`}
         >
@@ -161,7 +161,7 @@ export const ModerationTab = () => {
           onClick={() => setActiveSubTab('PROMOTIONS')}
           className={`pb-3 text-sm font-bold border-b-2 transition-all cursor-pointer ${
             activeSubTab === 'PROMOTIONS'
-              ? 'border-rose-500 text-rose-500'
+              ? 'border-rose-500 text-rose-600 dark:text-rose-400'
               : 'border-transparent text-gray-400 hover:text-gray-600 dark:hover:text-slate-200'
           }`}
         >
@@ -172,9 +172,9 @@ export const ModerationTab = () => {
       {activeSubTab === 'REPORTS' && (
         pendingReports.length === 0 ? (
           <div className="card-container !p-12 text-center border-2 border-dashed border-gray-100 dark:border-slate-800">
-            <Check className="mx-auto text-emerald-500 mb-4 stroke-[3]" size={48} />
-            <h3 className="text-lg font-bold text-gray-400 dark:text-slate-500">{LABELS.MODERATION.NO_REPORTS}</h3>
-            <p className="text-gray-400 dark:text-slate-500 text-small">{LABELS.MODERATION.CLEAN_STATE_DESC}</p>
+            <Check className="mx-auto text-emerald-700 dark:text-emerald-400 mb-4 stroke-[3]" size={48} />
+            <h3 className="text-lg font-bold text-gray-400 dark:text-slate-400">{LABELS.MODERATION.NO_REPORTS}</h3>
+            <p className="text-gray-400 dark:text-slate-400 text-small">{LABELS.MODERATION.CLEAN_STATE_DESC}</p>
           </div>
         ) : (
           <div className="card-premium overflow-hidden">
@@ -203,7 +203,7 @@ export const ModerationTab = () => {
                       <td className="py-5 px-6 font-mono text-gray-400">#{report.targetId}</td>
                       <td className="py-5 px-6 max-w-sm">
                         <div className="flex gap-2 items-start">
-                          <AlertTriangle size={14} className="text-amber-500 shrink-0 mt-0.5 animate-pulse" />
+                          <AlertTriangle size={14} className="text-amber-700 dark:text-amber-400 shrink-0 mt-0.5 animate-pulse" />
                           <span className="text-gray-800 dark:text-slate-200 leading-relaxed">{report.content}</span>
                         </div>
                       </td>
@@ -212,7 +212,7 @@ export const ModerationTab = () => {
                           <Button
                             variant="ghost"
                             onClick={() => handleResolve(report.id, report.targetType, report.targetId)}
-                            className="!p-2 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/20 rounded-xl transition-all"
+                            className="!p-2 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/20 rounded-xl transition-all"
                             title={LABELS.MODERATION.ACTION_APPROVE}
                             aria-label={LABELS.MODERATION.ACTION_APPROVE}
                           >
@@ -241,9 +241,9 @@ export const ModerationTab = () => {
       {activeSubTab === 'PROMOTIONS' && (
         pendingOffers.length === 0 ? (
           <div className="card-container !p-12 text-center border-2 border-dashed border-gray-100 dark:border-slate-800">
-            <Check className="mx-auto text-emerald-500 mb-4 stroke-[3]" size={48} />
-            <h3 className="text-lg font-bold text-gray-400 dark:text-slate-500">{LABELS.MODERATION.PROMOTIONS_EMPTY}</h3>
-            <p className="text-gray-400 dark:text-slate-500 text-small">{LABELS.MODERATION.PROMOTIONS_EMPTY_DESC}</p>
+            <Check className="mx-auto text-emerald-700 dark:text-emerald-400 mb-4 stroke-[3]" size={48} />
+            <h3 className="text-lg font-bold text-gray-400 dark:text-slate-400">{LABELS.MODERATION.PROMOTIONS_EMPTY}</h3>
+            <p className="text-gray-400 dark:text-slate-400 text-small">{LABELS.MODERATION.PROMOTIONS_EMPTY_DESC}</p>
           </div>
         ) : (
           <div className="card-premium overflow-hidden">
@@ -270,7 +270,7 @@ export const ModerationTab = () => {
                       <td className="py-5 px-6 max-w-xs">
                         <div className="space-y-1">
                           <p className="text-gray-900 dark:text-white font-extrabold">{offer.title}</p>
-                          <p className="text-[10px] text-primary font-bold">{LABELS.MODERATION.PROMOTIONS_VALUE_PREFIX}{offer.discountValue}</p>
+                          <p className="text-[10px] text-primary-ink font-bold">{LABELS.MODERATION.PROMOTIONS_VALUE_PREFIX}{offer.discountValue}</p>
                         </div>
                       </td>
                       <td className="py-5 px-6 max-w-sm text-gray-500 dark:text-slate-400 font-medium leading-relaxed">
@@ -290,7 +290,7 @@ export const ModerationTab = () => {
                           <Button
                             variant="outline"
                             onClick={() => handleRejectOffer(offer.id)}
-                            className="px-3 py-1.5 flex items-center gap-1 text-[11px] font-bold rounded-xl border-rose-500/20 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/20 cursor-pointer"
+                            className="px-3 py-1.5 flex items-center gap-1 text-[11px] font-bold rounded-xl border-rose-500/20 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/20 cursor-pointer"
                             size="none"
                           >
                             <X size={12} />

@@ -12,7 +12,7 @@ import { Alert } from '@/components/base/Alert';
 import { authService } from '@/services/auth.service';
 import { toast } from '@/store/useToastStore';
 import { LABELS } from '@/constants/labels';
-import { forgotPasswordSchema } from '@/schemas/auth.schema';
+import { getForgotPasswordSchema } from '@/schemas/auth.schema';
 
 export default function ForgotPasswordPage() {
   const router = useRouter();
@@ -23,7 +23,7 @@ export default function ForgotPasswordPage() {
   const [isLoading, setIsLoading] = useState(false);
 
   const validateEmail = (val: string) => {
-    const result = forgotPasswordSchema.safeParse({ email: val });
+    const result = getForgotPasswordSchema().safeParse({ email: val });
     if (!result.success) {
       return result.error.issues[0].message;
     }
@@ -68,7 +68,7 @@ export default function ForgotPasswordPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center p-6 relative">
-      <Link href="/login" className="absolute top-8 left-8 flex items-center gap-2 text-gray-500 hover:text-primary font-bold transition-all text-small">
+      <Link href="/login" className="absolute top-8 left-8 flex items-center gap-2 text-gray-500 hover:text-primary-ink font-bold transition-all text-small">
         <ArrowLeft size={20} /> {LABELS.AUTH.BACK_TO_LOGIN}
       </Link>
 
@@ -86,9 +86,9 @@ export default function ForgotPasswordPage() {
           </Link>
         </div>
 
-        <div className="bg-white p-8 md:p-10 rounded-3xl shadow-2xl border border-gray-100">
+        <div className="bg-gray-100 p-8 md:p-10 rounded-3xl shadow-2xl border border-gray-100">
           <div className="text-center mb-8">
-            <div className="w-16 h-16 bg-orange-50 rounded-2xl flex items-center justify-center text-primary mx-auto mb-4">
+            <div className="w-16 h-16 bg-orange-50 rounded-2xl flex items-center justify-center text-primary-ink mx-auto mb-4">
               <ShieldAlert className="w-8 h-8" />
             </div>
             <h1 className="text-h2 text-gray-900 mb-2">{LABELS.AUTH.FORGOT_PASSWORD_TITLE}</h1>

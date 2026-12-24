@@ -28,7 +28,7 @@ export default function PolicyPage() {
           {/* Section 1 */}
           <div className="card-premium p-8 relative overflow-hidden group hover:border-primary/20 transition-all duration-300">
             <div className="flex items-start gap-4">
-              <div className="p-3 rounded-2xl bg-orange-50 dark:bg-orange-950/20 text-primary shrink-0">
+              <div className="p-3 rounded-2xl bg-orange-50 dark:bg-orange-950/20 text-primary-ink shrink-0">
                 <Database size={24} />
               </div>
               <div className="space-y-3">
@@ -43,7 +43,7 @@ export default function PolicyPage() {
           {/* Section 2 */}
           <div className="card-premium p-8 relative overflow-hidden group hover:border-primary/20 transition-all duration-300">
             <div className="flex items-start gap-4">
-              <div className="p-3 rounded-2xl bg-orange-50 dark:bg-orange-950/20 text-primary shrink-0">
+              <div className="p-3 rounded-2xl bg-orange-50 dark:bg-orange-950/20 text-primary-ink shrink-0">
                 <Lock size={24} />
               </div>
               <div className="space-y-3">
@@ -58,7 +58,7 @@ export default function PolicyPage() {
           {/* Section 3 */}
           <div className="card-premium p-8 relative overflow-hidden group hover:border-primary/20 transition-all duration-300">
             <div className="flex items-start gap-4">
-              <div className="p-3 rounded-2xl bg-orange-50 dark:bg-orange-950/20 text-primary shrink-0">
+              <div className="p-3 rounded-2xl bg-orange-50 dark:bg-orange-950/20 text-primary-ink shrink-0">
                 <Cpu size={24} />
               </div>
               <div className="space-y-3">
@@ -73,7 +73,7 @@ export default function PolicyPage() {
           {/* Section 4 */}
           <div className="card-premium p-8 relative overflow-hidden group hover:border-primary/20 transition-all duration-300">
             <div className="flex items-start gap-4">
-              <div className="p-3 rounded-2xl bg-orange-50 dark:bg-orange-950/20 text-primary shrink-0">
+              <div className="p-3 rounded-2xl bg-orange-50 dark:bg-orange-950/20 text-primary-ink shrink-0">
                 <Eye size={24} />
               </div>
               <div className="space-y-3">
@@ -88,7 +88,7 @@ export default function PolicyPage() {
           {/* Section 5 */}
           <div className="card-premium p-8 relative overflow-hidden group hover:border-primary/20 transition-all duration-300">
             <div className="flex items-start gap-4">
-              <div className="p-3 rounded-2xl bg-orange-50 dark:bg-orange-950/20 text-primary shrink-0">
+              <div className="p-3 rounded-2xl bg-orange-50 dark:bg-orange-950/20 text-primary-ink shrink-0">
                 <Share2 size={24} />
               </div>
               <div className="space-y-3">
@@ -103,7 +103,7 @@ export default function PolicyPage() {
           {/* Section 6 */}
           <div className="card-premium p-8 relative overflow-hidden group hover:border-primary/20 transition-all duration-300">
             <div className="flex items-start gap-4">
-              <div className="p-3 rounded-2xl bg-orange-50 dark:bg-orange-950/20 text-primary shrink-0">
+              <div className="p-3 rounded-2xl bg-orange-50 dark:bg-orange-950/20 text-primary-ink shrink-0">
                 <Shield size={24} />
               </div>
               <div className="space-y-3">

@@ -80,15 +80,15 @@ function ExploreContent() {
                 variant="none"
                 size="none"
                 onClick={() => router.back()}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 text-gray-700 dark:text-slate-200 hover:text-primary dark:hover:text-primary hover:border-primary/50 font-bold text-xs shadow-2xs transition-all cursor-pointer group shrink-0"
-                aria-label="Quay lại"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 text-gray-700 dark:text-slate-200 hover:text-primary-ink dark:hover:text-primary-ink hover:border-primary/50 font-bold text-xs shadow-2xs transition-all cursor-pointer group shrink-0"
+                aria-label={LABELS.UI.EXPLORE_PAGE.BACK}
               >
                 <ArrowLeft size={16} className="transition-transform group-hover:-translate-x-0.5" />
-                <span className="hidden sm:inline">Quay lại</span>
+                <span className="hidden sm:inline">{LABELS.UI.EXPLORE_PAGE.BACK}</span>
               </Button>
               <div>
                 <h1 className="text-xl md:text-2xl font-black text-gray-900 dark:text-white tracking-tight">
-                  {tag ? LABELS.EXPLORE.TITLE_TAG(tag) : searchQuery ? `Tìm kiếm "${searchQuery}"` : LABELS.EXPLORE.TITLE_TAG('')}
+                  {tag ? LABELS.EXPLORE.TITLE_TAG(tag) : searchQuery ? LABELS.UI.EXPLORE_PAGE.SEARCH_TITLE(searchQuery) : LABELS.EXPLORE.TITLE_TAG('')}
                 </h1>
                 <p className="text-xs text-gray-400 dark:text-slate-400 font-medium">
                   {LABELS.EXPLORE.FOUND_COUNT_BOTH(foods.length, restaurants.length)}
@@ -107,16 +107,16 @@ function ExploreContent() {
                     onClick={() => setSelectedView(id)}
                     className={`flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex-1 sm:flex-initial ${
                       isSelected
-                        ? 'bg-white dark:bg-slate-900 text-primary shadow-2xs'
+                        ? 'bg-white dark:bg-slate-900 text-primary-ink shadow-2xs'
                         : 'text-gray-500 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white'
                     }`}
                   >
-                    <Icon size={14} className={isSelected ? 'text-primary' : 'text-gray-400 dark:text-slate-500'} />
+                    <Icon size={14} className={isSelected ? 'text-primary-ink' : 'text-gray-400 dark:text-slate-400'} />
                     <span>{label}</span>
                     <span
                       className={`text-[10px] px-1.5 py-0.2 rounded-md font-extrabold ${
                         isSelected
-                          ? 'bg-orange-50 dark:bg-orange-950/40 text-primary'
+                          ? 'bg-orange-50 dark:bg-orange-950/40 text-primary-ink'
                           : 'bg-gray-200/60 dark:bg-slate-700/60 text-gray-500 dark:text-slate-400'
                       }`}
                     >
@@ -132,7 +132,7 @@ function ExploreContent() {
           <div className="bg-gray-50/90 dark:bg-slate-800/50 p-1.5 rounded-2xl border border-gray-200/70 dark:border-slate-700/60 flex flex-col md:flex-row items-center gap-2 shadow-2xs">
             {/* City Selector */}
             <div className="flex items-center gap-2 px-3 py-2 bg-white dark:bg-slate-800 rounded-xl w-full md:w-48 border border-gray-200/50 dark:border-slate-700/40 shrink-0">
-              <MapPin size={16} className="text-primary shrink-0" />
+              <MapPin size={16} className="text-primary-ink shrink-0" />
               <select
                 value={selectedCity}
                 onChange={(e) => setSelectedCity(e.target.value)}
@@ -148,7 +148,7 @@ function ExploreContent() {
 
             {/* District Selector */}
             <div className="flex items-center gap-2 px-3 py-2 bg-white dark:bg-slate-800 rounded-xl w-full md:w-56 border border-gray-200/50 dark:border-slate-700/40 shrink-0">
-              <Compass size={16} className="text-primary shrink-0" />
+              <Compass size={16} className="text-primary-ink shrink-0" />
               <select
                 value={selectedDistrict}
                 onChange={(e) => setSelectedDistrict(e.target.value)}
@@ -168,7 +168,7 @@ function ExploreContent() {
 
             {/* Search Input */}
             <div className="flex-1 w-full relative">
-              <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 dark:text-slate-500 pointer-events-none" />
+              <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 dark:text-slate-400 pointer-events-none" />
               <input
                 type="text"
                 placeholder={tag ? LABELS.EXPLORE.SEARCH_IN_TAG(tag) : LABELS.EXPLORE.SEARCH_PLACEHOLDER}
@@ -214,7 +214,7 @@ function ExploreContent() {
                 {/* Header Mục Món Ăn Tự Động Cá Nhân Hóa Theo Hồ Sơ Người Dùng */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-100 dark:border-slate-800/80 pb-4">
                   <div className="flex items-start sm:items-center gap-3">
-                    <div className="w-9 h-9 rounded-2xl bg-orange-500/10 flex items-center justify-center text-primary shrink-0 mt-0.5 sm:mt-0">
+                    <div className="w-9 h-9 rounded-2xl bg-orange-500/10 flex items-center justify-center text-primary-ink shrink-0 mt-0.5 sm:mt-0">
                       <Utensils size={18} />
                     </div>
                     <div>
@@ -222,14 +222,14 @@ function ExploreContent() {
                         <h2 className="text-base md:text-lg font-black text-gray-900 dark:text-white tracking-tight">
                           {personalizationInfo.title}
                         </h2>
-                        <span className="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-orange-500/10 text-primary border border-orange-500/20">
+                        <span className="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-orange-500/10 text-primary-ink border border-orange-500/20">
                           {personalizationInfo.badge}
                         </span>
                         <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-gray-100 dark:bg-slate-800 text-gray-500 dark:text-slate-400">
-                          {foods.length} món
+                          {foods.length} {LABELS.UI.EXPLORE_PAGE.DISHES}
                         </span>
                       </div>
-                      <p className="text-xs text-gray-400 dark:text-slate-500 font-medium mt-0.5">
+                      <p className="text-xs text-gray-400 dark:text-slate-400 font-medium mt-0.5">
                         {personalizationInfo.description}
                       </p>
                     </div>
@@ -239,9 +239,9 @@ function ExploreContent() {
                     <button
                       type="button"
                       onClick={() => setSelectedView('foods')}
-                      className="text-xs font-bold text-primary hover:text-orange-600 transition-colors flex items-center gap-1 cursor-pointer shrink-0 self-start sm:self-center"
+                      className="text-xs font-bold text-primary-ink hover:text-orange-600 transition-colors flex items-center gap-1 cursor-pointer shrink-0 self-start sm:self-center"
                     >
-                      <span>Xem tất cả {foods.length} món</span>
+                      <span>{LABELS.UI.EXPLORE_PAGE.VIEW_ALL} {foods.length} {LABELS.UI.EXPLORE_PAGE.DISHES}</span>
                       <span>→</span>
                     </button>
                   )}
@@ -253,7 +253,7 @@ function ExploreContent() {
                   </p>
                 )}
                 {foods.length === 0 ? (
-                  <EmptySectionMessage message="Không tìm thấy món ăn nào có hình ảnh và phù hợp với tiêu chí lọc hiện tại." />
+                  <EmptySectionMessage message={LABELS.UI.EXPLORE_PAGE.NO_FOODS} />
                 ) : (
                   /* Bố cục Masonry không đối xứng: Ảnh Chữ nhật đứng, Vuông, Chữ nhật ngang xen kẽ */
                   <div className="columns-1 sm:columns-2 lg:columns-3 xl:columns-4 gap-6 [column-fill:_balance]">
@@ -290,10 +290,10 @@ function ExploreContent() {
                         <Store size={15} />
                       </div>
                       <h2 className="text-base md:text-lg font-bold text-gray-900 dark:text-white">
-                        Quán ăn & Nhà hàng
+                        {LABELS.UI.EXPLORE_PAGE.RESTAURANTS_TITLE}
                       </h2>
-                      <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-blue-500/10 text-blue-600 dark:text-blue-400">
-                        {restaurants.length} quán
+                      <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-blue-500/10 text-blue-700 dark:text-blue-400">
+                        {restaurants.length} {LABELS.UI.EXPLORE_PAGE.RESTAURANTS}
                       </span>
                     </div>
 
@@ -303,7 +303,7 @@ function ExploreContent() {
                         onClick={() => setSelectedView('restaurants')}
                         className="text-xs font-bold text-blue-600 hover:text-blue-700 dark:text-blue-400 transition-colors flex items-center gap-1 cursor-pointer"
                       >
-                        <span>Xem tất cả {restaurants.length} quán</span>
+                        <span>{LABELS.UI.EXPLORE_PAGE.VIEW_ALL} {restaurants.length} {LABELS.UI.EXPLORE_PAGE.RESTAURANTS}</span>
                         <span>→</span>
                       </button>
                     )}
@@ -311,7 +311,7 @@ function ExploreContent() {
                 )}
 
                 {restaurants.length === 0 ? (
-                  <EmptySectionMessage message="Không tìm thấy quán ăn nào phù hợp với bộ lọc hiện tại." />
+                  <EmptySectionMessage message={LABELS.UI.EXPLORE_PAGE.NO_RESTAURANTS} />
                 ) : (
                   <div className="grid items-stretch grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 md:gap-6">
                     <AnimatePresence>

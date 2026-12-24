@@ -160,7 +160,7 @@ export default function RestaurantClientPage() {
             size="none"
             className={`pb-4 px-6 font-extrabold text-body transition-all duration-300 flex items-center gap-2 border-b-2 -mb-[2px] ${
               activeTab === 'menu'
-                ? 'border-primary text-primary'
+                ? 'border-primary text-primary-ink'
                 : 'border-transparent text-gray-400 hover:text-gray-600'
             }`}
           >
@@ -173,7 +173,7 @@ export default function RestaurantClientPage() {
             size="none"
             className={`pb-4 px-6 font-extrabold text-body transition-all duration-300 flex items-center gap-2 border-b-2 -mb-[2px] ${
               activeTab === 'info'
-                ? 'border-primary text-primary'
+                ? 'border-primary text-primary-ink'
                 : 'border-transparent text-gray-400 hover:text-gray-600'
             }`}
           >

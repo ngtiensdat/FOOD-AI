@@ -7,6 +7,7 @@ import { Injectable, ForbiddenException } from '@nestjs/common';
 import { InventoryPrismaService } from '../../database/inventory-prisma.service';
 import { PrismaService } from '../../database/prisma.service';
 import * as PrismaClient from '@prisma/client';
+import { t } from '../../common/i18n/i18n.context';
 
 @Injectable()
 export class HistoryService {
@@ -22,7 +23,12 @@ export class HistoryService {
   ): Promise<number> {
     if (user.role === PrismaClient.UserRole.ADMIN) {
       if (!explicitId)
-        throw new ForbiddenException('Admin phải chỉ định restaurantId.');
+        throw new ForbiddenException(
+          t(
+            'ERRORS.ADMIN_RESTAURANT_REQUIRED',
+            'Admin phải chỉ định restaurantId.',
+          ),
+        );
       return parseInt(explicitId, 10);
     }
     const restaurant = await this.prisma.restaurant.findFirst({
@@ -30,7 +36,12 @@ export class HistoryService {
       select: { id: true },
     });
     if (!restaurant)
-      throw new ForbiddenException('Không tìm thấy nhà hàng thuộc về bạn.');
+      throw new ForbiddenException(
+        t(
+          'ERRORS.OWN_RESTAURANT_NOT_FOUND',
+          'Không tìm thấy nhà hàng thuộc về bạn.',
+        ),
+      );
     return explicitId ? parseInt(explicitId, 10) : restaurant.id;
   }
 

@@ -127,7 +127,7 @@ export default function RegisterPage() {
                 animate={{ opacity: 1, scale: 1 }}
                 className="space-y-5"
               >
-                <div className="w-16 h-16 bg-green-50 rounded-full flex items-center justify-center text-green-500 mx-auto">
+                <div className="w-16 h-16 bg-green-50 rounded-full flex items-center justify-center text-green-700 dark:text-emerald-400 mx-auto">
                   <CheckCircle2 className="w-10 h-10" />
                 </div>
                 <div>
@@ -170,7 +170,7 @@ export default function RegisterPage() {
                           size="none"
                           className={`py-2.5 rounded-xl border-2 font-bold transition-all text-sm ${
                             role === r
-                              ? 'border-primary bg-orange-50 dark:bg-primary-light/10 text-primary'
+                              ? 'border-primary bg-orange-50 dark:bg-primary-light/10 text-primary-ink'
                               : 'border-gray-200 dark:border-gray-200 text-gray-500 hover:border-gray-300'
                           }`}
                         >
@@ -223,7 +223,7 @@ export default function RegisterPage() {
                         onClick={() => setShowPassword(!showPassword)}
                         variant="none"
                         size="none"
-                        className="absolute right-3 top-[40px] text-gray-400 hover:text-primary transition-colors"
+                        className="absolute right-3 top-[40px] text-gray-400 hover:text-primary-ink transition-colors"
                       >
                         {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                       </Button>
@@ -248,7 +248,7 @@ export default function RegisterPage() {
                         onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                         variant="none"
                         size="none"
-                        className="absolute right-3 top-[40px] text-gray-400 hover:text-primary transition-colors"
+                        className="absolute right-3 top-[40px] text-gray-400 hover:text-primary-ink transition-colors"
                       >
                         {showConfirmPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                       </Button>
@@ -274,9 +274,9 @@ export default function RegisterPage() {
                     <Input suppressHydrationWarning variant="none" type="checkbox" required className="mt-0.5 accent-primary h-4 w-4 flex-shrink-0" />
                     <label className="text-xs text-gray-500 leading-relaxed">
                       {LABELS.AUTH.AGREE_TERMS_PREFIX}
-                      <Link href="/terms" className="text-primary hover:underline font-bold">{LABELS.AUTH.AGREE_TERMS_LINK}</Link>
+                      <Link href="/terms" className="text-primary-ink hover:underline font-bold">{LABELS.AUTH.AGREE_TERMS_LINK}</Link>
                       {LABELS.AUTH.AGREE_TERMS_AND}
-                      <Link href="/policy" className="text-primary hover:underline font-bold">{LABELS.AUTH.AGREE_POLICY_LINK}</Link>
+                      <Link href="/policy" className="text-primary-ink hover:underline font-bold">{LABELS.AUTH.AGREE_POLICY_LINK}</Link>
                     </label>
                   </div>
 
@@ -289,7 +289,7 @@ export default function RegisterPage() {
               {/* Footer */}
               <div className="mt-5 text-center text-gray-500 text-sm">
                 {LABELS.AUTH.ALREADY_HAVE_ACCOUNT}{' '}
-                <Link href="/login" className="text-primary font-bold hover:underline">{LABELS.AUTH.LOGIN}</Link>
+                <Link href="/login" className="text-primary-ink font-bold hover:underline">{LABELS.AUTH.LOGIN}</Link>
               </div>
               <div className="mt-3 text-center">
                 <Link href="/" className="text-xs text-gray-400 hover:text-gray-600 font-medium transition-colors">

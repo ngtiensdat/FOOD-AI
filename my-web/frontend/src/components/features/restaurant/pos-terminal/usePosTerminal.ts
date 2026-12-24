@@ -99,7 +99,7 @@ export function usePosTerminal({ myBranches }: UsePosTerminalParams) {
       setIsAddModalOpen(false);
       fetchData();
     } catch (error: any) {
-      const errMsg = error?.message || 'Lỗi khi tạo máy POS.';
+      const errMsg = error?.message || LABELS.UI.USE_POS_TERMINAL.CREATE_FAILED;
       toast.error(errMsg);
     }
   };
@@ -131,7 +131,7 @@ export function usePosTerminal({ myBranches }: UsePosTerminalParams) {
       setEditingTerminalId(null);
       fetchData();
     } catch (error: any) {
-      const errMsg = error?.message || 'Lỗi khi cập nhật máy POS.';
+      const errMsg = error?.message || LABELS.UI.USE_POS_TERMINAL.UPDATE_FAILED;
       toast.error(errMsg);
     }
   };

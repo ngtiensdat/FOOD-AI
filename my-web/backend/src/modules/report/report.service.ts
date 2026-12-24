@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../database/prisma.service';
 import { ReportStatus } from '@prisma/client';
 import { CacheService } from '../../common/services/cache.service';
+import { t } from '../../common/i18n/i18n.context';
 
 @Injectable()
 export class ReportService {
@@ -47,7 +48,9 @@ export class ReportService {
     });
 
     if (!report) {
-      throw new NotFoundException('Không tìm thấy báo cáo');
+      throw new NotFoundException(
+        t('ERRORS.REPORT_NOT_FOUND', 'Không tìm thấy báo cáo'),
+      );
     }
 
     // Resolve report by deleting target content
@@ -84,7 +87,9 @@ export class ReportService {
     });
 
     if (!report) {
-      throw new NotFoundException('Không tìm thấy báo cáo');
+      throw new NotFoundException(
+        t('ERRORS.REPORT_NOT_FOUND', 'Không tìm thấy báo cáo'),
+      );
     }
 
     await this.prisma.report.update({

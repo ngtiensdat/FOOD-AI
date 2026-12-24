@@ -27,7 +27,7 @@ export const RestaurantLivePreview: React.FC<RestaurantLivePreviewProps> = ({
     <div className="hidden md:flex w-full md:w-5/12 bg-gray-50 dark:bg-slate-950 p-6 flex-col justify-between border-r border-gray-100 dark:border-slate-800 overflow-y-auto">
       <div>
         <h4 className="text-small font-bold uppercase tracking-wider text-gray-400 mb-4 flex items-center gap-2">
-          <RefreshCw size={14} className="animate-spin text-primary" /> {LABELS.RESTAURANT.EDIT_MODAL.LIVE_PREVIEW}
+          <RefreshCw size={14} className="animate-spin text-primary-ink" /> {LABELS.RESTAURANT.EDIT_MODAL.LIVE_PREVIEW}
         </h4>
 
         {/* RestaurantCard Live Preview */}
@@ -42,7 +42,7 @@ export const RestaurantLivePreview: React.FC<RestaurantLivePreviewProps> = ({
               />
             ) : (
               <div className="w-full h-full bg-gradient-to-r from-orange-100 to-amber-200 dark:from-slate-800 dark:to-slate-700 flex items-center justify-center">
-                <Image size={28} className="text-primary/30" />
+                <Image size={28} className="text-primary-ink/30" />
               </div>
             )}
             <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
@@ -60,7 +60,7 @@ export const RestaurantLivePreview: React.FC<RestaurantLivePreviewProps> = ({
                 />
               ) : (
                 <div className="w-full h-full bg-orange-50 dark:bg-slate-800 flex items-center justify-center">
-                  <Store size={20} className="text-primary" />
+                  <Store size={20} className="text-primary-ink" />
                 </div>
               )}
             </div>
@@ -71,7 +71,7 @@ export const RestaurantLivePreview: React.FC<RestaurantLivePreviewProps> = ({
                   <h3 className="text-sm font-bold text-gray-900 dark:text-white truncate max-w-[70%]">
                     {name || LABELS.RESTAURANT.EDIT_MODAL.NAME_LABEL}
                   </h3>
-                  <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 dark:bg-emerald-950/30 px-1.5 py-0.5 rounded-full border border-emerald-100 dark:border-emerald-900 shrink-0 flex items-center gap-0.5">
+                  <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/30 px-1.5 py-0.5 rounded-full border border-emerald-100 dark:border-emerald-900 shrink-0 flex items-center gap-0.5">
                     <Check size={8} /> {LABELS.RESTAURANT.EDIT_MODAL.VERIFIED}
                   </span>
                 </div>
@@ -87,14 +87,14 @@ export const RestaurantLivePreview: React.FC<RestaurantLivePreviewProps> = ({
 
               <div className="flex flex-wrap gap-2 text-[11px] text-gray-500 dark:text-slate-400 mb-2 border-t border-gray-50 dark:border-slate-800/50 pt-2 shrink-0 justify-between items-center mt-auto">
                 <div className="flex items-center gap-1 truncate max-w-[60%]">
-                  <MapPin size={11} className="text-primary shrink-0" />
+                  <MapPin size={11} className="text-primary-ink shrink-0" />
                   <span className="truncate">
                     {district || LABELS.SETTINGS.PROFILE.EDIT_MODAL.DISTRICT_PLACEHOLDER},{' '}
                     {city || LABELS.SETTINGS.PROFILE.EDIT_MODAL.CITY}
                   </span>
                 </div>
                 <div className="flex items-center gap-1 shrink-0">
-                  <Clock size={11} className="text-primary" />
+                  <Clock size={11} className="text-primary-ink" />
                   <span className="truncate">{openingHours || LABELS.RESTAURANT.EDIT_MODAL.NOT_OPENED}</span>
                 </div>
               </div>
@@ -104,7 +104,7 @@ export const RestaurantLivePreview: React.FC<RestaurantLivePreviewProps> = ({
         </div>
       </div>
 
-      <div className="mt-6 text-xs text-gray-400 dark:text-slate-500 leading-relaxed border-t border-gray-100 dark:border-slate-800 pt-4">
+      <div className="mt-6 text-xs text-gray-400 dark:text-slate-400 leading-relaxed border-t border-gray-100 dark:border-slate-800 pt-4">
         {LABELS.RESTAURANT.EDIT_MODAL.TIP}
       </div>
     </div>

@@ -182,7 +182,7 @@ export function EditPostModal({ post, onClose, onUpdated }: EditPostModalProps) 
                 className={`text-xs font-bold px-3 py-1.5 rounded-full border transition-all ${
                   postType === t
                     ? 'bg-primary text-white border-primary'
-                    : 'border-gray-200 dark:border-slate-700 text-gray-500 hover:border-primary hover:text-primary'
+                    : 'border-gray-200 dark:border-slate-700 text-gray-500 hover:border-primary hover:text-primary-ink'
                 }`}
               >
                 {t === 'NORMAL' && LABELS.SOCIAL.POST_TYPE_NORMAL}
@@ -213,7 +213,7 @@ export function EditPostModal({ post, onClose, onUpdated }: EditPostModalProps) 
                 {LABELS.SOCIAL.CONTENT_LABEL}
               </label>
               <span className="text-[11px] text-gray-400">
-                Gõ <strong>@</strong> để gắn thẻ người dùng hoặc quán đang theo dõi
+                {LABELS.UI.EDIT_POST.TYPE} <strong>@</strong> {LABELS.UI.EDIT_POST.TAG_HINT}
               </span>
             </div>
             <Input
@@ -235,8 +235,8 @@ export function EditPostModal({ post, onClose, onUpdated }: EditPostModalProps) 
                 {filteredCandidates.length === 0 ? (
                   <div className="px-4 py-3 text-xs text-gray-400 italic">
                     {mentionCandidates.length === 0
-                      ? 'Bạn chưa theo dõi người dùng hoặc nhà hàng nào để gắn thẻ.'
-                      : 'Không tìm thấy người dùng hoặc nhà hàng đang theo dõi khớp tên.'}
+                      ? LABELS.UI.EDIT_POST.NO_FOLLOWING
+                      : LABELS.UI.EDIT_POST.NO_MATCH}
                   </div>
                 ) : (
                   filteredCandidates.map((m) => (
@@ -251,7 +251,7 @@ export function EditPostModal({ post, onClose, onUpdated }: EditPostModalProps) 
                         {m.type === 'user' ? (
                           <Avatar src={m.avatar || undefined} name={m.name} size={28} />
                         ) : (
-                          <div className="w-7 h-7 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                          <div className="w-7 h-7 rounded-full bg-primary/10 text-primary-ink flex items-center justify-center shrink-0">
                             <Store size={14} />
                           </div>
                         )}
@@ -263,10 +263,10 @@ export function EditPostModal({ post, onClose, onUpdated }: EditPostModalProps) 
                         className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
                           m.type === 'user'
                             ? 'bg-blue-50 text-blue-600 dark:bg-blue-950/40 dark:text-blue-300'
-                            : 'bg-amber-50 text-amber-600 dark:bg-amber-950/40 dark:text-amber-300'
+                            : 'bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300'
                         }`}
                       >
-                        {m.type === 'user' ? 'Người dùng' : 'Nhà hàng'}
+                        {m.type === 'user' ? LABELS.UI.EDIT_POST.USER : LABELS.UI.EDIT_POST.RESTAURANT}
                       </span>
                     </button>
                   ))
@@ -330,7 +330,7 @@ export function EditPostModal({ post, onClose, onUpdated }: EditPostModalProps) 
                   <Input
                     variant="none"
                     className="form-input w-full bg-none cursor-pointer"
-                    placeholder="-- Tìm kiếm hoặc chọn quán --"
+                    placeholder={LABELS.UI.EDIT_POST.RESTAURANT_PLACEHOLDER}
                     value={restaurantSearch}
                     onChange={(e) => {
                       setRestaurantSearch((e.target as HTMLInputElement).value);
@@ -353,7 +353,7 @@ export function EditPostModal({ post, onClose, onUpdated }: EditPostModalProps) 
                           setShowRestaurantDropdown(false);
                         }}
                       >
-                        -- Không liên kết --
+                        {LABELS.UI.EDIT_POST.NOT_LINKED}
                       </Button>
                       {restaurants
                         .filter(r => r.name.toLowerCase().includes(restaurantSearch.toLowerCase()))
@@ -376,7 +376,7 @@ export function EditPostModal({ post, onClose, onUpdated }: EditPostModalProps) 
                           </Button>
                       ))}
                       {restaurants.filter(r => r.name.toLowerCase().includes(restaurantSearch.toLowerCase())).length === 0 && (
-                        <div className="px-4 py-2 text-sm text-gray-400 italic">Không tìm thấy quán nào đã theo dõi</div>
+                        <div className="px-4 py-2 text-sm text-gray-400 italic">{LABELS.UI.EDIT_POST.NO_FOLLOWED_RESTAURANT}</div>
                       )}
                     </div>
                   )}
@@ -395,7 +395,7 @@ export function EditPostModal({ post, onClose, onUpdated }: EditPostModalProps) 
                     selectedFoodId={selectedFoodId}
                     onSelectFood={(id) => setSelectedFoodId(id)}
                     disabled={loading || !selectedRestaurantId}
-                    placeholder={!selectedRestaurantId ? "Vui lòng chọn quán trước" : "-- Tìm kiếm món ăn --"}
+                    placeholder={!selectedRestaurantId ? LABELS.UI.EDIT_POST.CHOOSE_RESTAURANT_FIRST : LABELS.UI.EDIT_POST.FOOD_PLACEHOLDER}
                   />
                 </div>
               </div>

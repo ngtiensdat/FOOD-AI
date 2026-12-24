@@ -14,16 +14,16 @@ import { Button } from '@/components/base/Button';
 import { Input } from '@/components/base/Input';
 import { LABELS } from '@/constants/labels';
 
-const CATEGORIES = [
+const getCategories = () => ([
   { name: LABELS.CATEGORIES.NAMES.WATER, icon: '/categories/water_category_3d.png' },
   { name: LABELS.CATEGORIES.NAMES.RICE, icon: '/categories/rice_category_3d.png' },
   { name: LABELS.CATEGORIES.NAMES.SNACK, icon: '/categories/snack_category_3d.png' },
   { name: LABELS.CATEGORIES.NAMES.DESSERT, icon: '/categories/dessert_category_3d.png' },
   { name: LABELS.CATEGORIES.NAMES.CASUAL, icon: '/categories/casual_category_3d.png' },
   { name: LABELS.CATEGORIES.NAMES.LUXURY, icon: '/categories/luxury_category_3d.png' },
-];
+]);
 
-const SUGGESTED_TAGS = [
+const getSuggestedTags = () => ([
   LABELS.CATEGORIES.TAGS.TRADITIONAL,
   LABELS.CATEGORIES.TAGS.FASTFOOD,
   LABELS.CATEGORIES.TAGS.FRIED,
@@ -32,7 +32,7 @@ const SUGGESTED_TAGS = [
   LABELS.CATEGORIES.TAGS.OFFICE,
   LABELS.CATEGORIES.TAGS.SPICY,
   LABELS.CATEGORIES.TAGS.HEALTHY,
-];
+]);
 
 interface CategorySectionProps {
   handleCategoryClick: (category: string) => void;
@@ -65,8 +65,8 @@ export const CategorySection = ({ handleCategoryClick, handleSearch, selectedCat
             variant="none"
             size="none"
             onClick={submitSearch}
-            className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-primary transition-colors cursor-pointer z-10"
-            aria-label="Tìm kiếm"
+            className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-primary-ink transition-colors cursor-pointer z-10"
+            aria-label={LABELS.UI.CATEGORY_SECTION.SEARCH_ARIA}
           >
             <Search size={18} />
           </Button>
@@ -92,7 +92,7 @@ export const CategorySection = ({ handleCategoryClick, handleSearch, selectedCat
               onClick={submitSearch}
               className="absolute right-3 top-1/2 -translate-y-1/2 px-3 py-1 bg-primary text-white rounded-lg text-xs font-semibold hover:bg-orange-600 shadow-sm transition-all z-10"
             >
-              Tìm
+              {LABELS.UI.CATEGORY_SECTION.SEARCH}
             </Button>
           )}
         </div>
@@ -100,14 +100,14 @@ export const CategorySection = ({ handleCategoryClick, handleSearch, selectedCat
         {/* Gợi ý Tag */}
         <div className="flex flex-wrap gap-2 mb-6">
           <span className="text-small text-gray-500 font-bold mr-2 self-center">{LABELS.EXPLORE.SUGGESTED_TAGS}</span>
-          {SUGGESTED_TAGS.map(t => (
+          {getSuggestedTags().map(t => (
             <Button
               suppressHydrationWarning
               key={t}
               onClick={() => handleCategoryClick(t)}
               variant="none"
               size="none"
-              className="px-4 py-1.5 bg-gray-100 dark:bg-gray-200 text-gray-600 dark:text-gray-900 rounded-full text-xs font-bold hover:bg-orange-100 hover:text-primary transition-all border border-transparent hover:border-orange-200 capitalize"
+              className="px-4 py-1.5 bg-gray-100 dark:bg-gray-200 text-gray-600 dark:text-gray-900 rounded-full text-xs font-bold hover:bg-orange-100 hover:text-primary-ink transition-all border border-transparent hover:border-orange-200 capitalize"
             >
               #{t}
             </Button>
@@ -116,7 +116,7 @@ export const CategorySection = ({ handleCategoryClick, handleSearch, selectedCat
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6">
-        {CATEGORIES.map((cat, i) => (
+        {getCategories().map((cat, i) => (
           <motion.div
             key={i}
             whileHover={{ y: -5 }}

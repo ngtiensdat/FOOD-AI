@@ -51,7 +51,7 @@ export const LeaderboardList: React.FC<LeaderboardListProps> = ({
     >
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="p-2.5 bg-amber-500/10 rounded-2xl text-amber-500">
+          <div className="p-2.5 bg-amber-500/10 rounded-2xl text-amber-700 dark:text-amber-400">
             <Trophy size={22} />
           </div>
           <div>
@@ -94,7 +94,7 @@ export const LeaderboardList: React.FC<LeaderboardListProps> = ({
                     ) : isTop3 ? (
                       <SafeImage src="/images/badges/medal_bronze.png" alt="Bronze" width={28} height={28} className="object-contain" />
                     ) : (
-                      <span className="text-sm font-black text-gray-400 dark:text-slate-500">#{index + 1}</span>
+                      <span className="text-sm font-black text-gray-400 dark:text-slate-400">#{index + 1}</span>
                     )}
                   </div>
 
@@ -114,7 +114,7 @@ export const LeaderboardList: React.FC<LeaderboardListProps> = ({
                         </span>
                       )}
                     </h4>
-                    <p className="text-[10px] font-black text-amber-500 dark:text-amber-400 truncate flex items-center gap-1 mt-0.5">
+                    <p className="text-[10px] font-black text-amber-700 dark:text-amber-400 truncate flex items-center gap-1 mt-0.5">
                       <SafeImage src="/images/badges/badge_star.png" alt="Star" width={12} height={12} className="object-contain shrink-0" />
                       <span>{item.badgeTitle || LABELS.SOCIAL.SIDEBAR.NEW}</span>
                     </p>
@@ -125,7 +125,7 @@ export const LeaderboardList: React.FC<LeaderboardListProps> = ({
                   <span className="text-xs font-black px-2.5 py-1 bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-slate-300 rounded-lg">
                     Lv.{item.level}
                   </span>
-                  <p className="text-[10px] font-extrabold text-gray-400 dark:text-slate-500 mt-1">
+                  <p className="text-[10px] font-extrabold text-gray-400 dark:text-slate-400 mt-1">
                     {item.points.toLocaleString()} XP
                   </p>
                 </div>

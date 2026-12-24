@@ -8,6 +8,7 @@ import {
   Matches,
 } from 'class-validator';
 import { Type } from 'class-transformer';
+import { t } from '../../../common/i18n/i18n.context';
 
 export class CreateOrderHistoryItemDto {
   @IsNumber()
@@ -96,7 +97,7 @@ export class ClockOutDto {
 export class UpsertDailySalesDto {
   @IsString()
   @Matches(/^\d{4}-\d{2}-\d{2}$/, {
-    message: 'Định dạng ngày phải là YYYY-MM-DD',
+    message: () => t('ERRORS.DATE_FORMAT', 'Định dạng ngày phải là YYYY-MM-DD'),
   })
   date: string;
 

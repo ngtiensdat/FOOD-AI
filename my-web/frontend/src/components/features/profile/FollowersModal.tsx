@@ -68,7 +68,7 @@ export const FollowersModal = ({
         </Button>
 
         <h3 className="text-h3 font-black text-gray-900 dark:text-white mb-6 flex items-center gap-2">
-          <Users size={22} className="text-primary" />
+          <Users size={22} className="text-primary-ink" />
           <span>{modalTitle}</span>
         </h3>
 
@@ -77,7 +77,7 @@ export const FollowersModal = ({
             <LogoSpinner size="sm" />
           </div>
         ) : error ? (
-          <div className="text-center py-8 text-red-500 font-semibold text-small flex flex-col items-center gap-2">
+          <div className="text-center py-8 text-red-600 dark:text-rose-400 font-semibold text-small flex flex-col items-center gap-2">
             <Lock size={32} className="text-red-400 mb-2" />
             <span>{error}</span>
           </div>
@@ -107,11 +107,11 @@ export const FollowersModal = ({
                     src={userAvatar} 
                     name={userObj.name} 
                     size={44} 
-                    className="bg-primary/10 text-primary font-black text-body shrink-0" 
+                    className="bg-primary/10 text-primary-ink font-black text-body shrink-0" 
                     fallbackClassName="!bg-transparent"
                   />
                   <div>
-                    <h4 className="text-body font-extrabold text-gray-800 dark:text-slate-200 hover:text-primary transition-colors">
+                    <h4 className="text-body font-extrabold text-gray-800 dark:text-slate-200 hover:text-primary-ink transition-colors">
                       {userName}
                     </h4>
                     <p className="text-mini text-gray-400 dark:text-gray-400 font-medium">

@@ -40,6 +40,9 @@ export const en = {
     LOGOUT_SUCCESS: 'Logged out successfully.',
   },
   AI: {
+    LOCAL_GREETING:
+      "Hello! I'm your AI food advisor. How can I help you today? Looking for something tasty or a place nearby?",
+    LOCAL_THANKS: 'My pleasure! Enjoy your delicious food adventures!',
     RATE_LIMIT_CHAT:
       'You have sent too many AI requests. Please try again in a few minutes to avoid overloading the system.',
     RATE_LIMIT_FAST:
@@ -118,5 +121,191 @@ export const en = {
     NEW_BADGE_TITLE: 'New Badge Unlocked! ✨',
     NEW_BADGE_BODY: (badge: string) =>
       `Congratulations! You have earned the "${badge}" badge!`,
+  },
+  ERRORS: {
+    CSRF_INVALID: 'Request rejected: missing or invalid CSRF token',
+    CHAT_BUSY:
+      'Your previous message is still being processed. Please try again in a moment.',
+    EMAIL_ALREADY_VERIFIED: 'This email has already been verified.',
+    VERIFY_REQUEST_NOT_FOUND:
+      'Verification request not found or the OTP has expired.',
+    OTP_EXPIRED: 'The OTP has expired. Please request a new one.',
+    OTP_INCORRECT: 'The OTP is incorrect.',
+    OTP_RESEND_WAIT: (a0: string) =>
+      `Please wait ${a0} seconds before requesting a new code.`,
+    RESET_REQUEST_INVALID:
+      'The password reset request is invalid or has expired.',
+    RESET_OTP_EXPIRED: 'The password reset OTP has expired.',
+    RESET_OTP_INCORRECT: 'The password reset OTP is incorrect.',
+    CONVERSATION_NOT_FOUND:
+      'Conversation not found or you are not a participant',
+    CHAT_WITH_SELF: 'You cannot chat with yourself',
+    CHAT_SEND_FORBIDDEN: 'You cannot send messages to this conversation',
+    MESSAGE_REQUEST_NOT_FOUND: 'Message request not found',
+    BRANCH_NOT_OWNED: 'You do not own this branch.',
+    EMAIL_NOT_REGISTERED: 'No account is registered with this email.',
+    USER_HAS_SPECIAL_ROLE:
+      'This user already has a special role and cannot become staff.',
+    INVITE_ALREADY_PENDING:
+      'An invitation has already been sent to this person and is awaiting confirmation.',
+    INVITE_NOT_FOUND: 'Invitation not found.',
+    INVITE_NOT_PENDING: 'Only pending invitations can be revoked.',
+    STAFF_NOT_FOUND: 'Staff member not found.',
+    NEW_BRANCH_NOT_OWNED: 'You do not own the new branch.',
+    JOB_INVITE_NOT_FOUND: 'Job invitation not found.',
+    INVITE_ALREADY_HANDLED:
+      'This invitation has already been answered or revoked.',
+    NOT_STAFF: 'You are not staff or not assigned to any branch.',
+    ADMIN_RESTAURANT_REQUIRED: 'Admin must specify restaurantId.',
+    OWN_RESTAURANT_NOT_FOUND: 'No restaurant owned by you was found.',
+    INGREDIENT_SHORT_PAYMENT: (a0: string) =>
+      `Not enough "${a0}" in stock to complete payment.`,
+    RECIPE_OR_BRANCH_INVALID: 'Invalid recipe or branch.',
+    INGREDIENT_SHORT_ORDER: (a0: string) =>
+      `Not enough "${a0}" in stock to complete the order.`,
+    STAFF_NO_BRANCH: 'This staff member has not been assigned to a branch.',
+    RESTAURANT_ID_REQUIRED: 'Please provide the branch ID (restaurantId).',
+    BRANCH_NO_PERMISSION: 'You do not own or manage this branch.',
+    INGREDIENT_NOT_FOUND: 'Ingredient not found',
+    INGREDIENT_UPDATE_FORBIDDEN:
+      'You are not allowed to change this ingredient',
+    INGREDIENT_DELETE_FORBIDDEN:
+      'You are not allowed to delete this ingredient',
+    INGREDIENT_IMPORT_FORBIDDEN:
+      'You are not allowed to stock in this ingredient',
+    FOOD_NOT_FOUND: 'Dish not found',
+    FOOD_NOT_IN_BRANCH: 'This dish does not belong to a branch you manage',
+    RECIPE_INGREDIENT_INVALID:
+      'Some ingredients are invalid or do not belong to this branch',
+    IMAGE_ONLY: 'Only image files (image/*) are accepted',
+    IMAGE_REQUIRED: 'Please choose an image file to upload.',
+    IMAGES_REQUIRED: 'Please choose at least one image file.',
+    MAX_5_IMAGES: 'Up to 5 images per post.',
+    PUBLIC_ID_REQUIRED: 'publicId is required.',
+    UPLOAD_FAILED: (a0: string) => `Image upload failed: ${a0}`,
+    IMAGE_DELETE_FAILED: 'Could not delete the image.',
+    NOTIFICATION_NOT_FOUND: 'Notification not found',
+    NOTIFICATION_FORBIDDEN: 'You are not allowed to modify this notification',
+    SELECTED_RESTAURANT_NOT_FOUND: 'The selected restaurant was not found',
+    NO_RESTAURANT_FOR_OFFER:
+      'You do not own a restaurant to post promotions for',
+    OFFER_NOT_FOUND: 'Promotion not found',
+    OFFER_UPDATE_FORBIDDEN: 'You are not allowed to edit this promotion',
+    SYSTEM_OFFER_FORBIDDEN: 'You are not allowed to edit system promotions',
+    OFFER_DELETE_FORBIDDEN: 'You are not allowed to delete this promotion',
+    TRANSFER_NEEDS_PAYOS: 'Bank transfers must be confirmed through PayOS.',
+    QUANTITY_INVALID: 'Item quantity must be a positive whole number.',
+    TABLE_NOT_IN_BRANCH: 'The selected table does not belong to this branch.',
+    ORDER_RESTAURANT_FORBIDDEN:
+      'You are not allowed to create invoices for this restaurant.',
+    ORDER_BRANCH_FORBIDDEN:
+      'You are not allowed to create invoices for another branch.',
+    ORDER_FOODS_INVALID:
+      'One or more dishes do not exist or do not belong to this branch.',
+    FOOD_INACTIVE: (a0: string) => `The dish "${a0}" is currently unavailable.`,
+    FOOD_INVALID: 'Invalid dish.',
+    PRICE_MISMATCH: (a0: string) =>
+      `The price of "${a0}" does not match the system.`,
+    SUBTOTAL_MISMATCH: 'The subtotal does not match the system.',
+    VOUCHER_CODE_INVALID: 'The voucher code does not exist or is invalid.',
+    VOUCHER_ALREADY_USED: 'This voucher has already been used.',
+    VOUCHER_NOT_FOR_BRANCH: 'This voucher cannot be used at this branch.',
+    VOUCHER_EXPIRED: 'This voucher has expired.',
+    VOUCHER_MIN_SPEND: (a0: string) =>
+      `The order has not reached the minimum of ${a0} required for this voucher.`,
+    DISCOUNT_MISMATCH: 'The discount does not match the system.',
+    TOTAL_MISMATCH: 'The final total does not match the system.',
+    PAYMENT_ALREADY_PROCESSED: 'This transaction has already been processed.',
+    TABLE_AWAITING_PAYOS:
+      'This table is awaiting PayOS reconciliation. Check the transaction before collecting payment.',
+    ORDER_REPORT_RESTAURANT_FORBIDDEN:
+      'You are not allowed to view invoice reports for this restaurant.',
+    ORDER_REPORT_BRANCH_FORBIDDEN:
+      'You are not allowed to view invoice reports for this branch.',
+    ORDER_HISTORY_FORBIDDEN:
+      'Only an ADMIN, the restaurant owner or authorized staff can view invoice history.',
+    PAYMENT_CREATING: 'The transaction is being created. Please check again.',
+    PAYMENT_TABLE_AMOUNT_REQUIRED:
+      'A valid table and payment amount are required.',
+    PAYMENT_MISMATCH: 'The transaction details do not match.',
+    TABLE_PAYMENT_PENDING:
+      'This table already has a PayOS transaction in progress. Do not collect payment again.',
+    PAYOS_LINK_MISMATCH: 'The PayOS link details do not match.',
+    PAYMENT_NOT_FOUND: 'Transaction not found.',
+    PAYOS_CODE_AMOUNT_MISMATCH:
+      'The PayOS transaction code or amount does not match.',
+    PAYOS_CREATE_FAILED: (a0: string) =>
+      `Could not create the PayOS payment link: ${a0}`,
+    PAYOS_FETCH_FAILED: (a0: string) =>
+      `Could not fetch the PayOS payment details: ${a0}`,
+    BRANCH_NOT_FOUND: 'Restaurant branch not found.',
+    RESTAURANT_MANAGE_FORBIDDEN:
+      'You are not allowed to manage this restaurant.',
+    POS_CODE_EXISTS: 'This POS terminal code already exists.',
+    POS_NAME_EXISTS: 'This POS terminal name is already used at this branch.',
+    POS_NOT_FOUND: 'POS terminal not found.',
+    POS_UPDATE_FORBIDDEN: 'You are not allowed to update this POS terminal.',
+    POS_DELETE_FORBIDDEN: 'You are not allowed to delete this POS terminal.',
+    RESTAURANT_NOT_FOUND: 'Restaurant not found.',
+    RESTAURANT_INFO_FORBIDDEN:
+      "You are not allowed to access this restaurant's information.",
+    NOT_IN_BRANCH: 'You do not belong to this restaurant branch.',
+    RESTAURANT_LOGS_FORBIDDEN:
+      "You are not allowed to access this restaurant's logs.",
+    POS_LOGIN_INVALID: 'Incorrect POS terminal code or password.',
+    POS_DISABLED: 'This POS terminal is currently disabled.',
+    POS_NOT_IN_BRANCH:
+      'You do not belong to the branch that owns this POS terminal.',
+    REPORT_NOT_FOUND: 'Report not found',
+    POST_NOT_FOUND: 'Post not found',
+    POST_UPDATE_FORBIDDEN: 'You are not allowed to edit this post',
+    POST_DELETE_FORBIDDEN: 'You are not allowed to delete this post',
+    TABLE_RESTAURANT_FORBIDDEN:
+      'You are not allowed to manage tables for this restaurant.',
+    TABLE_BRANCH_FORBIDDEN:
+      'You are not allowed to manage tables for this branch.',
+    ACTION_FORBIDDEN: 'You are not allowed to perform this action.',
+    TABLE_NAME_EXISTS: 'A table with this name already exists at this branch',
+    TABLE_BULK_MAX: 'You can create up to 100 tables at a time',
+    TABLE_NOT_FOUND: 'Table not found',
+    TABLE_SOURCE_TARGET_NOT_FOUND: 'Source or target table not found',
+    TABLES_DIFFERENT_BRANCH: 'Both tables must belong to the same branch',
+    NO_RESTAURANT_FOR_VOUCHER:
+      'You do not own a restaurant to create vouchers for',
+    VOUCHER_NOT_FOUND: 'Voucher not found',
+    VOUCHER_UPDATE_FORBIDDEN: 'You are not allowed to edit this voucher',
+    SYSTEM_VOUCHER_FORBIDDEN: 'You are not allowed to edit system vouchers',
+    VOUCHER_DELETE_FORBIDDEN: 'You are not allowed to delete this voucher',
+    WALLET_VOUCHER_NOT_FOUND: 'Voucher not found in your wallet',
+    WALLET_VOUCHER_ACTIVE:
+      'This voucher is still valid and unused, so it cannot be removed from your wallet',
+    USER_NOT_FOUND: 'User not found',
+    NOT_ENOUGH_POINTS: 'You do not have enough reward points for this voucher',
+    VOUCHER_OUT_OF_STOCK: 'This voucher has no uses left',
+    OWN_VOUCHER_REDEEM: "You cannot redeem your own restaurant's voucher",
+    NO_RESTAURANT_FOR_POINTS_CODE:
+      'You do not own a restaurant to create points codes for',
+    NO_RESTAURANT_FOR_POINTS_LOG:
+      'You do not own a restaurant to view points code logs for',
+    POINTS_CODE_INVALID: 'The points code is invalid or does not exist',
+    POINTS_CODE_USED: 'This points code has already been used',
+    POINTS_CODE_EXPIRED: 'This points code has expired (over 5 minutes)',
+    USER_ACCOUNT_NOT_FOUND: 'User account not found',
+    OWN_POINTS_CODE: "You cannot use your own restaurant's points code",
+    POINTS_CODE_USED_OR_INVALID:
+      'This points code has already been used or is invalid.',
+    VOUCHER_CODE_INVALID2: 'The voucher code does not exist or is invalid',
+    NO_RESTAURANT_FOR_VERIFY:
+      'You do not own a restaurant to verify vouchers for',
+    VOUCHER_NOT_FOR_RESTAURANT:
+      'This voucher cannot be used at your restaurant',
+    VOUCHER_CODE_NOT_FOUND: 'The voucher code does not exist',
+    CHAT_MESSAGE_TOO_LONG: 'Message is too long (max 1000 characters)',
+    OTP_RESENT: 'A new OTP has been sent.',
+    RESET_OTP_SENT: 'A password reset OTP has been sent to your email.',
+    OTP_LENGTH: 'The OTP must be exactly 6 digits',
+    DATE_FORMAT: 'Dates must use the YYYY-MM-DD format',
+    POINTS_CODE_LENGTH: 'The points code must be exactly 6 digits',
+    USER_NOT_EXIST: 'User does not exist.',
   },
 };

@@ -34,7 +34,7 @@ export const Placeholder = ({
         animate={{ opacity: 1, scale: 1 }} 
         className="glass p-12 rounded-3xl border border-orange-100 shadow-xl max-w-lg"
       >
-        <div className="w-16 h-16 bg-orange-50 rounded-full flex items-center justify-center text-primary mx-auto mb-6 text-3xl">
+        <div className="w-16 h-16 bg-orange-50 rounded-full flex items-center justify-center text-primary-ink mx-auto mb-6 text-3xl">
           {icon}
         </div>
         <h2 className="text-h2 mb-4 text-gray-800">{title}</h2>

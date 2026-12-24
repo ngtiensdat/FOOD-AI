@@ -90,7 +90,7 @@ export const AdminFoodModal = ({
           {/* Header */}
           <div className="flex justify-between items-center pb-4 border-b border-gray-100 dark:border-slate-800 mb-4">
             <h3 className="text-lg font-black text-gray-900 dark:text-white flex items-center gap-2.5">
-              <Settings className="text-primary" size={20} />
+              <Settings className="text-primary-ink" size={20} />
               <span>{LABELS.ADMIN.MODAL.EDIT_TITLE}</span>
             </h3>
             <Button 
@@ -107,7 +107,7 @@ export const AdminFoodModal = ({
             {/* Tên món */}
             <div className="space-y-1.5">
               <label className="text-xs font-bold text-gray-700 dark:text-slate-300 ml-0.5">
-                {LABELS.ADMIN.MODAL.FOOD_NAME} <span className="text-rose-500">*</span>
+                {LABELS.ADMIN.MODAL.FOOD_NAME} <span className="text-rose-600 dark:text-rose-400">*</span>
               </label>
               <Input 
                 variant="none"
@@ -122,7 +122,7 @@ export const AdminFoodModal = ({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
               <div className="space-y-1.5">
                 <label className="text-xs font-bold text-gray-700 dark:text-slate-300 ml-0.5">
-                  {LABELS.ADMIN.MODAL.PRICE} (VNĐ) <span className="text-rose-500">*</span>
+                  {LABELS.ADMIN.MODAL.PRICE} {LABELS.UI.ADMIN_FOOD_MODAL.CURRENCY} <span className="text-rose-600 dark:text-rose-400">*</span>
                 </label>
                 <Input 
                   variant="none"
@@ -140,7 +140,7 @@ export const AdminFoodModal = ({
                 </label>
                 <Input 
                   variant="none"
-                  placeholder="VD: Cay, Món chay, Bán chạy..."
+                  placeholder={LABELS.UI.ADMIN_FOOD_MODAL.TAGS_PLACEHOLDER}
                   className="w-full bg-gray-50 dark:bg-slate-900/50 border border-gray-200 dark:border-slate-800 rounded-xl py-2.5 px-3.5 text-xs font-semibold text-gray-800 dark:text-slate-200 outline-none focus:border-primary focus:ring-2 focus:ring-primary/10 transition-all"
                   value={editFormData.tags} 
                   onChange={e => setEditFormData({ ...editFormData, tags: e.target.value })} 
@@ -201,7 +201,7 @@ export const AdminFoodModal = ({
               {isSaving ? (
                 <>
                   <Loader2 size={16} className="animate-spin" />
-                  {isUploadingImage ? 'Đang tải ảnh và lưu...' : LABELS.COMMON.PROCESSING}
+                  {isUploadingImage ? LABELS.UI.ADMIN_FOOD_MODAL.UPLOADING_SAVING : LABELS.COMMON.PROCESSING}
                 </>
               ) : (
                 LABELS.COMMON.SAVE

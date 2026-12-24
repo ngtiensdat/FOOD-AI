@@ -65,11 +65,11 @@ export const OffersSection = ({ user, setActiveTab }: OffersSectionProps) => {
               size="none"
               className={`w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-xs font-bold transition-all cursor-pointer ${
                 activeSection === 'PROMOTIONS'
-                  ? 'bg-primary/10 text-primary border border-primary/20 shadow-sm shadow-primary/5'
+                  ? 'bg-primary/10 text-primary-ink border border-primary/20 shadow-sm shadow-primary/5'
                   : 'text-gray-600 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-900/50 border border-transparent'
               }`}
             >
-              <Tag size={16} className={activeSection === 'PROMOTIONS' ? 'text-primary' : 'text-gray-400'} />
+              <Tag size={16} className={activeSection === 'PROMOTIONS' ? 'text-primary-ink' : 'text-gray-400'} />
               <span>{LABELS.OFFERS.TABS.PROMOTIONS}</span>
             </Button>
 
@@ -79,11 +79,11 @@ export const OffersSection = ({ user, setActiveTab }: OffersSectionProps) => {
               size="none"
               className={`w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-xs font-bold transition-all cursor-pointer ${
                 activeSection === 'VOUCHERS'
-                  ? 'bg-primary/10 text-primary border border-primary/20 shadow-sm shadow-primary/5'
-                  : 'text-gray-600 dark:text-slate-350 hover:bg-gray-50 dark:hover:bg-slate-900/50 border border-transparent'
+                  ? 'bg-primary/10 text-primary-ink border border-primary/20 shadow-sm shadow-primary/5'
+                  : 'text-gray-600 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-900/50 border border-transparent'
               }`}
             >
-              <Percent size={16} className={activeSection === 'VOUCHERS' ? 'text-primary' : 'text-gray-400'} />
+              <Percent size={16} className={activeSection === 'VOUCHERS' ? 'text-primary-ink' : 'text-gray-400'} />
               <span>{LABELS.OFFERS.TABS.VOUCHER_MALL}</span>
             </Button>
           </div>
@@ -111,11 +111,11 @@ export const OffersSection = ({ user, setActiveTab }: OffersSectionProps) => {
                     size="none"
                     className={`w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-xs font-bold transition-all cursor-pointer ${
                       isActive
-                        ? 'bg-primary/10 text-primary border border-primary/20 shadow-sm shadow-primary/5'
-                        : 'text-gray-600 dark:text-slate-350 hover:bg-gray-50 dark:hover:bg-slate-900/50 border border-transparent'
+                        ? 'bg-primary/10 text-primary-ink border border-primary/20 shadow-sm shadow-primary/5'
+                        : 'text-gray-600 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-900/50 border border-transparent'
                     }`}
                   >
-                    <Icon size={16} className={isActive ? 'text-primary' : 'text-gray-400'} />
+                    <Icon size={16} className={isActive ? 'text-primary-ink' : 'text-gray-400'} />
                     <span>{tab.label}</span>
                   </Button>
                 );
@@ -125,7 +125,7 @@ export const OffersSection = ({ user, setActiveTab }: OffersSectionProps) => {
             user && (
               <div className="card-premium p-5 bg-gradient-to-br from-amber-500/5 via-orange-500/5 to-transparent border border-amber-500/10 rounded-3xl text-center shadow-sm relative overflow-hidden">
                 <p className="text-[10px] text-gray-400 font-black uppercase tracking-wider">{LABELS.LOYALTY.POINTS_BALANCE}</p>
-                <p className="text-3xl font-black text-amber-500 mt-1.5 flex items-center justify-center gap-1.5 animate-pulse">
+                <p className="text-3xl font-black text-amber-700 dark:text-amber-400 mt-1.5 flex items-center justify-center gap-1.5 animate-pulse">
                   <span>⭐</span>
                   <span>{(user.points || 0).toLocaleString()}</span>
                 </p>
@@ -258,7 +258,7 @@ export const OffersSection = ({ user, setActiveTab }: OffersSectionProps) => {
                         >
                           <div className="flex items-center gap-3">
                             {group.id === null ? (
-                              <div className="w-9 h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
+                              <div className="w-9 h-9 rounded-xl bg-primary/10 text-primary-ink flex items-center justify-center">
                                 <Sparkles size={18} />
                               </div>
                             ) : (

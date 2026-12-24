@@ -12,6 +12,7 @@ import {
 } from '@nestjs/common';
 import { appConfig } from '../../config/app.config';
 import type { Redis } from 'ioredis';
+import { t } from '../i18n/i18n.context';
 
 @Injectable()
 export class RedisService implements OnModuleInit, OnModuleDestroy {
@@ -330,7 +331,10 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
       // Chỉ khi Redis lỗi thật mới rơi xuống khóa trong bộ nhớ.
       if (!redisFailed) {
         throw new ConflictException(
-          'Tin nhắn trước đang được xử lý, vui lòng thử lại sau giây lát.',
+          t(
+            'ERRORS.CHAT_BUSY',
+            'Tin nhắn trước đang được xử lý, vui lòng thử lại sau giây lát.',
+          ),
         );
       }
     }

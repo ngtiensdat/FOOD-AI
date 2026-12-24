@@ -54,19 +54,19 @@ export default function VouchersPage() {
           <SidebarItem icon={ArrowLeft} label={LABELS.COMMON?.BACK_HOME || 'Quay lại Trang chủ'} href="/" />
           <SidebarItem
             icon={Ticket}
-            label="Chợ Voucher"
+            label={LABELS.UI.VOUCHERS_PAGE.MARKET}
             active={activeSubTab === 'MALL'}
             onClick={() => setActiveSubTab('MALL')}
           />
           <SidebarItem
             icon={CheckCircle2}
-            label="Ví Voucher của tôi"
+            label={LABELS.UI.VOUCHERS_PAGE.MY_WALLET}
             active={activeSubTab === 'WALLET'}
             onClick={() => setActiveSubTab('WALLET')}
           />
           <SidebarItem
             icon={Award}
-            label="Nhập mã tích điểm"
+            label={LABELS.UI.VOUCHERS_PAGE.REDEEM_CODE}
             active={activeSubTab === 'CLAIM'}
             onClick={() => setActiveSubTab('CLAIM')}
           />

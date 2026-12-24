@@ -9,7 +9,7 @@ import { toast } from '@/store/useToastStore';
 import { motion, AnimatePresence } from 'framer-motion';
 import { AiMessengerBox } from './AiMessengerBox';
 import { SafeImage } from '@/components/base/SafeImage';
-import { LABELS } from '@/constants/labels';
+import { LABELS, getDateLocale } from '@/constants/labels';
 
 interface ChatCenterProps {
   userId: number;
@@ -197,17 +197,17 @@ export const ChatCenter = ({ userId, isOpen, onClose, onOpen }: ChatCenterProps)
       setSelectedConversation(fullConv);
       setIsCreatingGroup(false);
     } catch (err) {
-      toast.error('Không thể bắt đầu trò chuyện');
+      toast.error(LABELS.UI.CHAT_CENTER.START_FAILED);
     }
   };
 
   const handleCreateGroup = async () => {
     if (!groupName.trim()) {
-      toast.error('Vui lòng nhập tên nhóm');
+      toast.error(LABELS.UI.CHAT_CENTER.GROUP_NAME_REQUIRED);
       return;
     }
     if (selectedGroupUsers.length === 0) {
-      toast.error('Vui lòng chọn ít nhất 1 thành viên');
+      toast.error(LABELS.UI.CHAT_CENTER.MEMBER_REQUIRED);
       return;
     }
 
@@ -216,7 +216,7 @@ export const ChatCenter = ({ userId, isOpen, onClose, onOpen }: ChatCenterProps)
         groupName.trim(),
         selectedGroupUsers.map((u) => u.id),
       );
-      toast.success('Đã tạo nhóm trò chuyện thành công!');
+      toast.success(LABELS.UI.CHAT_CENTER.GROUP_CREATED);
       
       setGroupName('');
       setSelectedGroupUsers([]);
@@ -240,7 +240,7 @@ export const ChatCenter = ({ userId, isOpen, onClose, onOpen }: ChatCenterProps)
       setSelectedConversation(fullConv);
       loadConversations();
     } catch (err) {
-      toast.error('Không thể tạo nhóm trò chuyện');
+      toast.error(LABELS.UI.CHAT_CENTER.GROUP_CREATE_FAILED);
     }
   };
 
@@ -256,7 +256,7 @@ export const ChatCenter = ({ userId, isOpen, onClose, onOpen }: ChatCenterProps)
       setMessages((prev) => [...prev, msg]);
       loadConversations();
     } catch (err) {
-      toast.error('Không thể gửi tin nhắn');
+      toast.error(LABELS.UI.CHAT_CENTER.SEND_FAILED);
     }
   };
 
@@ -264,7 +264,7 @@ export const ChatCenter = ({ userId, isOpen, onClose, onOpen }: ChatCenterProps)
     if (!selectedConversation) return;
     try {
       await chatService.acceptRequest(selectedConversation.id);
-      toast.success('Đã chấp nhận yêu cầu trò chuyện');
+      toast.success(LABELS.UI.CHAT_CENTER.REQUEST_ACCEPTED);
       
       // Update local acceptance state
       setSelectedConversation((prev) => {
@@ -280,7 +280,7 @@ export const ChatCenter = ({ userId, isOpen, onClose, onOpen }: ChatCenterProps)
       // Reload conversations
       loadConversations();
     } catch (err) {
-      toast.error('Có lỗi xảy ra khi chấp nhận');
+      toast.error(LABELS.UI.CHAT_CENTER.ACCEPT_FAILED);
     }
   };
 
@@ -294,10 +294,10 @@ export const ChatCenter = ({ userId, isOpen, onClose, onOpen }: ChatCenterProps)
   };
 
   const getChatPartner = (conv: Conversation) => {
-    if (conv.isGroup) return { name: conv.name || 'Nhóm Trò Chuyện', avatar: null };
+    if (conv.isGroup) return { name: conv.name || LABELS.UI.CHAT_CENTER.GROUP_DEFAULT_NAME, avatar: null };
     const partner = conv.participants.find((p) => p.id !== userId);
     return {
-      name: partner?.name || 'Người dùng Food AI',
+      name: partner?.name || LABELS.UI.CHAT_CENTER.DEFAULT_USER,
       avatar: partner?.avatar || null,
       role: partner?.role || '',
     };
@@ -322,8 +322,8 @@ export const ChatCenter = ({ userId, isOpen, onClose, onOpen }: ChatCenterProps)
             {/* Header Area */}
             <div className="p-4 border-b border-gray-50 dark:border-slate-900 flex items-center justify-between bg-gray-50/50 dark:bg-slate-900/30">
               <div className="flex items-center gap-2">
-                <MessageSquare className="text-primary" size={22} />
-                <span className="font-black text-base text-gray-800 dark:text-white">Trung tâm tin nhắn</span>
+                <MessageSquare className="text-primary-ink" size={22} />
+                <span className="font-black text-base text-gray-800 dark:text-white">{LABELS.UI.CHAT_CENTER.TITLE}</span>
               </div>
               <button
                 onClick={onClose}
@@ -342,10 +342,10 @@ export const ChatCenter = ({ userId, isOpen, onClose, onOpen }: ChatCenterProps)
                   <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
                   <input
                     type="text"
-                    placeholder="Tìm kiếm người dùng..."
+                    placeholder={LABELS.UI.CHAT_CENTER.SEARCH_USERS}
                     value={searchQuery}
                     onChange={(e) => handleSearch(e.target.value)}
-                    className="w-full pl-9 pr-8 py-2 bg-white dark:bg-slate-900 border border-gray-150 dark:border-slate-800 rounded-xl outline-none text-xs font-bold text-gray-750 dark:text-slate-200 focus:ring-1 focus:ring-primary focus:border-primary shadow-sm"
+                    className="w-full pl-9 pr-8 py-2 bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 rounded-xl outline-none text-xs font-bold text-gray-700 dark:text-slate-200 focus:ring-1 focus:ring-primary focus:border-primary shadow-sm"
                   />
                   {searchQuery && (
                     <button
@@ -361,22 +361,22 @@ export const ChatCenter = ({ userId, isOpen, onClose, onOpen }: ChatCenterProps)
                 {!isCreatingGroup ? (
                   <button
                     onClick={() => setIsCreatingGroup(true)}
-                    className="w-full py-2 px-3 border border-dashed border-primary/40 text-primary hover:border-primary font-black text-[11px] uppercase tracking-wider rounded-xl flex items-center justify-center gap-1.5 transition-colors cursor-pointer bg-primary/[0.02]"
+                    className="w-full py-2 px-3 border border-dashed border-primary/40 text-primary-ink hover:border-primary font-black text-[11px] uppercase tracking-wider rounded-xl flex items-center justify-center gap-1.5 transition-colors cursor-pointer bg-primary/[0.02]"
                   >
                     <Plus size={14} />
-                    Tạo nhóm trò chuyện mới
+                    {LABELS.UI.CHAT_CENTER.NEW_GROUP}
                   </button>
                 ) : (
                   // Group Creation Panel
-                  <div className="bg-white dark:bg-slate-900 border border-gray-150 dark:border-slate-800 p-3.5 rounded-2xl space-y-3 animate-in slide-in-from-top-2 duration-200">
+                  <div className="bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 p-3.5 rounded-2xl space-y-3 animate-in slide-in-from-top-2 duration-200">
                     <div className="flex justify-between items-center pb-1.5 border-b border-gray-50 dark:border-slate-800/80">
-                      <span className="text-xs font-black uppercase text-gray-800 dark:text-white flex items-center gap-1"><Users size={14} /> Thiết lập nhóm</span>
+                      <span className="text-xs font-black uppercase text-gray-800 dark:text-white flex items-center gap-1"><Users size={14} /> {LABELS.UI.CHAT_CENTER.GROUP_SETUP}</span>
                       <button onClick={() => setIsCreatingGroup(false)} className="text-gray-400 hover:text-gray-600"><X size={14} /></button>
                     </div>
 
                     <Input
                       variant="none"
-                      placeholder="Đặt tên cho nhóm..."
+                      placeholder={LABELS.UI.CHAT_CENTER.GROUP_NAME_PLACEHOLDER}
                       value={groupName}
                       onChange={(e) => setGroupName((e.target as HTMLInputElement).value)}
                       className="w-full px-3 py-2 border border-gray-200 dark:border-slate-800 text-xs font-bold rounded-xl"
@@ -386,7 +386,7 @@ export const ChatCenter = ({ userId, isOpen, onClose, onOpen }: ChatCenterProps)
                     {selectedGroupUsers.length > 0 && (
                       <div className="flex flex-wrap gap-1.5 max-h-20 overflow-y-auto">
                         {selectedGroupUsers.map((u) => (
-                          <span key={u.id} className="inline-flex items-center gap-1 bg-primary/10 text-primary border border-primary/15 text-[10px] font-black px-2 py-0.5 rounded-lg">
+                          <span key={u.id} className="inline-flex items-center gap-1 bg-primary/10 text-primary-ink border border-primary/15 text-[10px] font-black px-2 py-0.5 rounded-lg">
                             {u.name}
                             <button onClick={() => toggleGroupParticipant(u)} className="hover:text-red-500"><X size={10} /></button>
                           </span>
@@ -399,7 +399,7 @@ export const ChatCenter = ({ userId, isOpen, onClose, onOpen }: ChatCenterProps)
                       disabled={!groupName.trim() || selectedGroupUsers.length === 0}
                       className="w-full py-2 text-[10px] font-black uppercase tracking-wide bg-primary hover:bg-primary-light"
                     >
-                      Tạo nhóm ({selectedGroupUsers.length})
+                      {LABELS.UI.CHAT_CENTER.CREATE_GROUP}{selectedGroupUsers.length})
                     </Button>
                   </div>
                 )}
@@ -408,11 +408,11 @@ export const ChatCenter = ({ userId, isOpen, onClose, onOpen }: ChatCenterProps)
               {/* SEARCH RESULTS DROPDOWN */}
               {searchQuery.trim() && (
                 <div className="flex-1 overflow-y-auto divide-y divide-gray-50 dark:divide-slate-900 bg-white dark:bg-slate-950">
-                  <span className="block px-4 py-2 text-[9px] font-black uppercase text-gray-400 bg-slate-50/50 dark:bg-slate-900/30">Kết quả tìm kiếm</span>
+                  <span className="block px-4 py-2 text-[9px] font-black uppercase text-gray-400 bg-slate-50/50 dark:bg-slate-900/30">{LABELS.UI.CHAT_CENTER.SEARCH_RESULTS}</span>
                   {isSearching ? (
-                    <div className="text-center py-8 text-xs font-bold text-gray-400">Đang tìm...</div>
+                    <div className="text-center py-8 text-xs font-bold text-gray-400">{LABELS.UI.CHAT_CENTER.SEARCHING}</div>
                   ) : searchResults.length === 0 ? (
-                    <div className="text-center py-8 text-xs font-bold text-gray-400">Không tìm thấy người dùng nào</div>
+                    <div className="text-center py-8 text-xs font-bold text-gray-400">{LABELS.UI.CHAT_CENTER.NO_USERS}</div>
                   ) : (
                     searchResults.map((user) => (
                       <div
@@ -442,7 +442,7 @@ export const ChatCenter = ({ userId, isOpen, onClose, onOpen }: ChatCenterProps)
                             className="w-4 h-4 accent-primary"
                           />
                         ) : (
-                          <Plus size={16} className="text-primary" />
+                          <Plus size={16} className="text-primary-ink" />
                         )}
                       </div>
                     ))
@@ -459,11 +459,11 @@ export const ChatCenter = ({ userId, isOpen, onClose, onOpen }: ChatCenterProps)
                       onClick={() => setActiveSubTab('inbox')}
                       className={`py-3 text-[11px] font-black uppercase tracking-wider border-b-2 transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
                         activeSubTab === 'inbox'
-                          ? 'border-primary text-primary'
+                          ? 'border-primary text-primary-ink'
                           : 'border-transparent text-gray-400 hover:text-gray-600'
                       }`}
                     >
-                      <span>Hộp thư</span>
+                      <span>{LABELS.UI.CHAT_CENTER.INBOX}</span>
                       {hasInboxUnread && (
                         <span className="w-2 h-2 rounded-full bg-rose-500 shrink-0" />
                       )}
@@ -472,11 +472,11 @@ export const ChatCenter = ({ userId, isOpen, onClose, onOpen }: ChatCenterProps)
                       onClick={() => setActiveSubTab('requests')}
                       className={`py-3 text-[11px] font-black uppercase tracking-wider border-b-2 transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
                         activeSubTab === 'requests'
-                          ? 'border-primary text-primary animate-pulse'
+                          ? 'border-primary text-primary-ink animate-pulse'
                           : 'border-transparent text-gray-400 hover:text-gray-600'
                       }`}
                     >
-                      <span>Tin nhắn chờ</span>
+                      <span>{LABELS.UI.CHAT_CENTER.PENDING}</span>
                       {hasRequestsUnread && (
                         <span className="w-2 h-2 rounded-full bg-rose-500 shrink-0" />
                       )}
@@ -507,7 +507,7 @@ export const ChatCenter = ({ userId, isOpen, onClose, onOpen }: ChatCenterProps)
                     {conversations.length === 0 ? (
                       <div className="text-center py-10 text-gray-400 space-y-2">
                         <Inbox className="mx-auto text-gray-300 dark:text-slate-700" size={36} />
-                        <p className="text-xs font-bold">Không có cuộc trò chuyện nào</p>
+                        <p className="text-xs font-bold">{LABELS.UI.CHAT_CENTER.NO_CONVERSATIONS}</p>
                       </div>
                     ) : (
                       conversations.map((conv) => {
@@ -535,13 +535,13 @@ export const ChatCenter = ({ userId, isOpen, onClose, onOpen }: ChatCenterProps)
                                   {partner.name}
                                 </h4>
                                 <span className="text-[9px] text-gray-400 font-bold shrink-0">
-                                  {new Date(conv.updatedAt).toLocaleDateString('vi-VN', { hour: '2-digit', minute: '2-digit' }).replace(',', '')}
+                                  {new Date(conv.updatedAt).toLocaleDateString(getDateLocale(), { hour: '2-digit', minute: '2-digit' }).replace(',', '')}
                                 </span>
                               </div>
                               <p className={`text-[10px] truncate leading-relaxed ${showDot ? 'text-gray-900 dark:text-slate-100 font-bold' : 'text-gray-400 font-semibold'}`}>
                                 {conv.lastMessage 
-                                  ? `${conv.lastMessage.sender.id === userId ? 'Bạn' : conv.lastMessage.sender.name}: ${conv.lastMessage.content}` 
-                                  : 'Bắt đầu cuộc hội thoại mới...'}
+                                  ? `${conv.lastMessage.sender.id === userId ? LABELS.UI.CHAT_CENTER.YOU : conv.lastMessage.sender.name}: ${conv.lastMessage.content}` 
+                                  : LABELS.UI.CHAT_CENTER.START_NEW}
                               </p>
                             </div>
 
@@ -580,10 +580,10 @@ export const ChatCenter = ({ userId, isOpen, onClose, onOpen }: ChatCenterProps)
           initial={{ y: 200, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: 200, opacity: 0 }}
-          className="fixed bottom-0 right-2 md:right-20 z-50 w-[328px] max-w-[calc(100vw-1rem)] h-[min(440px,calc(100vh-6rem))] bg-white dark:bg-slate-950 shadow-2xl rounded-t-[20px] border border-gray-250 dark:border-slate-800 flex flex-col overflow-hidden animate-in slide-in-from-bottom duration-300"
+          className="fixed bottom-0 right-2 md:right-20 z-50 w-[328px] max-w-[calc(100vw-1rem)] h-[min(440px,calc(100vh-6rem))] bg-white dark:bg-slate-950 shadow-2xl rounded-t-[20px] border border-gray-200 dark:border-slate-800 flex flex-col overflow-hidden animate-in slide-in-from-bottom duration-300"
         >
           {/* Header Area (Messenger styling) */}
-          <div className="p-3 border-b border-gray-150 dark:border-slate-800 flex items-center justify-between bg-primary text-white shrink-0">
+          <div className="p-3 border-b border-gray-200 dark:border-slate-800 flex items-center justify-between bg-primary text-white shrink-0">
             <div className="flex items-center gap-2.5 min-w-0">
               <button
                 onClick={() => {
@@ -591,7 +591,7 @@ export const ChatCenter = ({ userId, isOpen, onClose, onOpen }: ChatCenterProps)
                   onOpen(); // Reopen lists drawer!
                 }}
                 className="p-1 hover:bg-white/10 rounded-lg text-white transition-colors cursor-pointer shrink-0"
-                title="Quay lại danh sách"
+                title={LABELS.UI.CHAT_CENTER.BACK_TO_LIST}
               >
                 <ArrowLeft size={16} />
               </button>
@@ -609,8 +609,8 @@ export const ChatCenter = ({ userId, isOpen, onClose, onOpen }: ChatCenterProps)
                 </h4>
                 <span className="text-[9px] text-white/80 font-bold block uppercase tracking-wide">
                   {selectedConversation.isGroup 
-                    ? `${selectedConversation.participants.length} thành viên`
-                    : 'Đang hoạt động'}
+                    ? LABELS.UI.CHAT_CENTER.MEMBER_COUNT(selectedConversation.participants.length)
+                    : LABELS.UI.CHAT_CENTER.ACTIVE}
                 </span>
               </div>
             </div>
@@ -620,7 +620,7 @@ export const ChatCenter = ({ userId, isOpen, onClose, onOpen }: ChatCenterProps)
               <button
                 onClick={onClose}
                 className="p-1.5 hover:bg-white/10 rounded-lg text-white transition-colors cursor-pointer"
-                title="Thu nhỏ"
+                title={LABELS.UI.CHAT_CENTER.MINIMIZE}
               >
                 <span className="block w-2.5 h-0.5 bg-white rounded-full" />
               </button>
@@ -628,7 +628,7 @@ export const ChatCenter = ({ userId, isOpen, onClose, onOpen }: ChatCenterProps)
               <button
                 onClick={() => setSelectedConversation(null)}
                 className="p-1 hover:bg-white/10 rounded-lg text-white transition-colors cursor-pointer"
-                title="Đóng"
+                title={LABELS.UI.CHAT_CENTER.CLOSE}
               >
                 <X size={16} />
               </button>
@@ -638,12 +638,12 @@ export const ChatCenter = ({ userId, isOpen, onClose, onOpen }: ChatCenterProps)
           {/* Warning requests panel */}
           {activeSubTab === 'requests' && !selectedConversation.participants.find(p => p.id === userId)?.isAccepted && (
             <div className="p-3 bg-orange-50/50 dark:bg-amber-950/10 border-b border-orange-100 dark:border-amber-950/20 text-center space-y-1.5 shrink-0">
-              <AlertCircle className="mx-auto text-amber-500" size={20} />
-              <p className="text-[10px] font-bold text-gray-600 dark:text-slate-350 max-w-xs mx-auto">
-                Bạn và người này không follow nhau. Chấp nhận yêu cầu để chat.
+              <AlertCircle className="mx-auto text-amber-700 dark:text-amber-400" size={20} />
+              <p className="text-[10px] font-bold text-gray-600 dark:text-slate-300 max-w-xs mx-auto">
+                {LABELS.UI.CHAT_CENTER.NOT_MUTUAL}
               </p>
               <Button onClick={handleAcceptRequest} className="text-[9px] py-1 px-3 font-black rounded-lg">
-                Chấp nhận
+                {LABELS.UI.CHAT_CENTER.ACCEPT}
               </Button>
             </div>
           )}
@@ -672,7 +672,7 @@ export const ChatCenter = ({ userId, isOpen, onClose, onOpen }: ChatCenterProps)
                   }`}>
                     <p className="leading-relaxed break-words text-[11px]">{msg.content}</p>
                     <span className={`text-[8px] font-bold block mt-0.5 text-right ${isMe ? 'text-white/60' : 'text-gray-400'}`}>
-                      {new Date(msg.createdAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}
+                      {new Date(msg.createdAt).toLocaleTimeString(getDateLocale(), { hour: '2-digit', minute: '2-digit' })}
                     </span>
                   </div>
                 </div>
@@ -683,7 +683,7 @@ export const ChatCenter = ({ userId, isOpen, onClose, onOpen }: ChatCenterProps)
 
           {/* Form input field */}
           {(activeSubTab === 'inbox' || selectedConversation.participants.find(p => p.id === userId)?.isAccepted) && (
-            <form onSubmit={handleSendMessage} className="p-2 border-t border-gray-150 dark:border-slate-850 bg-white dark:bg-slate-950 flex gap-2 shrink-0">
+            <form onSubmit={handleSendMessage} className="p-2 border-t border-gray-200 dark:border-slate-800 bg-white dark:bg-slate-950 flex gap-2 shrink-0">
               <Input
                 variant="none"
                 type="text"
@@ -744,7 +744,7 @@ export const ChatCenter = ({ userId, isOpen, onClose, onOpen }: ChatCenterProps)
                 setSelectedConversation(null);
               }}
               className="absolute -top-1 -right-1 w-5 h-5 bg-slate-900 dark:bg-slate-800 hover:bg-rose-600 text-white rounded-full flex items-center justify-center transition-colors shadow-md border border-white text-[9px] cursor-pointer"
-              aria-label="Đóng cuộc hội thoại"
+              aria-label={LABELS.UI.CHAT_CENTER.CLOSE_CONVERSATION}
             >
               <X size={10} />
             </button>

@@ -35,7 +35,7 @@ const VoucherStatsPanel = ({ total, active, totalClaims, claimRate }: VoucherSta
   return (
     <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
       <div className="bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-800/80 rounded-2xl p-5 shadow-sm flex items-center gap-4">
-        <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+        <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary-ink flex items-center justify-center shrink-0">
           <Tag size={20} />
         </div>
         <div>
@@ -45,7 +45,7 @@ const VoucherStatsPanel = ({ total, active, totalClaims, claimRate }: VoucherSta
       </div>
 
       <div className="bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-800/80 rounded-2xl p-5 shadow-sm flex items-center gap-4">
-        <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center shrink-0">
+        <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 flex items-center justify-center shrink-0">
           <Clock size={20} />
         </div>
         <div>
@@ -55,7 +55,7 @@ const VoucherStatsPanel = ({ total, active, totalClaims, claimRate }: VoucherSta
       </div>
 
       <div className="bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-800/80 rounded-2xl p-5 shadow-sm flex items-center gap-4">
-        <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-500 flex items-center justify-center shrink-0">
+        <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-700 dark:text-amber-400 flex items-center justify-center shrink-0">
           <Award size={20} />
         </div>
         <div>
@@ -164,11 +164,11 @@ const VoucherRow = ({ voucher, copiedId, handleCopy, handleDeleteClick, handleEd
       <td className="px-6 py-4 font-mono">
         <button
           onClick={() => handleCopy(voucher.code, voucher.id)}
-          className="flex items-center gap-1.5 px-3 py-1.5 bg-gray-50 dark:bg-slate-950 hover:bg-primary/10 hover:text-primary dark:hover:bg-primary/20 text-[10px] font-bold rounded-lg border border-gray-100 dark:border-slate-800 transition-all cursor-pointer"
+          className="flex items-center gap-1.5 px-3 py-1.5 bg-gray-50 dark:bg-slate-950 hover:bg-primary/10 hover:text-primary-ink dark:hover:bg-primary/20 text-[10px] font-bold rounded-lg border border-gray-100 dark:border-slate-800 transition-all cursor-pointer"
         >
           <span className="uppercase tracking-wider">{voucher.code}</span>
           {copiedId === voucher.id ? (
-            <Check size={10} className="text-emerald-500 shrink-0" />
+            <Check size={10} className="text-emerald-700 dark:text-emerald-400 shrink-0" />
           ) : (
             <Copy size={10} className="text-gray-400 shrink-0" />
           )}
@@ -176,8 +176,8 @@ const VoucherRow = ({ voucher, copiedId, handleCopy, handleDeleteClick, handleEd
       </td>
 
       <td className="px-6 py-4">
-        <span className="text-primary font-extrabold text-xs block">{voucher.discountValue}</span>
-        <span className="text-[9px] text-amber-600 dark:text-amber-500 font-bold block mt-0.5">
+        <span className="text-primary-ink font-extrabold text-xs block">{voucher.discountValue}</span>
+        <span className="text-[9px] text-amber-700 dark:text-amber-500 font-bold block mt-0.5">
           <span className="inline-flex items-center gap-0.5">
             <Star size={10} className="text-amber-500 fill-current" />
             {voucher.pointsCost} {t.POINTS_SUFFIX}
@@ -201,7 +201,7 @@ const VoucherRow = ({ voucher, copiedId, handleCopy, handleDeleteClick, handleEd
       </td>
 
       <td className="px-6 py-4">
-        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[9px] font-black uppercase tracking-wider bg-emerald-500/10 text-emerald-500">
+        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[9px] font-black uppercase tracking-wider bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">
           {t.ACTIVE}
         </span>
         <span className="text-[10px] text-gray-400 block mt-1">{t.DAYS_FROM_CLAIM(voucher.expiryDays)}</span>
@@ -220,7 +220,7 @@ const VoucherRow = ({ voucher, copiedId, handleCopy, handleDeleteClick, handleEd
           onClick={() => handleDeleteClick(voucher.id)}
           variant="none"
           size="none"
-          className="p-2 bg-transparent hover:bg-rose-50 dark:hover:bg-rose-950/20 text-rose-500 rounded-xl transition-all border border-transparent hover:border-rose-100 cursor-pointer"
+          className="p-2 bg-transparent hover:bg-rose-50 dark:hover:bg-rose-950/20 text-rose-600 dark:text-rose-400 rounded-xl transition-all border border-transparent hover:border-rose-100 cursor-pointer"
         >
           <Trash2 size={16} />
         </Button>
@@ -262,7 +262,7 @@ export const VoucherManager = ({ restaurantId, restaurantName, activeSubTab, onT
       {!activeSubTab && (
         <div className="space-y-1 pb-2">
           <h1 className="text-xl font-black text-gray-900 dark:text-white flex items-center gap-2">
-            <Tag className="text-primary" size={22} />
+            <Tag className="text-primary-ink" size={22} />
             {t.TITLE}
           </h1>
           <p className="text-xs text-gray-400 font-semibold leading-relaxed">
@@ -419,7 +419,7 @@ export const VoucherManager = ({ restaurantId, restaurantName, activeSubTab, onT
                       disabled={!!activeCode}
                       className={`py-3 rounded-2xl text-xs font-black transition-all cursor-pointer ${
                         pointAmountSelect === val
-                          ? 'bg-amber-500 text-white shadow-md shadow-amber-500/10'
+                          ? 'bg-amber-700 text-white shadow-md shadow-amber-500/10'
                           : 'bg-gray-50 dark:bg-slate-950 border border-gray-100 dark:border-slate-800 text-gray-600 dark:text-gray-400 hover:bg-gray-100'
                       } disabled:opacity-50 disabled:cursor-not-allowed`}
                     >
@@ -445,14 +445,14 @@ export const VoucherManager = ({ restaurantId, restaurantName, activeSubTab, onT
                 <div className="p-4 bg-amber-500/5 dark:bg-amber-950/10 border border-amber-500/20 rounded-2xl text-center space-y-4 relative overflow-hidden animate-pulse">
                   <div>
                     <span className="text-[10px] text-gray-400 font-black uppercase tracking-wider block">{t.POINT_CODES.CURRENT_CODE_LABEL}</span>
-                    <span className="text-3xl font-black text-amber-500 tracking-widest font-mono block mt-1">
+                    <span className="text-3xl font-black text-amber-700 dark:text-amber-400 tracking-widest font-mono block mt-1">
                       {activeCode.code.slice(0, 3)} {activeCode.code.slice(3)}
                     </span>
-                    <span className="text-[10px] text-amber-600 dark:text-amber-400 font-bold block mt-1">{t.POINT_CODES.POINTS_VALUE_TEXT(activeCode.points)}</span>
+                    <span className="text-[10px] text-amber-700 dark:text-amber-400 font-bold block mt-1">{t.POINT_CODES.POINTS_VALUE_TEXT(activeCode.points)}</span>
                   </div>
 
                   <div className="flex items-center justify-center gap-1.5 text-xs font-bold text-gray-500 dark:text-slate-400">
-                    <Clock size={14} className="text-amber-500" />
+                    <Clock size={14} className="text-amber-700 dark:text-amber-400" />
                     <span>{t.POINT_CODES.EXPIRES_IN} </span>
                     <span className="font-mono font-extrabold text-slate-800 dark:text-white">
                       {Math.floor(timeLeft / 60)}:{(timeLeft % 60).toString().padStart(2, '0')}
@@ -497,7 +497,7 @@ export const VoucherManager = ({ restaurantId, restaurantName, activeSubTab, onT
                         return (
                           <tr key={code.id} className="hover:bg-gray-50/50 dark:hover:bg-slate-950/20 transition-all">
                             <td className="px-6 py-4 font-mono font-extrabold text-slate-700 dark:text-white uppercase tracking-wider">{code.code}</td>
-                            <td className="px-6 py-4 text-amber-500 font-black">
+                            <td className="px-6 py-4 text-amber-700 dark:text-amber-400 font-black">
                               <span className="inline-flex items-center gap-1">
                                 <Star size={12} className="text-amber-500 fill-current" />
                                 {code.points}
@@ -509,10 +509,10 @@ export const VoucherManager = ({ restaurantId, restaurantName, activeSubTab, onT
                             <td className="px-6 py-4">
                               <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider ${
                                 isUsed
-                                  ? 'bg-emerald-500/10 text-emerald-500'
+                                  ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
                                   : isExpired
-                                  ? 'bg-rose-500/10 text-rose-500'
-                                  : 'bg-amber-500/10 text-amber-500'
+                                  ? 'bg-rose-500/10 text-rose-700 dark:text-rose-400'
+                                  : 'bg-amber-500/10 text-amber-700 dark:text-amber-400'
                               }`}>
                                 {isUsed ? t.POINT_CODES.USED : isExpired ? t.TABLE.EXPIRED : t.POINT_CODES.PENDING}
                               </span>
@@ -546,7 +546,7 @@ export const VoucherManager = ({ restaurantId, restaurantName, activeSubTab, onT
           <div className="bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-6">
             <div>
               <h3 className="text-sm font-extrabold text-gray-800 dark:text-white flex items-center gap-2">
-                <Gift className="text-primary animate-pulse" size={20} />
+                <Gift className="text-primary-ink animate-pulse" size={20} />
                 <span>{t.TAB_VERIFY_VOUCHER}</span>
               </h3>
               <p className="text-[10px] text-gray-400 font-bold mt-1">
@@ -584,7 +584,7 @@ export const VoucherManager = ({ restaurantId, restaurantName, activeSubTab, onT
               <div className="space-y-4 pt-4 border-t border-gray-100 dark:border-slate-800/80 animate-in slide-in-from-top-4 duration-300">
                 {verificationResult.isValid ? (
                   <div className="p-4 bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-900/40 rounded-2xl space-y-4">
-                    <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 text-xs font-black uppercase tracking-wider">
+                    <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-400 text-xs font-black uppercase tracking-wider">
                       <CheckCircle2 size={16} />
                       <span>{t.VERIFY_VOUCHER.STATUS_VALID}</span>
                     </div>
@@ -597,7 +597,7 @@ export const VoucherManager = ({ restaurantId, restaurantName, activeSubTab, onT
                         </div>
                         <div>
                           <span className="text-gray-400 block text-[9px] uppercase tracking-wider">{t.VERIFY_VOUCHER.DISCOUNT}</span>
-                          <span className="text-primary text-sm font-black block mt-0.5">{verificationResult.details.discountValue}</span>
+                          <span className="text-primary-ink text-sm font-black block mt-0.5">{verificationResult.details.discountValue}</span>
                         </div>
                         <div>
                           <span className="text-gray-400 block text-[9px] uppercase tracking-wider">{t.VERIFY_VOUCHER.MIN_SPEND}</span>
@@ -628,7 +628,7 @@ export const VoucherManager = ({ restaurantId, restaurantName, activeSubTab, onT
                       <AlertCircle size={16} />
                       <span>{t.VERIFY_VOUCHER.STATUS_INVALID}</span>
                     </div>
-                    <p className="text-xs text-rose-500 font-bold">{verificationResult.reason}</p>
+                    <p className="text-xs text-rose-600 dark:text-rose-400 font-bold">{verificationResult.reason}</p>
 
                     {verificationResult.details && (
                       <div className="mt-2 pt-2 border-t border-rose-100/50 dark:border-rose-950/10 grid grid-cols-1 sm:grid-cols-2 gap-3 text-[11px] text-gray-500 dark:text-slate-400 font-bold">
@@ -676,7 +676,7 @@ export const VoucherManager = ({ restaurantId, restaurantName, activeSubTab, onT
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 overflow-y-auto">
           <div className="bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-800 rounded-3xl w-full max-w-lg overflow-hidden shadow-2xl animate-scale-in">
             <div className="p-6 border-b border-gray-50 dark:border-slate-800 flex items-center justify-between">
-              <div className="flex items-center gap-2 text-primary font-black">
+              <div className="flex items-center gap-2 text-primary-ink font-black">
                 <Gift size={20} />
                 <span className="text-sm font-extrabold uppercase tracking-wider text-slate-800 dark:text-white">{t.FORM.TITLE_CREATE}</span>
               </div>
@@ -710,7 +710,7 @@ export const VoucherManager = ({ restaurantId, restaurantName, activeSubTab, onT
                   <input
                     type="text"
                     required
-                    placeholder="20% hoặc 50k..."
+                    placeholder={LABELS.UI.VOUCHER_MANAGER.DISCOUNT_PLACEHOLDER}
                     value={discountValue}
                     onChange={(e) => setDiscountValue(e.target.value)}
                     className="w-full px-3 py-2.5 bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-slate-800 rounded-xl text-xs font-bold text-gray-700 dark:text-slate-300 focus:ring-1 focus:ring-primary focus:border-primary outline-none"
@@ -800,7 +800,7 @@ export const VoucherManager = ({ restaurantId, restaurantName, activeSubTab, onT
 
               {/* Note on Automatic Matching Image */}
               <div className="p-4 bg-gray-50 dark:bg-slate-950 rounded-2xl border border-gray-100 dark:border-slate-800/80 flex items-center gap-4">
-                <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary-ink flex items-center justify-center shrink-0">
                   <Gift size={20} />
                 </div>
                 <div>
@@ -837,7 +837,7 @@ export const VoucherManager = ({ restaurantId, restaurantName, activeSubTab, onT
       {confirmDeleteId && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
           <div className="bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-800 rounded-3xl w-full max-w-sm overflow-hidden shadow-2xl p-6 space-y-5 animate-scale-in">
-            <div className="flex items-center gap-3 text-rose-500">
+            <div className="flex items-center gap-3 text-rose-600 dark:text-rose-400">
               <AlertCircle size={24} />
               <h3 className="text-sm font-extrabold text-gray-800 dark:text-white">{t.TOAST.DELETE_CONFIRM_TITLE}</h3>
             </div>

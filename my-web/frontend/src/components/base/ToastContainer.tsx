@@ -29,8 +29,8 @@ export const ToastContainer = () => {
                 'bg-blue-50/90 text-blue-700 border-blue-100'
               }`}
           >
-            {toast.type === 'success' && <CheckCircle className="text-green-500" size={24} />}
-            {toast.type === 'error' && <XCircle className="text-red-500" size={24} />}
+            {toast.type === 'success' && <CheckCircle className="text-green-700 dark:text-emerald-400" size={24} />}
+            {toast.type === 'error' && <XCircle className="text-red-600 dark:text-rose-400" size={24} />}
             {toast.type === 'info' && <Info className="text-blue-500" size={24} />}
 
             <p className="flex-1 font-bold text-body leading-tight">{toast.message}</p>

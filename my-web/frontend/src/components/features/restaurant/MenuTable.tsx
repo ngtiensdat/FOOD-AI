@@ -41,7 +41,7 @@ export const MenuTable = ({ myFoods, loading, actions }: MenuTableProps) => {
           </p>
         </div>
         <div className="flex gap-3">
-          <Button variant="outline" onClick={actions.onUploadExcel} className="border-emerald-500 text-emerald-600 hover:bg-emerald-50 dark:border-emerald-700 dark:text-emerald-400 dark:hover:bg-emerald-950/20">
+          <Button variant="outline" onClick={actions.onUploadExcel} className="border-emerald-500 text-emerald-700 hover:bg-emerald-50 dark:border-emerald-700 dark:text-emerald-400 dark:hover:bg-emerald-950/20">
             <Plus size={20} className="mr-2" /> {LABELS.RESTAURANT.UPLOAD_EXCEL.TITLE}
           </Button>
           <Button onClick={actions.onAdd}>
@@ -77,14 +77,14 @@ export const MenuTable = ({ myFoods, loading, actions }: MenuTableProps) => {
                   </div>
                   <div>
                     <span className="font-bold text-gray-800 dark:text-slate-100 text-lg block">{food.name}</span>
-                    <span className="text-primary font-bold">{formatCurrency(food.price)}</span>
+                    <span className="text-primary-ink font-bold">{formatCurrency(food.price)}</span>
                   </div>
                 </div>
               </td>
               <td className="px-8 py-6 text-center">
                 <span className={`badge-status ${
-                  food.status === 'APPROVED' ? 'bg-green-50 text-green-600 border-green-100 dark:bg-emerald-950/30 dark:text-emerald-400 dark:border-emerald-900/50' : 
-                  food.status === 'PENDING' ? 'bg-orange-50 text-orange-600 border-orange-100 dark:bg-amber-950/30 dark:text-amber-400 dark:border-amber-900/50' : 'bg-red-50 text-red-600 border-red-100 dark:bg-rose-950/30 dark:text-rose-450 dark:border-rose-900/50'
+                  food.status === 'APPROVED' ? 'bg-green-50 text-green-700 border-green-100 dark:bg-emerald-950/30 dark:text-emerald-400 dark:border-emerald-900/50' : 
+                  food.status === 'PENDING' ? 'bg-orange-50 text-orange-700 border-orange-100 dark:bg-amber-950/30 dark:text-amber-400 dark:border-amber-900/50' : 'bg-red-50 text-red-700 border-red-100 dark:bg-rose-950/30 dark:text-rose-400 dark:border-rose-900/50'
                 }`}>
                   {food.status === 'APPROVED' ? <CheckCircle size={14} /> : food.status === 'PENDING' ? <Clock size={14} /> : <XCircle size={14} />} {food.status}
                 </span>

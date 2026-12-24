@@ -107,7 +107,7 @@ export function ChatSidebar({
               }`}
             >
               <div className="flex items-center gap-2 overflow-hidden flex-1">
-                <MessageSquare size={14} className="shrink-0 text-orange-500" />
+                <MessageSquare size={14} className="shrink-0 text-orange-700 dark:text-orange-400" />
                 <span className="truncate">{conv.title}</span>
               </div>
               <Button

@@ -84,7 +84,7 @@ export const SecuritySettingsTab = ({
           <div key={idx} className="space-y-2">
             <label className="text-small font-semibold text-gray-700 ml-1">{field.label}</label>
             <div className="relative group">
-              <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-primary transition-colors" size={20} />
+              <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-primary-ink transition-colors" size={20} />
               <Input
                 type={field.show ? 'text' : 'password'}
                 required
@@ -97,7 +97,7 @@ export const SecuritySettingsTab = ({
               <Button
                 type="button"
                 onClick={() => field.toggle(!field.show)}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-primary transition-colors"
+                className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-primary-ink transition-colors"
                 variant="none"
                 size="none"
               >

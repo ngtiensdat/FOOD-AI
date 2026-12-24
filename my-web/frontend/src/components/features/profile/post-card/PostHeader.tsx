@@ -174,11 +174,11 @@ export function PostHeader({
             </div>
             <div>
               <div className="flex items-center gap-1.5 flex-wrap">
-                <span className={`font-extrabold text-gray-900 dark:text-white text-sm ${post.author.id ? 'group-hover/author:text-primary transition-colors' : ''}`}>
+                <span className={`font-extrabold text-gray-900 dark:text-white text-sm ${post.author.id ? 'group-hover/author:text-primary-ink transition-colors' : ''}`}>
                   {post.author.name}
                 </span>
                 {isPinned && (
-                  <span className="text-[9px] font-black text-primary bg-primary/10 px-1.5 py-0.5 rounded">{LABELS.SOCIAL.PINNED_BADGE}</span>
+                  <span className="text-[9px] font-black text-primary-ink bg-primary/10 px-1.5 py-0.5 rounded">{LABELS.SOCIAL.PINNED_BADGE}</span>
                 )}
                 {post.isShared ? (
                   <span className="text-[10px] font-bold text-gray-500 bg-gray-100 dark:bg-slate-800 px-2 py-0.5 rounded">
@@ -192,7 +192,7 @@ export function PostHeader({
                       </span>
                     )}
                     {showBadge && post.author.badgeTitle && (
-                      <span className="text-[9px] font-black text-primary px-1.5 py-0.5 bg-primary/10 rounded">
+                      <span className="text-[9px] font-black text-primary-ink px-1.5 py-0.5 bg-primary/10 rounded">
                         {post.author.badgeTitle}
                       </span>
                     )}
@@ -238,7 +238,7 @@ export function PostHeader({
                 {/* Pin */}
                 <Button type="button" variant="none" size="none" onClick={handlePin}
                   className="w-full flex items-center gap-2.5 px-3 py-2.5 hover:bg-gray-50 dark:hover:bg-slate-900 rounded-xl text-left">
-                  {isPinned ? <PinOff size={14} className="text-primary shrink-0" /> : <Pin size={14} className="text-gray-400 shrink-0" />}
+                  {isPinned ? <PinOff size={14} className="text-primary-ink shrink-0" /> : <Pin size={14} className="text-gray-400 shrink-0" />}
                   <span>{isPinned ? LABELS.SOCIAL.DROPDOWN.UNPIN : LABELS.SOCIAL.DROPDOWN.PIN}</span>
                 </Button>
 
@@ -253,7 +253,7 @@ export function PostHeader({
                 <Button type="button" variant="none" size="none" onClick={handleMute}
                   className="w-full flex items-center gap-2.5 px-3 py-2.5 hover:bg-gray-50 dark:hover:bg-slate-900 rounded-xl text-left">
                   {isMuted
-                    ? <BellRing size={14} className="text-primary shrink-0" />
+                    ? <BellRing size={14} className="text-primary-ink shrink-0" />
                     : <BellOff size={14} className="text-gray-400 shrink-0" />}
                   <span>{isMuted ? LABELS.SOCIAL.DROPDOWN.UNMUTE : LABELS.SOCIAL.DROPDOWN.MUTE}</span>
                 </Button>
@@ -278,7 +278,7 @@ export function PostHeader({
                 <Button type="button" variant="none" size="none" onClick={handleSave}
                   className="w-full flex items-center gap-2.5 px-3 py-2.5 hover:bg-gray-50 dark:hover:bg-slate-900 rounded-xl text-left">
                   {isSaved
-                    ? <BookmarkCheck size={14} className="text-primary shrink-0" />
+                    ? <BookmarkCheck size={14} className="text-primary-ink shrink-0" />
                     : <Bookmark size={14} className="text-gray-400 shrink-0" />}
                   <span>{isSaved ? LABELS.SOCIAL.DROPDOWN.UNSAVE : LABELS.SOCIAL.DROPDOWN.SAVE}</span>
                 </Button>
@@ -287,7 +287,7 @@ export function PostHeader({
                 <Button type="button" variant="none" size="none" onClick={handleMute}
                   className="w-full flex items-center gap-2.5 px-3 py-2.5 hover:bg-gray-50 dark:hover:bg-slate-900 rounded-xl text-left">
                   {isMuted
-                    ? <BellRing size={14} className="text-primary shrink-0" />
+                    ? <BellRing size={14} className="text-primary-ink shrink-0" />
                     : <BellOff size={14} className="text-gray-400 shrink-0" />}
                   <span>{isMuted ? LABELS.SOCIAL.DROPDOWN.UNMUTE : LABELS.SOCIAL.DROPDOWN.MUTE}</span>
                 </Button>
@@ -295,7 +295,7 @@ export function PostHeader({
                 {/* Report */}
                 <Button type="button" variant="none" size="none" onClick={handleReport}
                   className="w-full flex items-center gap-2.5 px-3 py-2.5 hover:bg-rose-50 dark:hover:bg-rose-950/20 text-rose-600 dark:text-rose-400 rounded-xl text-left">
-                  <AlertOctagon size={14} className="text-rose-500 shrink-0" />
+                  <AlertOctagon size={14} className="text-rose-600 dark:text-rose-400 shrink-0" />
                   <span>{LABELS.SOCIAL.DROPDOWN.REPORT}</span>
                 </Button>
               </>
@@ -305,7 +305,7 @@ export function PostHeader({
             {(isOwner || isAdmin(me)) && (
               <Button type="button" variant="none" size="none" onClick={handleDelete}
                 className="w-full flex items-center gap-2.5 px-3 py-2.5 hover:bg-rose-50 dark:hover:bg-rose-950/20 text-rose-600 dark:text-rose-400 rounded-xl text-left border-t border-gray-100 dark:border-slate-800 mt-1 pt-2">
-                <Trash2 size={14} className="text-rose-500 shrink-0" />
+                <Trash2 size={14} className="text-rose-600 dark:text-rose-400 shrink-0" />
                 <span>{LABELS.SOCIAL.DROPDOWN.DELETE}</span>
               </Button>
             )}

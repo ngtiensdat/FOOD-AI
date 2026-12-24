@@ -48,12 +48,12 @@ const ASPECT_MAP: Record<UploadType, number | undefined> = {
 };
 
 /** Tên hiển thị theo loại ảnh */
-const LABEL_MAP: Record<UploadType, string> = {
+const getLabelMap = (): Record<UploadType, string> => ({
   avatar: LABELS.UPLOADER.AVATAR,
   cover: LABELS.UPLOADER.COVER,
   'post-image': LABELS.UPLOADER.POST_IMAGE,
   food: LABELS.UPLOADER.FOOD_IMAGE,
-};
+});
 
 
 
@@ -191,7 +191,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
         <ImageCropModal
           imageSrc={cropSrc}
           aspect={ASPECT_MAP[uploadType]}
-          cropLabel={LABEL_MAP[uploadType]}
+          cropLabel={getLabelMap()[uploadType]}
           onConfirm={handleCropConfirm}
           onCancel={handleCropCancel}
         />
@@ -241,7 +241,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
           ) : (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 text-gray-400">
               {isUploading ? (
-                <Loader2 size={20} className="animate-spin text-primary" />
+                <Loader2 size={20} className="animate-spin text-primary-ink" />
               ) : (
                 <>
                   <ImageIcon size={22} />
@@ -274,7 +274,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
                 setCropSrc(displayUrl);
               }}
               disabled={busy}
-              className="flex items-center gap-1 text-[10px] text-gray-500 hover:text-primary transition-colors bg-gray-100 hover:bg-orange-50 px-2 py-1 rounded"
+              className="flex items-center gap-1 text-[10px] text-gray-500 hover:text-primary-ink transition-colors bg-gray-100 hover:bg-orange-50 px-2 py-1 rounded"
             >
               <Crop size={12} />
               {labels.UPLOADER.CUSTOMIZE_FRAME}

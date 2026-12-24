@@ -111,7 +111,7 @@ export const ShowcaseTab = () => {
       <div>
         <h2 className="text-h2 text-gray-900">{LABELS.SHOWCASE_ADMIN.TITLE}</h2>
         <p className="text-small text-gray-500 mt-1">{LABELS.SHOWCASE_ADMIN.HELP}</p>
-        {!isDirty && !saved.length && <p className="text-small font-bold text-primary mt-1">{LABELS.SHOWCASE_ADMIN.AUTOMATIC}</p>}
+        {!isDirty && !saved.length && <p className="text-small font-bold text-primary-ink mt-1">{LABELS.SHOWCASE_ADMIN.AUTOMATIC}</p>}
       </div>
 
       {/* 4 ô theo thứ tự hiển thị */}
@@ -202,7 +202,7 @@ export const ShowcaseTab = () => {
               <Button type="button" variant="none" size="none" disabled={index === slides.length - 1} onClick={() => move(index, index + 1)} aria-label={LABELS.SHOWCASE_ADMIN.DOWN} className="p-2 rounded-lg disabled:opacity-30">
                 <ArrowRight size={16} />
               </Button>
-              <Button type="button" variant="none" size="none" disabled={slides.length === 1} onClick={() => change(slides.filter((_, i) => i !== index))} aria-label={LABELS.SHOWCASE_ADMIN.REMOVE} className="ml-auto p-2 rounded-lg text-red-500 disabled:opacity-30">
+              <Button type="button" variant="none" size="none" disabled={slides.length === 1} onClick={() => change(slides.filter((_, i) => i !== index))} aria-label={LABELS.SHOWCASE_ADMIN.REMOVE} className="ml-auto p-2 rounded-lg text-red-600 dark:text-rose-400 disabled:opacity-30">
                 <Trash2 size={16} />
               </Button>
             </div>

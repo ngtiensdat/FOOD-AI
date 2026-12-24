@@ -10,6 +10,7 @@ import { GamificationQueueService } from '../badge/gamification-queue.service';
 import { CreateVoucherDto } from './dto/create-voucher.dto';
 import { UpdateVoucherDto } from './dto/update-voucher.dto';
 import { GeneratePointCodeDto, ClaimPointCodeDto } from './dto/point-code.dto';
+import { t } from '../../common/i18n/i18n.context';
 
 @Injectable()
 export class VoucherService {
@@ -63,7 +64,12 @@ export class VoucherService {
           select: { id: true, name: true },
         });
         if (!restaurant) {
-          throw new NotFoundException('Không tìm thấy nhà hàng được chọn');
+          throw new NotFoundException(
+            t(
+              'ERRORS.SELECTED_RESTAURANT_NOT_FOUND',
+              'Không tìm thấy nhà hàng được chọn',
+            ),
+          );
         }
         rId = restaurant.id;
         rName = restaurant.name;
@@ -78,7 +84,10 @@ export class VoucherService {
 
       if (!restaurant) {
         throw new ForbiddenException(
-          'Bạn không sở hữu cửa hàng nào để tạo voucher',
+          t(
+            'ERRORS.NO_RESTAURANT_FOR_VOUCHER',
+            'Bạn không sở hữu cửa hàng nào để tạo voucher',
+          ),
         );
       }
       rId = restaurant.id;
@@ -89,44 +98,44 @@ export class VoucherService {
     const code = `${dto.promoType}_${randSuffix}`;
 
     // Dynamic image mapping based on keywords in title
-    const t = dto.title.toLowerCase();
+    const titleLower = dto.title.toLowerCase();
     let mappedImage =
       'https://images.unsplash.com/photo-1498837167922-ddd27525d352?auto=format&fit=crop&w=600&q=80'; // general default
-    if (t.includes('pizza')) {
+    if (titleLower.includes('pizza')) {
       mappedImage =
         'https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=600&q=80';
     } else if (
-      t.includes('gà') ||
-      t.includes('chicken') ||
-      t.includes('burger')
+      titleLower.includes('gà') ||
+      titleLower.includes('chicken') ||
+      titleLower.includes('burger')
     ) {
       mappedImage =
         'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=80';
     } else if (
-      t.includes('nước') ||
-      t.includes('uống') ||
-      t.includes('trà') ||
-      t.includes('sữa') ||
-      t.includes('pepsi') ||
-      t.includes('coca') ||
-      t.includes('nước ngọt')
+      titleLower.includes('nước') ||
+      titleLower.includes('uống') ||
+      titleLower.includes('trà') ||
+      titleLower.includes('sữa') ||
+      titleLower.includes('pepsi') ||
+      titleLower.includes('coca') ||
+      titleLower.includes('nước ngọt')
     ) {
       mappedImage =
         'https://images.unsplash.com/photo-1541658016709-82535e94bc69?auto=format&fit=crop&w=600&q=80';
     } else if (
-      t.includes('ngọt') ||
-      t.includes('bánh') ||
-      t.includes('flan') ||
-      t.includes('tráng miệng')
+      titleLower.includes('ngọt') ||
+      titleLower.includes('bánh') ||
+      titleLower.includes('flan') ||
+      titleLower.includes('tráng miệng')
     ) {
       mappedImage =
         'https://images.unsplash.com/photo-1551183053-bf91a1d81141?auto=format&fit=crop&w=600&q=80';
     } else if (
-      t.includes('lẩu') ||
-      t.includes('mì') ||
-      t.includes('phở') ||
-      t.includes('súp') ||
-      t.includes('bún')
+      titleLower.includes('lẩu') ||
+      titleLower.includes('mì') ||
+      titleLower.includes('phở') ||
+      titleLower.includes('súp') ||
+      titleLower.includes('bún')
     ) {
       mappedImage =
         'https://images.unsplash.com/photo-1552611052-33e04de081de?auto=format&fit=crop&w=600&q=80';
@@ -176,7 +185,9 @@ export class VoucherService {
     });
 
     if (!voucher) {
-      throw new NotFoundException('Không tìm thấy voucher');
+      throw new NotFoundException(
+        t('ERRORS.VOUCHER_NOT_FOUND', 'Không tìm thấy voucher'),
+      );
     }
 
     // Role check
@@ -188,12 +199,18 @@ export class VoucherService {
         });
         if (!restaurant || restaurant.ownerId !== userId) {
           throw new ForbiddenException(
-            'Bạn không có quyền chỉnh sửa voucher này',
+            t(
+              'ERRORS.VOUCHER_UPDATE_FORBIDDEN',
+              'Bạn không có quyền chỉnh sửa voucher này',
+            ),
           );
         }
       } else {
         throw new ForbiddenException(
-          'Bạn không có quyền chỉnh sửa voucher hệ thống',
+          t(
+            'ERRORS.SYSTEM_VOUCHER_FORBIDDEN',
+            'Bạn không có quyền chỉnh sửa voucher hệ thống',
+          ),
         );
       }
     }
@@ -236,7 +253,12 @@ export class VoucherService {
             select: { id: true, name: true },
           });
           if (!restaurant) {
-            throw new NotFoundException('Không tìm thấy nhà hàng được chọn');
+            throw new NotFoundException(
+              t(
+                'ERRORS.SELECTED_RESTAURANT_NOT_FOUND',
+                'Không tìm thấy nhà hàng được chọn',
+              ),
+            );
           }
           updateData.restaurantId = restaurant.id;
           updateData.restaurantName = restaurant.name;
@@ -262,7 +284,9 @@ export class VoucherService {
     });
 
     if (!voucher) {
-      throw new NotFoundException('Không tìm thấy voucher');
+      throw new NotFoundException(
+        t('ERRORS.VOUCHER_NOT_FOUND', 'Không tìm thấy voucher'),
+      );
     }
 
     if (role !== 'ADMIN' && voucher.restaurantId) {
@@ -271,7 +295,12 @@ export class VoucherService {
         select: { ownerId: true },
       });
       if (!restaurant || restaurant.ownerId !== userId) {
-        throw new ForbiddenException('Bạn không có quyền xóa voucher này');
+        throw new ForbiddenException(
+          t(
+            'ERRORS.VOUCHER_DELETE_FORBIDDEN',
+            'Bạn không có quyền xóa voucher này',
+          ),
+        );
       }
     }
 
@@ -289,11 +318,21 @@ export class VoucherService {
     });
 
     if (!userVoucher) {
-      throw new NotFoundException('Không tìm thấy voucher trong kho');
+      throw new NotFoundException(
+        t(
+          'ERRORS.WALLET_VOUCHER_NOT_FOUND',
+          'Không tìm thấy voucher trong kho',
+        ),
+      );
     }
 
     if (userVoucher.userId !== userId) {
-      throw new ForbiddenException('Bạn không có quyền xóa voucher này');
+      throw new ForbiddenException(
+        t(
+          'ERRORS.VOUCHER_DELETE_FORBIDDEN',
+          'Bạn không có quyền xóa voucher này',
+        ),
+      );
     }
 
     // Check if it is actually expired
@@ -310,7 +349,10 @@ export class VoucherService {
 
     if (!isExpiredDate && !isExpiredDays && !userVoucher.isUsed) {
       throw new BadRequestException(
-        'Voucher chưa hết hạn hoặc chưa sử dụng, không thể xóa khỏi ví',
+        t(
+          'ERRORS.WALLET_VOUCHER_ACTIVE',
+          'Voucher chưa hết hạn hoặc chưa sử dụng, không thể xóa khỏi ví',
+        ),
       );
     }
 
@@ -327,7 +369,9 @@ export class VoucherService {
     });
 
     if (!voucher) {
-      throw new NotFoundException('Không tìm thấy voucher');
+      throw new NotFoundException(
+        t('ERRORS.VOUCHER_NOT_FOUND', 'Không tìm thấy voucher'),
+      );
     }
 
     const user = await this.prisma.user.findUnique({
@@ -342,17 +386,24 @@ export class VoucherService {
     });
 
     if (!user) {
-      throw new NotFoundException('Không tìm thấy người dùng');
+      throw new NotFoundException(
+        t('ERRORS.USER_NOT_FOUND', 'Không tìm thấy người dùng'),
+      );
     }
 
     if (user.points < voucher.pointsCost) {
       throw new BadRequestException(
-        'Bạn không đủ điểm thưởng để đổi voucher này',
+        t(
+          'ERRORS.NOT_ENOUGH_POINTS',
+          'Bạn không đủ điểm thưởng để đổi voucher này',
+        ),
       );
     }
 
     if (voucher.usedCount >= voucher.quantity) {
-      throw new BadRequestException('Voucher này đã hết lượt sử dụng');
+      throw new BadRequestException(
+        t('ERRORS.VOUCHER_OUT_OF_STOCK', 'Voucher này đã hết lượt sử dụng'),
+      );
     }
 
     if (voucher.restaurantId) {
@@ -361,7 +412,10 @@ export class VoucherService {
       });
       if (isOwner) {
         throw new BadRequestException(
-          'Bạn không thể tự đổi voucher của nhà hàng mình',
+          t(
+            'ERRORS.OWN_VOUCHER_REDEEM',
+            'Bạn không thể tự đổi voucher của nhà hàng mình',
+          ),
         );
       }
     }
@@ -378,7 +432,9 @@ export class VoucherService {
         WHERE "id" = ${voucherId} AND "used_count" < "quantity"
       `;
       if (claimed === 0) {
-        throw new BadRequestException('Voucher này đã hết lượt sử dụng');
+        throw new BadRequestException(
+          t('ERRORS.VOUCHER_OUT_OF_STOCK', 'Voucher này đã hết lượt sử dụng'),
+        );
       }
 
       const gamificationResult = await this.gamificationQueue.addJob(
@@ -412,7 +468,10 @@ export class VoucherService {
 
     if (!restaurant) {
       throw new ForbiddenException(
-        'Bạn không sở hữu cửa hàng nào để tạo mã tích điểm',
+        t(
+          'ERRORS.NO_RESTAURANT_FOR_POINTS_CODE',
+          'Bạn không sở hữu cửa hàng nào để tạo mã tích điểm',
+        ),
       );
     }
 
@@ -437,7 +496,10 @@ export class VoucherService {
 
     if (!restaurant) {
       throw new ForbiddenException(
-        'Bạn không sở hữu cửa hàng nào để xem log mã tích điểm',
+        t(
+          'ERRORS.NO_RESTAURANT_FOR_POINTS_LOG',
+          'Bạn không sở hữu cửa hàng nào để xem log mã tích điểm',
+        ),
       );
     }
 
@@ -455,17 +517,25 @@ export class VoucherService {
 
     if (!pointCode) {
       throw new NotFoundException(
-        'Mã tích điểm không hợp lệ hoặc không tồn tại',
+        t(
+          'ERRORS.POINTS_CODE_INVALID',
+          'Mã tích điểm không hợp lệ hoặc không tồn tại',
+        ),
       );
     }
 
     if (pointCode.usedById) {
-      throw new BadRequestException('Mã tích điểm này đã được sử dụng');
+      throw new BadRequestException(
+        t('ERRORS.POINTS_CODE_USED', 'Mã tích điểm này đã được sử dụng'),
+      );
     }
 
     if (new Date() > pointCode.expiresAt) {
       throw new BadRequestException(
-        'Mã tích điểm này đã hết hạn sử dụng (quá 5 phút)',
+        t(
+          'ERRORS.POINTS_CODE_EXPIRED',
+          'Mã tích điểm này đã hết hạn sử dụng (quá 5 phút)',
+        ),
       );
     }
 
@@ -475,7 +545,12 @@ export class VoucherService {
     });
 
     if (!user) {
-      throw new NotFoundException('Không tìm thấy tài khoản người dùng');
+      throw new NotFoundException(
+        t(
+          'ERRORS.USER_ACCOUNT_NOT_FOUND',
+          'Không tìm thấy tài khoản người dùng',
+        ),
+      );
     }
 
     const isOwner = await this.prisma.restaurant.findFirst({
@@ -483,7 +558,10 @@ export class VoucherService {
     });
     if (isOwner) {
       throw new BadRequestException(
-        'Bạn không thể sử dụng mã tích điểm của nhà hàng mình',
+        t(
+          'ERRORS.OWN_POINTS_CODE',
+          'Bạn không thể sử dụng mã tích điểm của nhà hàng mình',
+        ),
       );
     }
 
@@ -502,7 +580,10 @@ export class VoucherService {
 
       if (updateResult.count === 0) {
         throw new BadRequestException(
-          'Mã tích điểm này đã được sử dụng hoặc không hợp lệ.',
+          t(
+            'ERRORS.POINTS_CODE_USED_OR_INVALID',
+            'Mã tích điểm này đã được sử dụng hoặc không hợp lệ.',
+          ),
         );
       }
 
@@ -534,7 +615,12 @@ export class VoucherService {
     });
 
     if (!uv) {
-      throw new NotFoundException('Mã voucher không tồn tại hoặc không hợp lệ');
+      throw new NotFoundException(
+        t(
+          'ERRORS.VOUCHER_CODE_INVALID2',
+          'Mã voucher không tồn tại hoặc không hợp lệ',
+        ),
+      );
     }
 
     const restaurant = await this.prisma.restaurant.findFirst({
@@ -543,7 +629,10 @@ export class VoucherService {
 
     if (!restaurant) {
       throw new ForbiddenException(
-        'Bạn không sở hữu cửa hàng nào để xác minh voucher',
+        t(
+          'ERRORS.NO_RESTAURANT_FOR_VERIFY',
+          'Bạn không sở hữu cửa hàng nào để xác minh voucher',
+        ),
       );
     }
 
@@ -555,7 +644,10 @@ export class VoucherService {
 
     if (!isVoucherApplicable) {
       throw new ForbiddenException(
-        'Voucher này không được áp dụng tại cửa hàng của bạn',
+        t(
+          'ERRORS.VOUCHER_NOT_FOR_RESTAURANT',
+          'Voucher này không được áp dụng tại cửa hàng của bạn',
+        ),
       );
     }
 
@@ -624,7 +716,9 @@ export class VoucherService {
     });
 
     if (!uv) {
-      throw new NotFoundException('Mã voucher không tồn tại');
+      throw new NotFoundException(
+        t('ERRORS.VOUCHER_CODE_NOT_FOUND', 'Mã voucher không tồn tại'),
+      );
     }
 
     const marked = await this.prisma.userVoucher.updateMany({
@@ -632,7 +726,12 @@ export class VoucherService {
       data: { isUsed: true, usedAt: new Date() },
     });
     if (marked.count === 0) {
-      throw new BadRequestException('Voucher này đã được sử dụng trước đó.');
+      throw new BadRequestException(
+        t(
+          'ERRORS.VOUCHER_ALREADY_USED',
+          'Voucher này đã được sử dụng trước đó.',
+        ),
+      );
     }
 
     return { success: true };

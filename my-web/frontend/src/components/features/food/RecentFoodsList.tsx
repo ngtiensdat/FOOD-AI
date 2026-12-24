@@ -42,7 +42,7 @@ export const RecentFoodsList = ({ items, onViewDetail, title, onSeeMore }: Recen
           <Button 
             type="button"
             onClick={onSeeMore} 
-            className="text-xs text-primary font-bold hover:underline"
+            className="text-xs text-primary-ink font-bold hover:underline"
             variant="none"
             size="none"
           >
@@ -74,14 +74,14 @@ export const RecentFoodsList = ({ items, onViewDetail, title, onSeeMore }: Recen
                 />
               </div>
               <div className="flex-1">
-                <h4 className="font-bold text-gray-800 text-small group-hover:text-primary transition-colors">
+                <h4 className="font-bold text-gray-800 text-small group-hover:text-primary-ink transition-colors">
                   {food.name}
                 </h4>
                 <p className="text-[10px] text-gray-400 font-bold uppercase">
                   {LABELS.CUSTOMER.RECENT_FOOD_SUGGEST(diffDays)}
                 </p>
               </div>
-              <ChevronRight size={16} className="text-gray-300 group-hover:text-primary" />
+              <ChevronRight size={16} className="text-gray-300 group-hover:text-primary-ink" />
             </div>
           );
         })}

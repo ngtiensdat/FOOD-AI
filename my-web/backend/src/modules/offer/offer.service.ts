@@ -12,6 +12,7 @@ import { PrismaService } from '../../database/prisma.service';
 import { UserRole, Prisma, OfferStatus } from '@prisma/client';
 import { CreateOfferDto } from './dto/create-offer.dto';
 import { UpdateOfferDto } from './dto/update-offer.dto';
+import { t } from '../../common/i18n/i18n.context';
 
 @Injectable()
 export class OfferService {
@@ -47,7 +48,12 @@ export class OfferService {
           select: { id: true, name: true },
         });
         if (!restaurant) {
-          throw new NotFoundException('Không tìm thấy nhà hàng được chọn');
+          throw new NotFoundException(
+            t(
+              'ERRORS.SELECTED_RESTAURANT_NOT_FOUND',
+              'Không tìm thấy nhà hàng được chọn',
+            ),
+          );
         }
         rId = restaurant.id;
         rName = restaurant.name;
@@ -62,7 +68,10 @@ export class OfferService {
 
       if (!restaurant) {
         throw new ForbiddenException(
-          'Bạn không sở hữu cửa hàng nào để đăng khuyến mãi',
+          t(
+            'ERRORS.NO_RESTAURANT_FOR_OFFER',
+            'Bạn không sở hữu cửa hàng nào để đăng khuyến mãi',
+          ),
         );
       }
       rId = restaurant.id;
@@ -106,7 +115,9 @@ export class OfferService {
     });
 
     if (!offer) {
-      throw new NotFoundException('Không tìm thấy khuyến mãi');
+      throw new NotFoundException(
+        t('ERRORS.OFFER_NOT_FOUND', 'Không tìm thấy khuyến mãi'),
+      );
     }
 
     // Role and ownership check
@@ -118,12 +129,18 @@ export class OfferService {
         });
         if (!restaurant || restaurant.ownerId !== userId) {
           throw new ForbiddenException(
-            'Bạn không có quyền chỉnh sửa khuyến mãi này',
+            t(
+              'ERRORS.OFFER_UPDATE_FORBIDDEN',
+              'Bạn không có quyền chỉnh sửa khuyến mãi này',
+            ),
           );
         }
       } else {
         throw new ForbiddenException(
-          'Bạn không có quyền chỉnh sửa khuyến mãi hệ thống',
+          t(
+            'ERRORS.SYSTEM_OFFER_FORBIDDEN',
+            'Bạn không có quyền chỉnh sửa khuyến mãi hệ thống',
+          ),
         );
       }
     }
@@ -158,7 +175,12 @@ export class OfferService {
             select: { id: true, name: true },
           });
           if (!restaurant) {
-            throw new NotFoundException('Không tìm thấy nhà hàng được chọn');
+            throw new NotFoundException(
+              t(
+                'ERRORS.SELECTED_RESTAURANT_NOT_FOUND',
+                'Không tìm thấy nhà hàng được chọn',
+              ),
+            );
           }
           updateData.restaurantId = restaurant.id;
           updateData.restaurantName = restaurant.name;
@@ -181,7 +203,9 @@ export class OfferService {
     });
 
     if (!offer) {
-      throw new NotFoundException('Không tìm thấy khuyến mãi');
+      throw new NotFoundException(
+        t('ERRORS.OFFER_NOT_FOUND', 'Không tìm thấy khuyến mãi'),
+      );
     }
 
     let isAuthorized = false;
@@ -198,7 +222,12 @@ export class OfferService {
     }
 
     if (!isAuthorized) {
-      throw new ForbiddenException('Bạn không có quyền xóa khuyến mãi này');
+      throw new ForbiddenException(
+        t(
+          'ERRORS.OFFER_DELETE_FORBIDDEN',
+          'Bạn không có quyền xóa khuyến mãi này',
+        ),
+      );
     }
 
     await this.prisma.offer.delete({
@@ -213,7 +242,9 @@ export class OfferService {
       where: { id: offerId },
     });
     if (!offer) {
-      throw new NotFoundException('Không tìm thấy khuyến mãi');
+      throw new NotFoundException(
+        t('ERRORS.OFFER_NOT_FOUND', 'Không tìm thấy khuyến mãi'),
+      );
     }
     return this.prisma.offer.update({
       where: { id: offerId },
@@ -226,7 +257,9 @@ export class OfferService {
       where: { id: offerId },
     });
     if (!offer) {
-      throw new NotFoundException('Không tìm thấy khuyến mãi');
+      throw new NotFoundException(
+        t('ERRORS.OFFER_NOT_FOUND', 'Không tìm thấy khuyến mãi'),
+      );
     }
     await this.prisma.offer.delete({
       where: { id: offerId },

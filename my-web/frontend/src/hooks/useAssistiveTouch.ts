@@ -100,8 +100,8 @@ export const useAssistiveTouch = () => {
     { id: 'explore', label: LABELS.NAV?.EXPLORE || 'Khám phá', icon: React.createElement(Compass, { size: 20 }), href: '/explore' },
     { id: 'ai', label: LABELS.NAV?.AI_CHAT || 'Trợ lý AI', icon: React.createElement(Sparkles, { size: 20 }), action: () => setIsAiChatOpen(true) },
     { id: 'forum', label: LABELS.NAV?.FORUM || 'Diễn đàn', icon: React.createElement(MessageSquare, { size: 20 }), href: '/forum' },
-    { id: 'vouchers', label: 'Ví Voucher', icon: React.createElement(Ticket, { size: 20 }), href: '/vouchers' },
-    { id: 'pos', label: 'Hệ thống POS', icon: React.createElement(Store, { size: 20 }), href: '/pos' },
+    { id: 'vouchers', label: LABELS.UI.USE_ASSISTIVE_TOUCH.VOUCHERS, icon: React.createElement(Ticket, { size: 20 }), href: '/vouchers' },
+    { id: 'pos', label: LABELS.UI.USE_ASSISTIVE_TOUCH.POS, icon: React.createElement(Store, { size: 20 }), href: '/pos' },
     { id: 'profile', ...profileItem }
   ];
 

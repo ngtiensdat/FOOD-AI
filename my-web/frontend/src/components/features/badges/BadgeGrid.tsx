@@ -64,7 +64,7 @@ export const BadgeGrid: React.FC<BadgeGridProps> = ({
     >
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="p-2.5 bg-amber-500/10 rounded-2xl text-amber-500">
+          <div className="p-2.5 bg-amber-500/10 rounded-2xl text-amber-700 dark:text-amber-400">
             <Award size={22} />
           </div>
           <div>
@@ -82,7 +82,7 @@ export const BadgeGrid: React.FC<BadgeGridProps> = ({
               size="none"
               className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                 activeRoleTab === UserRole.CUSTOMER
-                  ? 'bg-white dark:bg-slate-700 text-primary shadow-sm'
+                  ? 'bg-white dark:bg-slate-700 text-primary-ink shadow-sm'
                   : 'text-gray-500 hover:text-gray-800 dark:hover:text-slate-200'
               }`}
             >
@@ -94,7 +94,7 @@ export const BadgeGrid: React.FC<BadgeGridProps> = ({
               size="none"
               className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                 activeRoleTab === UserRole.RESTAURANT
-                  ? 'bg-white dark:bg-slate-700 text-primary shadow-sm'
+                  ? 'bg-white dark:bg-slate-700 text-primary-ink shadow-sm'
                   : 'text-gray-500 hover:text-gray-800 dark:hover:text-slate-200'
               }`}
             >
@@ -127,7 +127,7 @@ export const BadgeGrid: React.FC<BadgeGridProps> = ({
                     ? isActive
                       ? 'bg-gradient-to-br from-amber-500/10 to-orange-500/5 border-amber-500 shadow-md ring-1 ring-amber-500/30'
                       : 'bg-emerald-500/5 border-emerald-500/30'
-                    : 'bg-gray-50 dark:bg-slate-900/30 border-gray-200/50 dark:border-slate-800 opacity-60'
+                    : 'bg-gray-50 dark:bg-slate-900/30 border-gray-200/50 dark:border-slate-800 opacity-90 grayscale'
                 }`}
               >
                 <div className="flex items-start gap-4">
@@ -154,7 +154,7 @@ export const BadgeGrid: React.FC<BadgeGridProps> = ({
                         )}
                       </h4>
                       {isUnlocked ? (
-                        <CheckCircle2 size={18} className="text-emerald-500 shrink-0" />
+                        <CheckCircle2 size={18} className="text-emerald-700 dark:text-emerald-400 shrink-0" />
                       ) : (
                         <Lock size={16} className="text-gray-400 shrink-0" />
                       )}
@@ -163,8 +163,8 @@ export const BadgeGrid: React.FC<BadgeGridProps> = ({
                     {/* Threshold requirements display */}
                     <div className="space-y-1.5 text-xs font-semibold text-gray-500 dark:text-slate-400">
                       <div className="flex items-center justify-between">
-                        <span className="flex items-center gap-1"><Star size={12} className="text-amber-500" /> {labels.MIN_POINTS}</span>
-                        <span className={userPoints >= badge.points ? 'text-emerald-600 dark:text-emerald-400 font-bold' : 'font-bold'}>
+                        <span className="flex items-center gap-1"><Star size={12} className="text-amber-700 dark:text-amber-400" /> {labels.MIN_POINTS}</span>
+                        <span className={userPoints >= badge.points ? 'text-emerald-700 dark:text-emerald-400 font-bold' : 'font-bold'}>
                           {badge.points.toLocaleString()} XP
                         </span>
                       </div>
@@ -172,7 +172,7 @@ export const BadgeGrid: React.FC<BadgeGridProps> = ({
                       {badge.minReviews !== null && (
                         <div className="flex items-center justify-between">
                           <span className="flex items-center gap-1"><Eye size={12} className="text-blue-500" /> {labels.MIN_REVIEWS}</span>
-                          <span className={meetsReviews ? 'text-emerald-600 dark:text-emerald-400 font-bold' : 'font-bold'}>
+                          <span className={meetsReviews ? 'text-emerald-700 dark:text-emerald-400 font-bold' : 'font-bold'}>
                             {badge.minReviews} {labels.POST_UNIT}
                           </span>
                         </div>
@@ -181,7 +181,7 @@ export const BadgeGrid: React.FC<BadgeGridProps> = ({
                       {badge.minFollowers !== null && (
                         <div className="flex items-center justify-between">
                           <span className="flex items-center gap-1"><Users size={12} className="text-purple-500" /> {labels.MIN_FOLLOWERS}</span>
-                          <span className={meetsFollowers ? 'text-emerald-600 dark:text-emerald-400 font-bold' : 'font-bold'}>
+                          <span className={meetsFollowers ? 'text-emerald-700 dark:text-emerald-400 font-bold' : 'font-bold'}>
                             {badge.minFollowers} {labels.USER_UNIT}
                           </span>
                         </div>

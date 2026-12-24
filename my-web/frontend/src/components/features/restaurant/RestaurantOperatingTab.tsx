@@ -46,7 +46,7 @@ export const RestaurantOperatingTab: React.FC<RestaurantOperatingTabProps> = ({
             {LABELS.RESTAURANT.EDIT_MODAL.CITY_LABEL}
           </label>
           <div className="relative flex items-center">
-            <MapPin size={16} className="absolute left-3.5 text-primary pointer-events-none" />
+            <MapPin size={16} className="absolute left-3.5 text-primary-ink pointer-events-none" />
             <select
               value={city}
               onChange={(e) => setCity(e.target.value)}
@@ -66,7 +66,7 @@ export const RestaurantOperatingTab: React.FC<RestaurantOperatingTabProps> = ({
             {LABELS.RESTAURANT.EDIT_MODAL.DISTRICT_LABEL}
           </label>
           <div className="relative flex items-center">
-            <MapPin size={16} className="absolute left-3.5 text-primary pointer-events-none" />
+            <MapPin size={16} className="absolute left-3.5 text-primary-ink pointer-events-none" />
             <select
               value={district}
               onChange={(e) => setDistrict(e.target.value)}
@@ -88,7 +88,7 @@ export const RestaurantOperatingTab: React.FC<RestaurantOperatingTabProps> = ({
           {LABELS.RESTAURANT.EDIT_MODAL.ADDRESS_LABEL}
         </label>
         <div className="relative flex items-center">
-          <MapPin size={16} className="absolute left-3.5 text-primary" />
+          <MapPin size={16} className="absolute left-3.5 text-primary-ink" />
           <Input
             variant="none"
             placeholder={LABELS.RESTAURANT.EDIT_MODAL.ADDRESS_PLACEHOLDER}
@@ -97,7 +97,7 @@ export const RestaurantOperatingTab: React.FC<RestaurantOperatingTabProps> = ({
             className="w-full bg-gray-50 dark:bg-slate-900/50 border border-gray-200 dark:border-slate-800 rounded-xl py-2.5 pl-10 pr-3.5 text-xs font-semibold text-gray-800 dark:text-slate-200 outline-none focus:border-primary focus:ring-2 focus:ring-primary/10 transition-all"
           />
         </div>
-        <p className="text-[10px] text-orange-600 dark:text-orange-400 mt-1 font-medium leading-relaxed bg-orange-50/50 dark:bg-orange-950/10 px-2.5 py-1.5 rounded-lg border border-orange-100/30 dark:border-orange-900/20 flex items-center gap-1.5">
+        <p className="text-[10px] text-orange-700 dark:text-orange-400 mt-1 font-medium leading-relaxed bg-orange-50/50 dark:bg-orange-950/10 px-2.5 py-1.5 rounded-lg border border-orange-100/30 dark:border-orange-900/20 flex items-center gap-1.5">
           <AlertTriangle size={13} className="shrink-0" />
           <span>{LABELS.RESTAURANT.EDIT_MODAL.ADDRESS_TIP}</span>
         </p>
@@ -110,7 +110,7 @@ export const RestaurantOperatingTab: React.FC<RestaurantOperatingTabProps> = ({
             {LABELS.RESTAURANT.EDIT_MODAL.HOURS_LABEL}
           </label>
           <div className="relative flex items-center">
-            <Clock size={16} className="absolute left-3.5 text-primary" />
+            <Clock size={16} className="absolute left-3.5 text-primary-ink" />
             <Input
               variant="none"
               placeholder={LABELS.RESTAURANT.HOURS_PLACEHOLDER}
@@ -126,7 +126,7 @@ export const RestaurantOperatingTab: React.FC<RestaurantOperatingTabProps> = ({
             {LABELS.RESTAURANT.EDIT_MODAL.PHONE_LABEL}
           </label>
           <div className="relative flex items-center">
-            <Phone size={16} className="absolute left-3.5 text-primary" />
+            <Phone size={16} className="absolute left-3.5 text-primary-ink" />
             <Input
               variant="none"
               placeholder={LABELS.RESTAURANT.EDIT_MODAL.PHONE_PLACEHOLDER}
@@ -145,7 +145,7 @@ export const RestaurantOperatingTab: React.FC<RestaurantOperatingTabProps> = ({
             {LABELS.RESTAURANT.EDIT_MODAL.EMAIL_LABEL}
           </label>
           <div className="relative flex items-center">
-            <Mail size={16} className="absolute left-3.5 text-primary" />
+            <Mail size={16} className="absolute left-3.5 text-primary-ink" />
             <Input
               variant="none"
               type="email"
@@ -162,7 +162,7 @@ export const RestaurantOperatingTab: React.FC<RestaurantOperatingTabProps> = ({
             {LABELS.RESTAURANT.EDIT_MODAL.MAPS_LABEL}
           </label>
           <div className="relative flex items-center">
-            <Globe size={16} className="absolute left-3.5 text-primary" />
+            <Globe size={16} className="absolute left-3.5 text-primary-ink" />
             <Input
               variant="none"
               placeholder={LABELS.RESTAURANT.EDIT_MODAL.MAPS_PLACEHOLDER}

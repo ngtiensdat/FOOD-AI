@@ -156,9 +156,9 @@ export const PromotionManager = ({ restaurantId, restaurantName }: PromotionMana
   };
   const getPromoBadgeColor = (type: string) => {
     switch (type) {
-      case 'DISCOUNT': return 'bg-rose-500/10 text-rose-500 border border-rose-500/20';
-      case 'COMBO': return 'bg-amber-500/10 text-amber-500 border border-amber-500/20';
-      case 'GIFT': return 'bg-emerald-500/10 text-emerald-500 border border-emerald-500/20';
+      case 'DISCOUNT': return 'bg-rose-500/10 text-rose-700 dark:text-rose-400 border border-rose-500/20';
+      case 'COMBO': return 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20';
+      case 'GIFT': return 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20';
       default: return 'bg-blue-500/10 text-blue-500 border border-blue-500/20';
     }
   };
@@ -260,14 +260,14 @@ export const PromotionManager = ({ restaurantId, restaurantName }: PromotionMana
                 </span>
 
                 {/* Value Badge */}
-                <span className="absolute bottom-4 right-4 bg-white/90 dark:bg-slate-950/90 text-primary text-xs font-black px-3 py-1 rounded-xl shadow-md border border-primary/20">
+                <span className="absolute bottom-4 right-4 bg-white/90 dark:bg-slate-950/90 text-primary-ink text-xs font-black px-3 py-1 rounded-xl shadow-md border border-primary/20">
                   {promo.discountValue}
                 </span>
               </div>
 
               <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
                 <div className="space-y-2">
-                  <h4 className="font-extrabold text-sm text-gray-900 dark:text-white leading-snug group-hover:text-primary transition-colors line-clamp-2">
+                  <h4 className="font-extrabold text-sm text-gray-900 dark:text-white leading-snug group-hover:text-primary-ink transition-colors line-clamp-2">
                     {promo.title}
                   </h4>
                   <p className="text-xs text-gray-500 dark:text-slate-400 font-medium leading-relaxed line-clamp-3">
@@ -276,7 +276,7 @@ export const PromotionManager = ({ restaurantId, restaurantName }: PromotionMana
                 </div>
 
                 <div className="flex flex-col gap-1 pt-3 border-t border-dashed border-gray-100 dark:border-slate-800 text-mini text-gray-400 font-bold">
-                  {promo.promoCode && <span>{t.APPLY_CODE}<span className="text-primary">{promo.promoCode}</span></span>}
+                  {promo.promoCode && <span>{t.APPLY_CODE}<span className="text-primary-ink">{promo.promoCode}</span></span>}
                   <span>{t.VALID_UNTIL}{promo.validUntil}</span>
                   {promo.quantity !== undefined && <span>{t.QUANTITY}{promo.quantity}</span>}
                 </div>
@@ -285,14 +285,14 @@ export const PromotionManager = ({ restaurantId, restaurantName }: PromotionMana
                   <Button
                     onClick={() => handleOpenEdit(promo)}
                     variant="outline"
-                    className="flex-1 py-2 text-xs font-bold rounded-xl flex items-center justify-center gap-1 border-gray-200 dark:border-slate-850 hover:bg-gray-50 text-gray-700 dark:text-slate-300"
+                    className="flex-1 py-2 text-xs font-bold rounded-xl flex items-center justify-center gap-1 border-gray-200 dark:border-slate-800 hover:bg-gray-50 text-gray-700 dark:text-slate-300"
                   >
                     <Edit2 size={12} /> {t.BTN_EDIT}
                   </Button>
                   <Button
                     onClick={() => handleDelete(promo.id)}
                     variant="none"
-                    className="py-2 px-3 text-xs font-bold rounded-xl flex items-center justify-center bg-rose-500/10 text-rose-500 border border-rose-500/10 hover:bg-rose-500 hover:text-white cursor-pointer"
+                    className="py-2 px-3 text-xs font-bold rounded-xl flex items-center justify-center bg-rose-500/10 text-rose-700 dark:text-rose-400 border border-rose-500/10 hover:bg-rose-500 hover:text-white cursor-pointer"
                   >
                     <Trash2 size={12} />
                   </Button>

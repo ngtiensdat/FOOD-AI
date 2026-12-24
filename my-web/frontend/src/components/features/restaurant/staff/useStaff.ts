@@ -197,14 +197,14 @@ export function useStaff({ myBranches }: UseStaffParams) {
     const nextStatus = staff.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE';
     try {
       await restaurantService.updateStaff(staff.id, { status: nextStatus });
-      toast.success(t.TOAST.STATUS_CHANGE_SUCCESS(nextStatus === 'ACTIVE' ? 'Hoạt động' : 'Tạm khoá'));
+      toast.success(t.TOAST.STATUS_CHANGE_SUCCESS(nextStatus === 'ACTIVE' ? LABELS.UI.USE_STAFF.ACTIVE : LABELS.UI.USE_STAFF.SUSPENDED));
       fetchData();
     } catch (error) { toast.error(t.TOAST.STATUS_CHANGE_ERROR); }
   };
 
   const getBranchName = (branchId: number) => {
     const branch = myBranches.find((b) => b.id === branchId);
-    return branch ? branch.name : `Chi nhánh ID ${branchId}`;
+    return branch ? branch.name : LABELS.UI.USE_STAFF.BRANCH_ID(branchId);
   };
 
   return {

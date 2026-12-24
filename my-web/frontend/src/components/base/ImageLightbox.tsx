@@ -77,7 +77,7 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
         <div className="relative w-full h-full">
           <SafeImage
             src={images[currentIndex]}
-            alt={`Ảnh ${currentIndex + 1}`}
+            alt={LABELS.UI.IMAGE_LIGHTBOX.IMAGE_ALT(currentIndex + 1)}
             fill
             className="object-contain"
             sizes="(max-width: 1200px) 100vw, 1200px"

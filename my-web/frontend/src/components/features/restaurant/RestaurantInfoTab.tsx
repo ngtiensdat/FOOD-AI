@@ -39,7 +39,7 @@ export const RestaurantInfoTab = ({ restaurantData }: RestaurantInfoTabProps) =>
         <h3 className="text-h3 font-black text-gray-900 mb-2">{LABELS.RESTAURANT.PUBLIC_PROFILE.DETAIL_INFO}</h3>
         
         <div className="flex items-start gap-4">
-          <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary-ink shrink-0">
             <Clock size={20} />
           </div>
           <div>
@@ -51,7 +51,7 @@ export const RestaurantInfoTab = ({ restaurantData }: RestaurantInfoTabProps) =>
         </div>
 
         <div className="flex items-start gap-4">
-          <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary-ink shrink-0">
             <Phone size={20} />
           </div>
           <div>
@@ -64,7 +64,7 @@ export const RestaurantInfoTab = ({ restaurantData }: RestaurantInfoTabProps) =>
 
         {restaurantData.profile?.contactEmail && (
           <div className="flex items-start gap-4">
-            <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary-ink shrink-0">
               <Mail size={20} />
             </div>
             <div>
@@ -88,14 +88,14 @@ export const RestaurantInfoTab = ({ restaurantData }: RestaurantInfoTabProps) =>
           return (
             <div className="mt-4 border-t border-gray-100 dark:border-slate-800 pt-6">
               <h4 className="text-body font-extrabold text-gray-900 mb-3 flex items-center gap-2">
-                <Globe size={18} className="text-primary" />
+                <Globe size={18} className="text-primary-ink" />
                 <span>{LABELS.RESTAURANT.PUBLIC_PROFILE.MAP_TITLE}</span>
               </h4>
               <a 
                 href={mapUrl} 
                 target="_blank" 
                 rel="noreferrer"
-                className="text-small font-bold text-primary hover:underline flex items-center gap-1.5"
+                className="text-small font-bold text-primary-ink hover:underline flex items-center gap-1.5"
               >
                 <span>{LABELS.RESTAURANT.PUBLIC_PROFILE.MAP_OPEN}</span>
                 <MapPin size={14} />

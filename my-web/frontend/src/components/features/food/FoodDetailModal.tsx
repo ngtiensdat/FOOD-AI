@@ -146,7 +146,7 @@ export const FoodDetailModal = ({ food, onClose }: FoodDetailModalProps) => {
 
           {/* Huy hiệu nhà hàng nằm trang nhã ở góc dưới ảnh */}
           <div className="absolute bottom-4 left-5 sm:left-7 z-10 flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md text-primary dark:text-orange-400 rounded-full text-xs sm:text-sm font-bold shadow-lg">
+            <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md text-primary-ink dark:text-orange-400 rounded-full text-xs sm:text-sm font-bold shadow-lg">
               <Store size={14} className="shrink-0" />
               <span>{food.restaurant?.name || food.restaurantName || LABELS.FOOD.SYSTEM}</span>
             </span>
@@ -179,11 +179,11 @@ export const FoodDetailModal = ({ food, onClose }: FoodDetailModalProps) => {
             )}
             <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-800 dark:text-slate-100 mb-3">{food.name}</h2>
             <div className="flex items-center justify-between flex-wrap gap-2">
-              <p className="text-2xl sm:text-3xl font-black text-primary dark:text-orange-400">{formatCurrency(food.price)}</p>
+              <p className="text-2xl sm:text-3xl font-black text-primary-ink dark:text-orange-400">{formatCurrency(food.price)}</p>
               {(food.totalOrder !== undefined || food.totalLike !== undefined) && (
                 <div className="flex gap-4 text-xs font-extrabold text-gray-500 dark:text-slate-400">
                   {food.totalOrder !== undefined && (
-                    <span>Đã bán {food.totalOrder}</span>
+                    <span>{LABELS.UI.FOOD_DETAIL.SOLD} {food.totalOrder}</span>
                   )}
                   {food.totalLike !== undefined && (
                     <span className="flex items-center gap-0.5">❤️ {food.totalLike}</span>
@@ -195,19 +195,19 @@ export const FoodDetailModal = ({ food, onClose }: FoodDetailModalProps) => {
 
           <div className="space-y-6 mb-10 text-gray-600 dark:text-slate-300">
             <div>
-              <h4 className="text-small font-bold text-gray-400 dark:text-slate-500 uppercase tracking-widest mb-2">{LABELS.FOOD.DETAIL_TITLE}</h4>
+              <h4 className="text-small font-bold text-gray-400 dark:text-slate-400 uppercase tracking-widest mb-2">{LABELS.FOOD.DETAIL_TITLE}</h4>
               <p className="leading-relaxed text-body">{food.description}</p>
             </div>
 
             {(food.calories || food.carbs || food.protein || food.fat) ? (
               <div className="p-4 bg-orange-50/50 dark:bg-slate-900/50 border border-orange-100/50 dark:border-slate-800/80 rounded-2xl">
-                <h4 className="text-small font-bold text-gray-400 dark:text-slate-500 uppercase tracking-widest mb-3">
+                <h4 className="text-small font-bold text-gray-400 dark:text-slate-400 uppercase tracking-widest mb-3">
                   {LABELS.FOOD.NUTRITION_TITLE}
                 </h4>
                 <div className="grid grid-cols-4 gap-2">
                   <div className="bg-white dark:bg-slate-950 p-2.5 rounded-xl border border-gray-100 dark:border-slate-800 shadow-sm text-center">
                     <span className="block text-[10px] font-bold text-gray-400 uppercase tracking-wider">{LABELS.FOOD.NUTRITION_CALORIES}</span>
-                    <span className="block text-base font-black text-primary mt-1">{food.calories ?? 0} <span className="text-[10px] font-normal text-gray-400">kcal</span></span>
+                    <span className="block text-base font-black text-primary-ink mt-1">{food.calories ?? 0} <span className="text-[10px] font-normal text-gray-400">kcal</span></span>
                   </div>
                   <div className="bg-white dark:bg-slate-950 p-2.5 rounded-xl border border-gray-100 dark:border-slate-800 shadow-sm text-center">
                     <span className="block text-[10px] font-bold text-gray-400 uppercase tracking-wider">Carbs</span>
@@ -226,7 +226,7 @@ export const FoodDetailModal = ({ food, onClose }: FoodDetailModalProps) => {
             ) : null}
 
             <div className="flex items-start gap-3 p-4 bg-gray-50 dark:bg-slate-900 border border-gray-100 dark:border-slate-800 rounded-2xl group/addr">
-              <MapPin className="text-primary mt-1 shrink-0" size={20} />
+              <MapPin className="text-primary-ink mt-1 shrink-0" size={20} />
               <div className="flex-1">
                 <h4 className="text-small font-bold text-gray-800 dark:text-slate-200">{LABELS.FOOD.RESTAURANT_TITLE}</h4>
                 {mapUrl ? (
@@ -262,7 +262,7 @@ export const FoodDetailModal = ({ food, onClose }: FoodDetailModalProps) => {
               className={food.restaurant?.id ? 'flex-1 py-4 rounded-2xl' : 'w-full py-4 rounded-2xl'}
             >
               <MessageSquareText size={18} className="mr-2" />
-              <span>{showReviews ? 'Ẩn đánh giá' : LABELS.FOOD.REVIEWS}</span>
+              <span>{showReviews ? LABELS.UI.FOOD_DETAIL.HIDE_REVIEWS : LABELS.FOOD.REVIEWS}</span>
             </Button>
           </div>
 
@@ -272,24 +272,24 @@ export const FoodDetailModal = ({ food, onClose }: FoodDetailModalProps) => {
               <div className="flex items-center justify-between">
                 <h4 className="text-sm font-black text-gray-800 dark:text-slate-100 flex items-center gap-2">
                   <Star size={16} className="text-amber-500 fill-amber-500" />
-                  <span>Bài viết đánh giá món ăn ({reviews.length})</span>
+                  <span>{LABELS.UI.FOOD_DETAIL.REVIEW_POSTS}{reviews.length})</span>
                 </h4>
                 <Link
                   href="/forum"
-                  className="text-xs font-bold text-primary hover:underline"
+                  className="text-xs font-bold text-primary-ink hover:underline"
                 >
-                  Viết đánh giá trên Diễn đàn
+                  {LABELS.UI.FOOD_DETAIL.WRITE_REVIEW}
                 </Link>
               </div>
 
               {loadingReviews ? (
                 <div className="flex items-center justify-center py-6 text-gray-400 gap-2 text-xs font-bold">
-                  <Loader2 size={16} className="animate-spin text-primary" />
-                  <span>Đang tải bài đánh giá...</span>
+                  <Loader2 size={16} className="animate-spin text-primary-ink" />
+                  <span>{LABELS.UI.FOOD_DETAIL.LOADING_REVIEWS}</span>
                 </div>
               ) : reviews.length === 0 ? (
                 <div className="p-6 rounded-2xl bg-gray-50 dark:bg-slate-800/50 border border-dashed border-gray-200 dark:border-slate-700 text-center text-xs text-gray-500 dark:text-slate-400">
-                  Chưa có bài đánh giá nào gắn thẻ món này. Hãy là người đầu tiên chia sẻ cảm nhận trên Diễn đàn!
+                  {LABELS.UI.FOOD_DETAIL.NO_REVIEWS}
                 </div>
               ) : (
                 <div className="space-y-3 max-h-64 overflow-y-auto pr-1">
@@ -305,15 +305,15 @@ export const FoodDetailModal = ({ food, onClose }: FoodDetailModalProps) => {
                         >
                           <Avatar
                             src={rev.author?.profile?.avatar || undefined}
-                            name={rev.author?.name || 'Thực khách'}
+                            name={rev.author?.name || LABELS.UI.FOOD_DETAIL.DEFAULT_AUTHOR}
                             size={28}
                           />
                           <span className="text-xs font-extrabold text-gray-800 dark:text-slate-100 truncate">
-                            {rev.author?.name || 'Thực khách'}
+                            {rev.author?.name || LABELS.UI.FOOD_DETAIL.DEFAULT_AUTHOR}
                           </span>
                         </Link>
                         {rev.rating ? (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/30 text-amber-600 dark:text-amber-400 text-[11px] font-bold shrink-0">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/30 text-amber-700 dark:text-amber-400 text-[11px] font-bold shrink-0">
                             <Star size={12} className="fill-amber-500 text-amber-500" />
                             {rev.rating}/5
                           </span>

@@ -100,7 +100,7 @@ export function useOffers({ user, login }: UseOffersParams) {
       if (!groups[key]) {
         groups[key] = {
           id: v.restaurantId || null,
-          name: v.restaurantName || 'Hệ thống FOOD AI',
+          name: v.restaurantName || LABELS.UI.USE_OFFERS.SYSTEM,
           list: [],
         };
       }

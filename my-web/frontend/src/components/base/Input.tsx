@@ -51,7 +51,7 @@ export const Input = React.forwardRef<HTMLInputElement | HTMLTextAreaElement, In
       <div className="relative group">
         {Icon && (
           <Icon 
-            className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-primary transition-colors" 
+            className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-primary-ink transition-colors" 
             size={20} 
           />
         )}
@@ -63,7 +63,7 @@ export const Input = React.forwardRef<HTMLInputElement | HTMLTextAreaElement, In
           value={props.value === null ? '' : props.value}
         />
       </div>
-      {error && <p className="text-red-500 text-xs mt-1 ml-1 font-bold">{error}</p>}
+      {error && <p className="text-red-600 dark:text-rose-400 text-xs mt-1 ml-1 font-bold">{error}</p>}
     </div>
   );
 });

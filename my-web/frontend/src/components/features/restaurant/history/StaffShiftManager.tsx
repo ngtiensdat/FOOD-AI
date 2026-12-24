@@ -12,6 +12,7 @@ import { toast } from '@/store/useToastStore';
 import { Button } from '@/components/base/Button';
 import { User, LogIn, LogOut, ShoppingBag, DollarSign, Monitor } from 'lucide-react';
 
+import { LABELS, getDateLocale } from '@/constants/labels';
 interface StaffShiftManagerProps {
   restaurantId: number;
 }
@@ -27,7 +28,7 @@ export function StaffShiftManager({ restaurantId }: StaffShiftManagerProps) {
       setShifts(data);
     } catch (e: any) {
       console.error('Lỗi khi tải ca làm việc:', e);
-      toast.error('Không thể tải danh sách ca làm việc nhân viên.');
+      toast.error(LABELS.UI.STAFF_SHIFTS.LOAD_FAILED);
     } finally {
       setLoading(false);
     }
@@ -40,31 +41,31 @@ export function StaffShiftManager({ restaurantId }: StaffShiftManagerProps) {
   return (
     <div className="space-y-6">
       {/* Bảng danh sách ca làm việc */}
-      <div className="bg-white dark:bg-slate-900 border border-gray-150 dark:border-slate-800 rounded-3xl overflow-hidden shadow-sm">
-        <div className="px-6 py-5 border-b border-gray-100 dark:border-slate-850 flex justify-between items-center">
-          <h3 className="text-sm font-black text-gray-800 dark:text-slate-100">Lịch sử ca làm việc nhân viên POS</h3>
-          <Button onClick={fetchShifts} size="sm" variant="outline" className="text-xs font-bold py-2">Làm mới</Button>
+      <div className="bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 rounded-3xl overflow-hidden shadow-sm">
+        <div className="px-6 py-5 border-b border-gray-100 dark:border-slate-800 flex justify-between items-center">
+          <h3 className="text-sm font-black text-gray-800 dark:text-slate-100">{LABELS.UI.STAFF_SHIFTS.TITLE}</h3>
+          <Button onClick={fetchShifts} size="sm" variant="outline" className="text-xs font-bold py-2">{LABELS.UI.STAFF_SHIFTS.REFRESH}</Button>
         </div>
 
         <div className="overflow-x-auto">
           {loading ? (
-            <div className="text-center py-16 text-gray-400 font-bold text-xs">Đang tải lịch sử ca làm việc...</div>
+            <div className="text-center py-16 text-gray-400 font-bold text-xs">{LABELS.UI.STAFF_SHIFTS.LOADING}</div>
           ) : shifts.length === 0 ? (
-            <div className="text-center py-16 text-gray-400 font-bold text-xs">Không có dữ liệu ca làm việc.</div>
+            <div className="text-center py-16 text-gray-400 font-bold text-xs">{LABELS.UI.STAFF_SHIFTS.EMPTY}</div>
           ) : (
             <table className="w-full text-left text-xs font-semibold text-gray-700 dark:text-slate-300">
               <thead>
-                <tr className="bg-gray-50/50 dark:bg-slate-950/40 text-gray-400 uppercase tracking-wider text-[10px] border-b border-gray-100 dark:border-slate-850">
-                  <th className="px-6 py-4">Nhân viên</th>
-                  <th className="px-6 py-4">Máy POS</th>
-                  <th className="px-6 py-4">Giờ bắt đầu</th>
-                  <th className="px-6 py-4">Giờ kết thúc</th>
-                  <th className="px-6 py-4 text-center">Số đơn trong ca</th>
+                <tr className="bg-gray-50/50 dark:bg-slate-950/40 text-gray-400 uppercase tracking-wider text-[10px] border-b border-gray-100 dark:border-slate-800">
+                  <th className="px-6 py-4">{LABELS.UI.STAFF_SHIFTS.COL_STAFF}</th>
+                  <th className="px-6 py-4">{LABELS.UI.STAFF_SHIFTS.COL_TERMINAL}</th>
+                  <th className="px-6 py-4">{LABELS.UI.STAFF_SHIFTS.COL_START}</th>
+                  <th className="px-6 py-4">{LABELS.UI.STAFF_SHIFTS.COL_END}</th>
+                  <th className="px-6 py-4 text-center">{LABELS.UI.STAFF_SHIFTS.COL_ORDERS}</th>
                   <th className="px-6 py-4 text-right">Doanh thu ca</th>
-                  <th className="px-6 py-4 text-center">Trạng thái ca</th>
+                  <th className="px-6 py-4 text-center">{LABELS.UI.STAFF_SHIFTS.COL_STATUS}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100 dark:divide-slate-850">
+              <tbody className="divide-y divide-gray-100 dark:divide-slate-800">
                 {shifts.map((shift) => {
                   const isActive = !shift.clockOut;
                   return (
@@ -83,39 +84,39 @@ export function StaffShiftManager({ restaurantId }: StaffShiftManagerProps) {
                       </td>
                       <td className="px-6 py-4 text-gray-400 font-medium">
                         <span className="flex items-center gap-1">
-                          <LogIn size={12} className="text-emerald-500" />
-                          {new Date(shift.clockIn).toLocaleString('vi-VN')}
+                          <LogIn size={12} className="text-emerald-700 dark:text-emerald-400" />
+                          {new Date(shift.clockIn).toLocaleString(getDateLocale())}
                         </span>
                       </td>
                       <td className="px-6 py-4 text-gray-400 font-medium">
                         {shift.clockOut ? (
                           <span className="flex items-center gap-1">
-                            <LogOut size={12} className="text-rose-500" />
-                            {new Date(shift.clockOut).toLocaleString('vi-VN')}
+                            <LogOut size={12} className="text-rose-600 dark:text-rose-400" />
+                            {new Date(shift.clockOut).toLocaleString(getDateLocale())}
                           </span>
                         ) : (
-                          <span className="text-emerald-600 font-bold italic">Đang chạy ca...</span>
+                          <span className="text-emerald-700 dark:text-emerald-400 font-bold italic">{LABELS.UI.STAFF_SHIFTS.RUNNING}</span>
                         )}
                       </td>
                       <td className="px-6 py-4 text-center font-black text-gray-900 dark:text-white">
                         <span className="flex items-center gap-1 justify-center">
-                          <ShoppingBag size={12} className="text-gray-450" />
+                          <ShoppingBag size={12} className="text-gray-500" />
                           {shift.totalOrders}
                         </span>
                       </td>
-                      <td className="px-6 py-4 text-right font-black text-emerald-600 dark:text-emerald-400">
+                      <td className="px-6 py-4 text-right font-black text-emerald-700 dark:text-emerald-400">
                         <span className="flex items-center gap-1 justify-end">
-                          <DollarSign size={12} className="text-emerald-500" />
+                          <DollarSign size={12} className="text-emerald-700 dark:text-emerald-400" />
                           {formatCurrency(shift.totalRevenue)}
                         </span>
                       </td>
                       <td className="px-6 py-4 text-center">
                         <span className={`inline-flex items-center px-2 py-0.5 text-[9px] font-black rounded-lg border ${
                           isActive
-                            ? 'bg-emerald-50 text-emerald-600 border-emerald-100 dark:bg-emerald-950/30 dark:text-emerald-400 dark:border-emerald-900/50'
-                            : 'bg-gray-50 text-gray-500 border-gray-200 dark:bg-slate-900 dark:text-slate-500 dark:border-slate-800'
+                            ? 'bg-emerald-50 text-emerald-700 border-emerald-100 dark:bg-emerald-950/30 dark:text-emerald-400 dark:border-emerald-900/50'
+                            : 'bg-gray-50 text-gray-500 border-gray-200 dark:bg-slate-900 dark:text-slate-400 dark:border-slate-800'
                         }`}>
-                          {isActive ? 'ĐANG PHỤC VỤ' : 'ĐÃ ĐÓNG CA'}
+                          {isActive ? LABELS.UI.STAFF_SHIFTS.ACTIVE : LABELS.UI.STAFF_SHIFTS.CLOSED}
                         </span>
                       </td>
                     </tr>

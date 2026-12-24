@@ -77,7 +77,7 @@ export function CommentsSection({
                           type="button"
                           onClick={() => setOpenDropdownId(openDropdownId === `comment-${comment.id}` ? null : `comment-${comment.id}`)}
                           className="p-1 text-gray-400 hover:text-gray-600 dark:hover:text-slate-200 rounded-full hover:bg-gray-200 dark:hover:bg-slate-800 transition-colors cursor-pointer"
-                          aria-label="Tùy chọn bình luận"
+                          aria-label={LABELS.UI.COMMENTS.COMMENT_OPTIONS}
                           variant="none"
                           size="none"
                         >
@@ -98,7 +98,7 @@ export function CommentsSection({
                                   variant="none"
                                   size="none"
                                 >
-                                  <AlertOctagon size={11} className="text-rose-500" />
+                                  <AlertOctagon size={11} className="text-rose-600 dark:text-rose-400" />
                                   <span>{LABELS.SOCIAL.REPORT || 'Báo cáo'}</span>
                                 </Button>
                               )}
@@ -113,7 +113,7 @@ export function CommentsSection({
                                   variant="none"
                                   size="none"
                                 >
-                                  <Trash2 size={11} className="text-rose-500" />
+                                  <Trash2 size={11} className="text-rose-600 dark:text-rose-400" />
                                   <span>{LABELS.SOCIAL.DELETE_COMMENT || 'Xóa'}</span>
                                 </Button>
                               )}
@@ -134,7 +134,7 @@ export function CommentsSection({
                       setReplyingToCommentId(replyingToCommentId === comment.id ? null : comment.id);
                       setReplyText('');
                     }}
-                    className="hover:text-primary transition-colors"
+                    className="hover:text-primary-ink transition-colors"
                     variant="none"
                     size="none"
                   >
@@ -184,7 +184,7 @@ export function CommentsSection({
                                     type="button"
                                     onClick={() => setOpenDropdownId(openDropdownId === `reply-${reply.id}` ? null : `reply-${reply.id}`)}
                                     className="p-1 text-gray-300 hover:text-gray-500 dark:hover:text-slate-300 rounded-full hover:bg-gray-100 dark:hover:bg-slate-800/80 transition-colors cursor-pointer"
-                                    aria-label="Tùy chọn phản hồi"
+                                    aria-label={LABELS.UI.COMMENTS.REPLY_OPTIONS}
                                     variant="none"
                                     size="none"
                                   >
@@ -205,7 +205,7 @@ export function CommentsSection({
                                             variant="none"
                                             size="none"
                                           >
-                                            <AlertOctagon size={10} className="text-rose-500" />
+                                            <AlertOctagon size={10} className="text-rose-600 dark:text-rose-400" />
                                             <span>{LABELS.SOCIAL.REPORT || 'Báo cáo'}</span>
                                           </Button>
                                         )}
@@ -220,7 +220,7 @@ export function CommentsSection({
                                             variant="none"
                                             size="none"
                                           >
-                                            <Trash2 size={10} className="text-rose-500" />
+                                            <Trash2 size={10} className="text-rose-600 dark:text-rose-400" />
                                             <span>{LABELS.SOCIAL.DELETE_REPLY || 'Xóa'}</span>
                                           </Button>
                                         )}

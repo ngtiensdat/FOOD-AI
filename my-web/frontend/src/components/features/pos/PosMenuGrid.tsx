@@ -76,13 +76,13 @@ export const PosMenuGrid = ({
             <button
               type="button"
               onClick={() => setSelectedTableId(null)}
-              className="p-1 rounded-lg text-gray-400 hover:text-primary hover:bg-gray-100 dark:hover:bg-slate-800 transition-all cursor-pointer"
-              title="Quay lại danh sách bàn"
+              className="p-1 rounded-lg text-gray-400 hover:text-primary-ink hover:bg-gray-100 dark:hover:bg-slate-800 transition-all cursor-pointer"
+              title={LABELS.UI.POS_MENU.BACK_TO_TABLES}
             >
               <ArrowLeft size={18} />
             </button>
             <h1 className="text-xl font-black text-gray-900 dark:text-white flex items-center gap-2">
-              <Store size={22} className="text-primary" />
+              <Store size={22} className="text-primary-ink" />
               {LABELS.POS.SCREEN_TITLE}
             </h1>
           </div>
@@ -93,7 +93,7 @@ export const PosMenuGrid = ({
             <span>{LABELS.POS.CURRENT_TABLE(tables.find(t => t.id === selectedTableId)?.name || '')}</span>
             <button
               onClick={() => setSelectedTableId(null)}
-              className="ml-2 font-black uppercase text-[10px] text-primary hover:text-orange-650 border-l border-emerald-200 dark:border-emerald-900/50 pl-3 cursor-pointer"
+              className="ml-2 font-black uppercase text-[10px] text-primary-ink hover:text-orange-700 border-l border-emerald-200 dark:border-emerald-900/50 pl-3 cursor-pointer"
             >
               {LABELS.POS.SWITCH_TABLE_BTN}
             </button>
@@ -124,7 +124,7 @@ export const PosMenuGrid = ({
           </div>
         )}
         {user.role === 'STAFF' && (
-          <div className="px-3 py-2 bg-primary/10 text-primary border border-primary/20 text-[10px] font-black uppercase rounded-lg">
+          <div className="px-3 py-2 bg-primary/10 text-primary-ink border border-primary/20 text-[10px] font-black uppercase rounded-lg">
             {LABELS.POS.STAFF_ROLE}
           </div>
         )}
@@ -138,7 +138,7 @@ export const PosMenuGrid = ({
           placeholder={LABELS.POS.SEARCH_PLACEHOLDER}
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="w-full pl-11 pr-4 py-3 bg-white dark:bg-slate-900 border border-gray-150 dark:border-slate-800 rounded-2xl outline-none text-xs font-bold focus:ring-1 focus:ring-primary focus:border-primary text-gray-750 dark:text-slate-200 shadow-sm"
+          className="w-full pl-11 pr-4 py-3 bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 rounded-2xl outline-none text-xs font-bold focus:ring-1 focus:ring-primary focus:border-primary text-gray-700 dark:text-slate-200 shadow-sm"
         />
         {searchQuery && (
           <button
@@ -193,8 +193,8 @@ export const PosMenuGrid = ({
                 onClick={() => setActiveCategoryId(null)}
                 className={`px-3 py-1.5 rounded-lg text-[11px] font-bold shrink-0 transition-all ${
                   activeCategoryId === null
-                    ? 'bg-primary/10 text-primary border border-primary/20'
-                    : 'bg-gray-50 dark:bg-slate-950 text-gray-400 dark:text-slate-500 hover:bg-gray-100 dark:hover:bg-slate-800 border border-transparent'
+                    ? 'bg-primary/10 text-primary-ink border border-primary/20'
+                    : 'bg-gray-50 dark:bg-slate-950 text-gray-400 dark:text-slate-400 hover:bg-gray-100 dark:hover:bg-slate-800 border border-transparent'
                 }`}
               >
                 {LABELS.POS.ALL_IN_GROUP(categoryGroups.find(g => g.id === activeGroupId)?.name || '')}
@@ -207,8 +207,8 @@ export const PosMenuGrid = ({
                     onClick={() => setActiveCategoryId(cat.id)}
                     className={`px-3 py-1.5 rounded-lg text-[11px] font-bold shrink-0 transition-all ${
                       activeCategoryId === cat.id
-                        ? 'bg-primary/10 text-primary border border-primary/20'
-                        : 'bg-gray-50 dark:bg-slate-950 text-gray-400 dark:text-slate-500 hover:bg-gray-100 dark:hover:bg-slate-800 border border-transparent'
+                        ? 'bg-primary/10 text-primary-ink border border-primary/20'
+                        : 'bg-gray-50 dark:bg-slate-950 text-gray-400 dark:text-slate-400 hover:bg-gray-100 dark:hover:bg-slate-800 border border-transparent'
                     }`}
                   >
                     {cat.name}
@@ -222,11 +222,11 @@ export const PosMenuGrid = ({
       {/* Menu Items Grid */}
       {loadingMenu ? (
         <div className="flex-1 flex flex-col items-center justify-center py-20 text-gray-400">
-          <RefreshCw className="animate-spin text-primary mb-3" size={32} />
+          <RefreshCw className="animate-spin text-primary-ink mb-3" size={32} />
           <span className="text-xs font-bold">{LABELS.POS.LOADING_MENU}</span>
         </div>
       ) : filteredMenu.length === 0 ? (
-        <div className="flex-1 bg-white dark:bg-slate-900 border border-dashed border-gray-200 dark:border-slate-850 rounded-3xl p-12 text-center text-gray-400">
+        <div className="flex-1 bg-white dark:bg-slate-900 border border-dashed border-gray-200 dark:border-slate-800 rounded-3xl p-12 text-center text-gray-400">
           <ShoppingBag className="mx-auto mb-3 text-gray-300" size={40} />
           <span className="text-xs font-bold block">{LABELS.POS.NO_FOODS_FOUND}</span>
         </div>
@@ -240,7 +240,7 @@ export const PosMenuGrid = ({
                 food.stock <= 0 ? 'opacity-60 grayscale' : ''
               }`}
             >
-              <div className="relative aspect-video rounded-xl overflow-hidden bg-gray-50 border border-gray-50 dark:border-slate-850">
+              <div className="relative aspect-video rounded-xl overflow-hidden bg-gray-50 border border-gray-50 dark:border-slate-800">
                 <SafeImage src={getValidImageUrl(food.image)} alt={food.name} fill className="object-cover" />
                 {food.stock <= 10 && food.stock > 0 && (
                   <span className="absolute top-2 left-2 bg-amber-500 text-white font-black text-[9px] uppercase px-1.5 py-0.5 rounded-md shadow-sm">
@@ -254,7 +254,7 @@ export const PosMenuGrid = ({
                 )}
               </div>
               <div>
-                <h3 className="font-extrabold text-xs text-gray-800 dark:text-white line-clamp-1 group-hover:text-primary transition-colors">
+                <h3 className="font-extrabold text-xs text-gray-800 dark:text-white line-clamp-1 group-hover:text-primary-ink transition-colors">
                   {food.name}
                 </h3>
                 <p className="text-[10px] text-gray-400 mt-0.5 font-bold line-clamp-1">
@@ -262,7 +262,7 @@ export const PosMenuGrid = ({
                 </p>
               </div>
               <div className="flex items-center justify-between pt-1">
-                <span className="text-xs font-black text-primary">
+                <span className="text-xs font-black text-primary-ink">
                   {formatCurrency(food.price)}
                 </span>
                 <span className="text-[9px] text-gray-400 font-bold bg-gray-50 dark:bg-slate-950 px-1.5 py-0.5 rounded-md">

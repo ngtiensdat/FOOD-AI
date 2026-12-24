@@ -17,6 +17,12 @@ import { RECOMMENDATION_PROMPT_TEMPLATE } from '../prompts/recommendation.prompt
 import { SLOT_FILLING_PROMPT_TEMPLATE } from '../prompts/slot-filling.prompt';
 import { AI_CONSTANTS } from '../../../common/constants/ai.constant';
 import { expandAllergens } from '../constants/allergen-ontology.constant';
+import { getLang } from '../../../common/i18n/i18n.context';
+
+// Người dùng chọn tiếng Anh: giữ nguyên tên món/quán, nhưng câu trả lời phải bằng tiếng Anh.
+const ENGLISH_REPLY_INSTRUCTION = `
+
+LANGUAGE RULE (highest priority): The user has chosen English. Write every reply, question and suggestion text in natural English. Keep dish names, restaurant names and addresses exactly as they appear in the data (do not translate proper names). Keep any JSON keys and format unchanged.`;
 
 type FavoriteWithFood = Favorite & { food: { name: string } };
 type HistoryWithFood = History & { food: { name: string } | null };
@@ -210,12 +216,15 @@ export class PromptBuilderService {
     }
 
     const template = PromptTemplate.fromTemplate(rawTemplate);
-    return template.format({
+    const prompt = await template.format({
       currentDayTimeStr,
       userPrefContext: userPrefContext || '- Chưa có thông tin',
       promptInstructions,
       currentSlotsJson,
       candidatesSection,
     });
+    return getLang() === 'en'
+      ? `${prompt}${ENGLISH_REPLY_INSTRUCTION}`
+      : prompt;
   }
 }

@@ -57,7 +57,7 @@ export const BugReportTab = () => {
     <div className="space-y-6 fade-in">
       <div>
         <h3 className="text-h3 text-gray-900 flex items-center gap-2 mb-1">
-          <Bug className="text-rose-500" size={24} />
+          <Bug className="text-rose-600 dark:text-rose-400" size={24} />
           {LABELS.BUG_REPORT.TITLE}
         </h3>
         <p className="text-small text-gray-500">

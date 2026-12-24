@@ -78,8 +78,8 @@ export const ProfileIntro = ({ profile, user, me, onEdit }: ProfileIntroProps) =
             {/* Icon container */}
             <div className={`shrink-0 w-8 h-8 rounded-lg flex items-center justify-center transition-colors
               ${item.highlight
-                ? 'bg-primary/10 text-primary'
-                : 'bg-gray-50 dark:bg-slate-800 text-gray-400 group-hover:bg-primary/10 group-hover:text-primary'
+                ? 'bg-primary/10 text-primary-ink'
+                : 'bg-gray-50 dark:bg-slate-800 text-gray-400 group-hover:bg-primary/10 group-hover:text-primary-ink'
               }`}>
               <item.icon size={15} />
             </div>
@@ -92,9 +92,9 @@ export const ProfileIntro = ({ profile, user, me, onEdit }: ProfileIntroProps) =
               <p className={`text-sm font-semibold leading-snug truncate
                 ${item.value
                   ? 'text-gray-800 dark:text-slate-200'
-                  : 'text-gray-300 dark:text-slate-600 italic text-xs'
+                  : 'text-gray-400 dark:text-slate-400 italic text-xs'
                 }`}>
-                {item.value || 'Chưa cập nhật'}
+                {item.value || LABELS.UI.PROFILE_INTRO.NOT_SET}
               </p>
             </div>
           </div>
@@ -104,7 +104,7 @@ export const ProfileIntro = ({ profile, user, me, onEdit }: ProfileIntroProps) =
       {/* Bio section nếu có */}
       {profile?.profile?.bio && (
         <div className="mt-5 pt-4 border-t border-gray-50 dark:border-slate-800">
-          <p className="text-xs font-bold text-gray-400 uppercase tracking-wide mb-2">Giới thiệu</p>
+          <p className="text-xs font-bold text-gray-400 uppercase tracking-wide mb-2">{LABELS.UI.PROFILE_INTRO.ABOUT}</p>
           <p className="text-sm text-gray-700 dark:text-slate-300 leading-relaxed">
             {profile.profile.bio}
           </p>

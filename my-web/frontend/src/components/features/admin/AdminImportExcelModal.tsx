@@ -100,7 +100,7 @@ export function AdminImportExcelModal({ isOpen, onClose, onSuccess }: AdminImpor
         >
           <div className="flex justify-between items-center p-6 border-b border-gray-100 dark:border-slate-800">
             <h3 className="text-xl font-bold text-gray-800 dark:text-slate-100 flex items-center gap-2">
-              <FileSpreadsheet className="w-6 h-6 text-primary" />
+              <FileSpreadsheet className="w-6 h-6 text-primary-ink" />
               {LABELS.IMPORT_EXCEL.UI.TITLE}
             </h3>
             <Button onClick={onClose} variant="none" size="none" className="text-gray-400 hover:text-gray-600 dark:hover:text-slate-300 transition-colors p-2 rounded-full hover:bg-gray-100 dark:hover:bg-slate-800">
@@ -111,10 +111,10 @@ export function AdminImportExcelModal({ isOpen, onClose, onSuccess }: AdminImpor
           <div className="p-6">
             <div className="mb-6 flex justify-between items-center bg-primary/5 dark:bg-primary/10 border border-primary/10 p-4 rounded-xl">
               <div>
-                <p className="text-sm font-semibold text-primary dark:text-primary-light">{LABELS.IMPORT_EXCEL.UI.TEMPLATE_TITLE}</p>
+                <p className="text-sm font-semibold text-primary-ink dark:text-primary-light">{LABELS.IMPORT_EXCEL.UI.TEMPLATE_TITLE}</p>
                 <p className="text-xs text-gray-500 dark:text-slate-400 mt-1">{LABELS.IMPORT_EXCEL.UI.TEMPLATE_DESC}</p>
               </div>
-              <Button variant="outline" size="sm" onClick={downloadTemplate} className="gap-2 border-primary/25 text-primary hover:bg-primary/5 dark:border-primary/30 dark:text-primary-light dark:hover:bg-primary/10">
+              <Button variant="outline" size="sm" onClick={downloadTemplate} className="gap-2 border-primary/25 text-primary-ink hover:bg-primary/5 dark:border-primary/30 dark:text-primary-light dark:hover:bg-primary/10">
                 <Download className="w-4 h-4" />
                 {LABELS.IMPORT_EXCEL.UI.BTN_DOWNLOAD}
               </Button>
@@ -139,7 +139,7 @@ export function AdminImportExcelModal({ isOpen, onClose, onSuccess }: AdminImpor
               {file ? (
                 <div className="flex flex-col items-center">
                   <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mb-4">
-                    <FileSpreadsheet className="w-8 h-8 text-primary" />
+                    <FileSpreadsheet className="w-8 h-8 text-primary-ink" />
                   </div>
                   <p className="font-semibold text-gray-800 dark:text-slate-200">{file.name}</p>
                   <p className="text-sm text-gray-500 dark:text-slate-400 mt-1">{(file.size / 1024).toFixed(2)} KB</p>
@@ -147,7 +147,7 @@ export function AdminImportExcelModal({ isOpen, onClose, onSuccess }: AdminImpor
                     onClick={(e) => { e.stopPropagation(); setFile(null); }}
                     variant="none"
                     size="none"
-                    className="mt-4 text-sm text-red-500 hover:text-red-700 font-medium"
+                    className="mt-4 text-sm text-red-600 dark:text-rose-400 hover:text-red-700 font-medium"
                   >
                     {LABELS.IMPORT_EXCEL.UI.BTN_REMOVE_FILE}
                   </Button>

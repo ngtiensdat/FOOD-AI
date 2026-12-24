@@ -105,8 +105,8 @@ export function FeatureSearchModal({ isOpen, onClose, onSelectTab }: FeatureSear
     // Tính năng cốt lõi (Core)
     {
       id: 'home',
-      title: 'Trang chủ Food AI',
-      description: 'Gợi ý món ăn hôm nay, món trong tuần và các quán ăn nổi bật',
+      title: LABELS.UI.FEATURE_SEARCH.HOME_TITLE,
+      description: LABELS.UI.FEATURE_SEARCH.HOME_DESC,
       category: 'core',
       icon: Home,
       badge: LABELS.NAV.QUICK_SEARCH.BADGES.MAIN,
@@ -116,8 +116,8 @@ export function FeatureSearchModal({ isOpen, onClose, onSelectTab }: FeatureSear
     },
     {
       id: 'explore',
-      title: 'Khám phá ẩm thực',
-      description: 'Tìm kiếm món ăn, lọc quán theo khu vực, thành phố và thể loại ẩm thực',
+      title: LABELS.UI.FEATURE_SEARCH.EXPLORE_TITLE,
+      description: LABELS.UI.FEATURE_SEARCH.EXPLORE_DESC,
       category: 'core',
       icon: Compass,
       badge: LABELS.NAV.QUICK_SEARCH.BADGES.POPULAR,
@@ -127,8 +127,8 @@ export function FeatureSearchModal({ isOpen, onClose, onSelectTab }: FeatureSear
     },
     {
       id: 'offers',
-      title: 'Săn Deal & Khuyến mãi',
-      description: 'Tổng hợp các chương trình ưu đãi, mã giảm giá và combo hấp dẫn',
+      title: LABELS.UI.FEATURE_SEARCH.DEALS_TITLE,
+      description: LABELS.UI.FEATURE_SEARCH.DEALS_DESC,
       category: 'core',
       icon: Tag,
       badge: LABELS.NAV.QUICK_SEARCH.BADGES.PROMOTION,
@@ -138,8 +138,8 @@ export function FeatureSearchModal({ isOpen, onClose, onSelectTab }: FeatureSear
     },
     {
       id: 'forum',
-      title: 'Diễn đàn ẩm thực',
-      description: 'Mạng xã hội review món ngon, chia sẻ trải nghiệm và tương tác cộng đồng',
+      title: LABELS.UI.FEATURE_SEARCH.FORUM_TITLE,
+      description: LABELS.UI.FEATURE_SEARCH.FORUM_DESC,
       category: 'core',
       icon: MessageSquare,
       badge: LABELS.NAV.QUICK_SEARCH.BADGES.COMMUNITY,
@@ -151,8 +151,8 @@ export function FeatureSearchModal({ isOpen, onClose, onSelectTab }: FeatureSear
     // Trí tuệ nhân tạo (AI)
     {
       id: 'ai-consultant',
-      title: 'Trợ lý AI tư vấn món ăn',
-      description: 'Chatbot thông minh gợi ý món ăn theo tâm trạng, ngân sách và sở thích cá nhân',
+      title: LABELS.UI.FEATURE_SEARCH.AI_TITLE,
+      description: LABELS.UI.FEATURE_SEARCH.AI_DESC,
       category: 'ai',
       icon: Sparkles,
       badge: LABELS.NAV.QUICK_SEARCH.BADGES.AI,
@@ -162,8 +162,8 @@ export function FeatureSearchModal({ isOpen, onClose, onSelectTab }: FeatureSear
     },
     {
       id: 'ai-semantic-search',
-      title: 'Tìm kiếm ngữ nghĩa (AI Semantic Search)',
-      description: 'Tìm món ăn bằng ngôn ngữ tự nhiên, cảm xúc hoặc nhu cầu dinh dưỡng',
+      title: LABELS.UI.FEATURE_SEARCH.SEMANTIC_TITLE,
+      description: LABELS.UI.FEATURE_SEARCH.SEMANTIC_DESC,
       category: 'ai',
       icon: Search,
       badge: LABELS.NAV.QUICK_SEARCH.BADGES.AI,
@@ -175,8 +175,8 @@ export function FeatureSearchModal({ isOpen, onClose, onSelectTab }: FeatureSear
     // Bán hàng & Quản trị (Business)
     {
       id: 'pos',
-      title: 'Hệ thống Bán hàng POS',
-      description: 'Giao diện bán hàng tại quầy, quản lý đơn đặt và bàn ăn cho quán',
+      title: LABELS.UI.FEATURE_SEARCH.POS_TITLE,
+      description: LABELS.UI.FEATURE_SEARCH.POS_DESC,
       category: 'business',
       icon: Store,
       badge: LABELS.NAV.QUICK_SEARCH.BADGES.MERCHANT,
@@ -185,8 +185,8 @@ export function FeatureSearchModal({ isOpen, onClose, onSelectTab }: FeatureSear
     },
     {
       id: 'merchant-hub',
-      title: 'Quản trị Quán ăn (Merchant Hub)',
-      description: 'Quản lý thực đơn món ăn, danh mục, giờ mở cửa, chi nhánh và doanh thu',
+      title: LABELS.UI.FEATURE_SEARCH.MERCHANT_TITLE,
+      description: LABELS.UI.FEATURE_SEARCH.MERCHANT_DESC,
       category: 'business',
       icon: Store,
       badge: LABELS.NAV.QUICK_SEARCH.BADGES.MERCHANT,
@@ -197,8 +197,8 @@ export function FeatureSearchModal({ isOpen, onClose, onSelectTab }: FeatureSear
     },
     {
       id: 'admin-portal',
-      title: 'Quản trị Hệ thống (Admin Portal)',
-      description: 'Phê duyệt món ăn, kiểm duyệt nhà hàng, phân quyền tài khoản và danh hiệu',
+      title: LABELS.UI.FEATURE_SEARCH.ADMIN_TITLE,
+      description: LABELS.UI.FEATURE_SEARCH.ADMIN_DESC,
       category: 'business',
       icon: Shield,
       badge: LABELS.NAV.QUICK_SEARCH.BADGES.ADMIN,
@@ -211,8 +211,8 @@ export function FeatureSearchModal({ isOpen, onClose, onSelectTab }: FeatureSear
     // Tiện ích cá nhân (Personal)
     {
       id: 'vouchers',
-      title: 'Ví Voucher & Đổi điểm',
-      description: 'Quản lý các mã khuyến mãi đã lưu và đổi điểm thưởng lấy ưu đãi',
+      title: LABELS.UI.FEATURE_SEARCH.VOUCHER_TITLE,
+      description: LABELS.UI.FEATURE_SEARCH.VOUCHER_DESC,
       category: 'personal',
       icon: Ticket,
       badge: LABELS.NAV.QUICK_SEARCH.BADGES.VOUCHER,
@@ -222,8 +222,8 @@ export function FeatureSearchModal({ isOpen, onClose, onSelectTab }: FeatureSear
     },
     {
       id: 'badges',
-      title: 'Cấp độ & Danh hiệu',
-      description: 'Theo dõi điểm tích lũy, cấp bậc thành viên và huy hiệu ẩm thực',
+      title: LABELS.UI.FEATURE_SEARCH.LEVEL_TITLE,
+      description: LABELS.UI.FEATURE_SEARCH.LEVEL_DESC,
       category: 'personal',
       icon: Trophy,
       badge: LABELS.NAV.QUICK_SEARCH.BADGES.RANK,
@@ -232,8 +232,8 @@ export function FeatureSearchModal({ isOpen, onClose, onSelectTab }: FeatureSear
     },
     {
       id: 'settings',
-      title: 'Cài đặt & Hồ sơ cá nhân',
-      description: 'Cập nhật thông tin tài khoản, đổi mật khẩu, thiết lập ngôn ngữ và giao diện',
+      title: LABELS.UI.FEATURE_SEARCH.SETTINGS_TITLE,
+      description: LABELS.UI.FEATURE_SEARCH.SETTINGS_DESC,
       category: 'personal',
       icon: Settings,
       badge: LABELS.NAV.QUICK_SEARCH.BADGES.PROFILE,
@@ -243,8 +243,8 @@ export function FeatureSearchModal({ isOpen, onClose, onSelectTab }: FeatureSear
     },
     {
       id: 'auth',
-      title: user ? 'Trang cá nhân của bạn' : 'Đăng nhập / Đăng ký',
-      description: user ? `Đang đăng nhập với email ${user.email}` : 'Đăng nhập để nhận ưu đãi và trải nghiệm đầy đủ tính năng',
+      title: user ? LABELS.UI.FEATURE_SEARCH.PROFILE_TITLE : LABELS.UI.FEATURE_SEARCH.LOGIN_TITLE,
+      description: user ? LABELS.UI.FEATURE_SEARCH.LOGGED_IN_AS(user.email) : LABELS.UI.FEATURE_SEARCH.LOGIN_DESC,
       category: 'personal',
       icon: user ? User : LogIn,
       badge: user ? LABELS.NAV.QUICK_SEARCH.BADGES.PROFILE : LABELS.AUTH.LOGIN,
@@ -404,7 +404,7 @@ export function FeatureSearchModal({ isOpen, onClose, onSelectTab }: FeatureSear
           >
             {/* Header / Search Input */}
             <div className="relative flex items-center px-4 sm:px-6 py-3.5 sm:py-4 border-b border-gray-100 dark:border-slate-800">
-              <Search className="text-primary mr-3 flex-shrink-0" size={22} />
+              <Search className="text-primary-ink mr-3 flex-shrink-0" size={22} />
               <input
                 ref={inputRef}
                 type="text"
@@ -457,7 +457,7 @@ export function FeatureSearchModal({ isOpen, onClose, onSelectTab }: FeatureSear
               {/* Features Section */}
               {filteredFeatures.length > 0 && (
                 <div>
-                  <div className="text-[11px] font-extrabold uppercase tracking-wider text-gray-400 dark:text-slate-500 px-3 mb-2">
+                  <div className="text-[11px] font-extrabold uppercase tracking-wider text-gray-400 dark:text-slate-400 px-3 mb-2">
                     {LABELS.NAV.QUICK_SEARCH.SECTIONS.FEATURES} ({filteredFeatures.length})
                   </div>
                   <div className="space-y-1.5">
@@ -479,19 +479,19 @@ export function FeatureSearchModal({ isOpen, onClose, onSelectTab }: FeatureSear
                             <div
                               className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 transition-colors ${isSelected
                                 ? 'bg-primary text-white shadow-md shadow-primary/20'
-                                : 'bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-slate-300 group-hover:text-primary'
+                                : 'bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-slate-300 group-hover:text-primary-ink'
                                 }`}
                             >
                               <Icon size={20} />
                             </div>
                             <div className="min-w-0">
                               <div className="flex items-center gap-2">
-                                <span className={`text-sm font-bold truncate ${isSelected ? 'text-primary' : 'text-slate-800 dark:text-slate-100'
+                                <span className={`text-sm font-bold truncate ${isSelected ? 'text-primary-ink' : 'text-slate-800 dark:text-slate-100'
                                   }`}>
                                   {item.title}
                                 </span>
                                 {item.badge && (
-                                  <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-orange-100 dark:bg-orange-950/40 text-primary dark:text-orange-400 border border-orange-200/50 dark:border-orange-800/50">
+                                  <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-orange-100 dark:bg-orange-950/40 text-primary-ink dark:text-orange-400 border border-orange-200/50 dark:border-orange-800/50">
                                     {item.badge}
                                   </span>
                                 )}
@@ -502,7 +502,7 @@ export function FeatureSearchModal({ isOpen, onClose, onSelectTab }: FeatureSear
                             </div>
                           </div>
 
-                          <div className="flex items-center gap-1 text-gray-400 dark:text-slate-500 group-hover:text-primary flex-shrink-0 ml-2">
+                          <div className="flex items-center gap-1 text-gray-400 dark:text-slate-400 group-hover:text-primary-ink flex-shrink-0 ml-2">
                             <ArrowRight size={16} className={`transition-transform ${isSelected ? 'translate-x-1' : ''}`} />
                           </div>
                         </div>
@@ -515,9 +515,9 @@ export function FeatureSearchModal({ isOpen, onClose, onSelectTab }: FeatureSear
               {/* Food Dishes Live Search Section */}
               {query.trim().length >= 2 && (
                 <div className="pt-2 border-t border-gray-100 dark:border-slate-800">
-                  <div className="flex items-center justify-between text-[11px] font-extrabold uppercase tracking-wider text-gray-400 dark:text-slate-500 px-3 mb-2">
+                  <div className="flex items-center justify-between text-[11px] font-extrabold uppercase tracking-wider text-gray-400 dark:text-slate-400 px-3 mb-2">
                     <span>{LABELS.NAV.QUICK_SEARCH.SECTIONS.FOODS} ({foodResults.length})</span>
-                    {isLoadingFoods && <span className="animate-pulse text-primary font-bold">{LABELS.NAV.QUICK_SEARCH.SEARCHING_FOODS}</span>}
+                    {isLoadingFoods && <span className="animate-pulse text-primary-ink font-bold">{LABELS.NAV.QUICK_SEARCH.SEARCHING_FOODS}</span>}
                   </div>
 
                   {foodResults.length > 0 ? (
@@ -538,10 +538,10 @@ export function FeatureSearchModal({ isOpen, onClose, onSelectTab }: FeatureSear
                             )}
                           </div>
                           <div className="min-w-0 flex-1">
-                            <h4 className="text-xs font-bold text-slate-800 dark:text-slate-100 truncate group-hover:text-primary transition-colors">
+                            <h4 className="text-xs font-bold text-slate-800 dark:text-slate-100 truncate group-hover:text-primary-ink transition-colors">
                               {food.name}
                             </h4>
-                            <p className="text-[11px] font-extrabold text-primary">
+                            <p className="text-[11px] font-extrabold text-primary-ink">
                               {formatCurrency(food.price)}
                             </p>
                             {food.restaurant?.name && (
@@ -566,7 +566,7 @@ export function FeatureSearchModal({ isOpen, onClose, onSelectTab }: FeatureSear
                       onClose();
                       router.push(`/explore?q=${encodeURIComponent(query.trim())}`);
                     }}
-                    className="w-full mt-3 p-3 rounded-2xl bg-orange-50/70 hover:bg-orange-100 dark:bg-orange-950/20 dark:hover:bg-orange-950/40 border border-orange-200/60 dark:border-orange-900/50 text-primary text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                    className="w-full mt-3 p-3 rounded-2xl bg-orange-50/70 hover:bg-orange-100 dark:bg-orange-950/20 dark:hover:bg-orange-950/40 border border-orange-200/60 dark:border-orange-900/50 text-primary-ink text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer"
                   >
                     <span>{LABELS.NAV.QUICK_SEARCH.EXPLORE_ALL_FOODS(query.trim())}</span>
                     <ExternalLink size={14} />
@@ -602,7 +602,7 @@ export function FeatureSearchModal({ isOpen, onClose, onSelectTab }: FeatureSear
             </div>
 
             {/* Footer */}
-            <div className="px-6 py-2.5 border-t border-gray-100 dark:border-slate-800/80 bg-gray-50/60 dark:bg-slate-900/60 flex items-center justify-between text-[11px] text-gray-400 dark:text-slate-500">
+            <div className="px-6 py-2.5 border-t border-gray-100 dark:border-slate-800/80 bg-gray-50/60 dark:bg-slate-900/60 flex items-center justify-between text-[11px] text-gray-400 dark:text-slate-400">
               <span className="font-medium text-gray-500 dark:text-slate-400">
                 {LABELS.NAV.QUICK_SEARCH.FOOTER.TIP}
               </span>

@@ -251,7 +251,7 @@ export const VoucherMallTab = ({ currentPoints, onUpdatePoints, activeSubTab = '
           </div>
           <div className="text-center md:text-right px-6 py-4 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md rounded-2xl border border-amber-200 dark:border-amber-950/60 shadow-md min-w-[200px]">
             <p className="text-xs text-gray-500 font-bold uppercase tracking-wider">{LABELS.LOYALTY.POINTS_BALANCE}</p>
-            <p className="text-h1 !text-4xl text-amber-500 mt-1 font-extrabold flex items-center justify-center md:justify-end gap-1.5">
+            <p className="text-h1 !text-4xl text-amber-700 dark:text-amber-400 mt-1 font-extrabold flex items-center justify-center md:justify-end gap-1.5">
               <span>⭐</span>
               <span>{currentPoints.toLocaleString()}</span>
             </p>
@@ -260,7 +260,7 @@ export const VoucherMallTab = ({ currentPoints, onUpdatePoints, activeSubTab = '
 
         {/* Global Notifications inside tab */}
         {successMsg && (
-          <div className="mt-6 flex items-center gap-2.5 p-4 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-600 dark:text-emerald-400 rounded-2xl border border-emerald-200 dark:border-emerald-900/40 text-sm font-bold animate-pulse">
+          <div className="mt-6 flex items-center gap-2.5 p-4 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-400 rounded-2xl border border-emerald-200 dark:border-emerald-900/40 text-sm font-bold animate-pulse">
             <CheckCircle2 size={18} className="shrink-0" />
             <span>{successMsg}</span>
           </div>
@@ -277,7 +277,7 @@ export const VoucherMallTab = ({ currentPoints, onUpdatePoints, activeSubTab = '
       {activeSubTab === 'CLAIM' && (
         <div className="card-premium p-8 bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-800 shadow-sm rounded-3xl flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="flex items-center gap-3">
-            <div className="p-3 bg-amber-500/10 text-amber-500 rounded-xl">
+            <div className="p-3 bg-amber-500/10 text-amber-700 dark:text-amber-400 rounded-xl">
               <Award size={24} />
             </div>
             <div>
@@ -311,7 +311,7 @@ export const VoucherMallTab = ({ currentPoints, onUpdatePoints, activeSubTab = '
       {activeSubTab === 'WALLET' && (
         <div className="space-y-6 max-w-4xl mx-auto">
           <h3 className="text-h3 text-gray-900 dark:text-white flex items-center gap-2">
-            <CheckCircle2 size={22} className="text-emerald-500" /> {LABELS.LOYALTY.MY_VOUCHERS_TITLE}
+            <CheckCircle2 size={22} className="text-emerald-700 dark:text-emerald-400" /> {LABELS.LOYALTY.MY_VOUCHERS_TITLE}
           </h3>
 
           <div className="card-premium p-6 space-y-4">
@@ -344,7 +344,7 @@ export const VoucherMallTab = ({ currentPoints, onUpdatePoints, activeSubTab = '
                         <div className="flex justify-between items-center gap-2">
                           <span className={`font-extrabold text-sm ${
                             isExpired || isUsed 
-                              ? 'text-gray-400 line-through dark:text-slate-500' 
+                              ? 'text-gray-400 line-through dark:text-slate-400' 
                               : 'text-gray-800 dark:text-white'
                           }`}>
                             {item.title}
@@ -354,11 +354,11 @@ export const VoucherMallTab = ({ currentPoints, onUpdatePoints, activeSubTab = '
                               {LABELS.LOYALTY.STATUS_USED}
                             </span>
                           ) : isExpired ? (
-                            <span className="text-[10px] bg-rose-500/10 text-rose-500 font-black px-2.5 py-0.5 rounded-md uppercase tracking-wider">
+                            <span className="text-[10px] bg-rose-500/10 text-rose-700 dark:text-rose-400 font-black px-2.5 py-0.5 rounded-md uppercase tracking-wider">
                               {LABELS.LOYALTY.STATUS_EXPIRED}
                             </span>
                           ) : (
-                            <span className="text-[10px] bg-amber-500/10 text-amber-500 font-black px-2.5 py-0.5 rounded-md uppercase tracking-wider">
+                            <span className="text-[10px] bg-amber-500/10 text-amber-700 dark:text-amber-400 font-black px-2.5 py-0.5 rounded-md uppercase tracking-wider">
                               {LABELS.LOYALTY.STATUS_UNUSED}
                             </span>
                           )}
@@ -385,17 +385,17 @@ export const VoucherMallTab = ({ currentPoints, onUpdatePoints, activeSubTab = '
 
                       {/* Expiration warning or Delete for used voucher */}
                       {(isExpired || isUsed) && (
-                        <div className="flex items-center justify-between mt-2 pt-2 border-t border-gray-100 dark:border-slate-850">
+                        <div className="flex items-center justify-between mt-2 pt-2 border-t border-gray-100 dark:border-slate-800">
                           <span className="text-[10px] text-gray-400 font-bold flex items-center gap-1">
                             {isExpired ? (
                               <>
-                                <AlertCircle size={12} className="text-rose-500" /> 
-                                <span className="text-rose-500">{LABELS.LOYALTY.EXPIRED_WARNING}</span>
+                                <AlertCircle size={12} className="text-rose-600 dark:text-rose-400" /> 
+                                <span className="text-rose-600 dark:text-rose-400">{LABELS.LOYALTY.EXPIRED_WARNING}</span>
                               </>
                             ) : (
                               <>
-                                <CheckCircle2 size={12} className="text-emerald-500" />
-                                <span className="text-emerald-600 dark:text-emerald-400">{LABELS.LOYALTY.STATUS_USED_DESC}</span>
+                                <CheckCircle2 size={12} className="text-emerald-700 dark:text-emerald-400" />
+                                <span className="text-emerald-700 dark:text-emerald-400">{LABELS.LOYALTY.STATUS_USED_DESC}</span>
                               </>
                             )}
                           </span>
@@ -403,7 +403,7 @@ export const VoucherMallTab = ({ currentPoints, onUpdatePoints, activeSubTab = '
                             onClick={() => handleDeleteUserVoucher(item.id)}
                             variant="none"
                             size="none"
-                            className="px-2.5 py-1 text-[10px] font-black text-rose-500 hover:bg-rose-500 hover:text-white rounded-lg border border-rose-500/30 transition-all cursor-pointer"
+                            className="px-2.5 py-1 text-[10px] font-black text-rose-600 dark:text-rose-400 hover:bg-rose-500 hover:text-white rounded-lg border border-rose-500/30 transition-all cursor-pointer"
                           >
                             {LABELS.LOYALTY.DELETE_BTN}
                           </Button>
@@ -422,7 +422,7 @@ export const VoucherMallTab = ({ currentPoints, onUpdatePoints, activeSubTab = '
       {activeSubTab === 'MALL' && (
         <div className="space-y-6 max-w-4xl mx-auto">
           <h3 className="text-h3 text-gray-900 dark:text-white flex items-center gap-2">
-            <Sparkles size={22} className="text-amber-500 animate-pulse" /> {LABELS.LOYALTY.VOUCHERS_TITLE}
+            <Sparkles size={22} className="text-amber-700 dark:text-amber-400 animate-pulse" /> {LABELS.LOYALTY.VOUCHERS_TITLE}
           </h3>
           
           {loadingMall ? (
@@ -455,7 +455,7 @@ export const VoucherMallTab = ({ currentPoints, onUpdatePoints, activeSubTab = '
                     >
                       <div className="flex items-center gap-3">
                         {group.id === null ? (
-                          <div className="w-9 h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
+                          <div className="w-9 h-9 rounded-xl bg-primary/10 text-primary-ink flex items-center justify-center">
                             <Sparkles size={18} />
                           </div>
                         ) : (
@@ -502,8 +502,8 @@ export const VoucherMallTab = ({ currentPoints, onUpdatePoints, activeSubTab = '
 
                                 <div className="pl-2">
                                   <div className="flex justify-between items-start gap-2">
-                                    <span className="text-h2 !text-2xl text-primary font-black">{voucher.discountValue}</span>
-                                    <span className="text-mini font-black uppercase tracking-widest px-2.5 py-1 bg-amber-500/10 text-amber-500 rounded-md">
+                                    <span className="text-h2 !text-2xl text-primary-ink font-black">{voucher.discountValue}</span>
+                                    <span className="text-mini font-black uppercase tracking-widest px-2.5 py-1 bg-amber-500/10 text-amber-700 dark:text-amber-400 rounded-md">
                                       {LABELS.LOYALTY.REQUIRED_POINTS(voucher.pointsCost)}
                                     </span>
                                   </div>

@@ -71,7 +71,7 @@ export const PromotionCard = ({ offer, user, onDelete }: PromotionCardProps) => 
               e.stopPropagation();
               onDelete(offer.id);
             }}
-            className="absolute top-4 right-4 p-2 bg-white/90 hover:bg-rose-500 hover:text-white dark:bg-slate-950/90 text-rose-500 rounded-xl transition-all shadow-md backdrop-blur-sm border border-rose-500/10 cursor-pointer"
+            className="absolute top-4 right-4 p-2 bg-white/90 hover:bg-rose-500 hover:text-white dark:bg-slate-950/90 text-rose-600 dark:text-rose-400 rounded-xl transition-all shadow-md backdrop-blur-sm border border-rose-500/10 cursor-pointer"
             title={LABELS.OFFERS.DELETE_BTN}
             aria-label={LABELS.OFFERS.DELETE_BTN}
             variant="none"
@@ -82,7 +82,7 @@ export const PromotionCard = ({ offer, user, onDelete }: PromotionCardProps) => 
         )}
 
         {/* Discount Value tag */}
-        <div className="absolute bottom-4 right-4 bg-white/95 dark:bg-slate-950/95 backdrop-blur-sm text-primary text-xs font-black px-3 py-1.5 rounded-xl border border-primary/20 shadow-md flex items-center gap-1">
+        <div className="absolute bottom-4 right-4 bg-white/95 dark:bg-slate-950/95 backdrop-blur-sm text-primary-ink text-xs font-black px-3 py-1.5 rounded-xl border border-primary/20 shadow-md flex items-center gap-1">
           <Percent size={14} />
           {offer.discountValue}
         </div>
@@ -92,11 +92,11 @@ export const PromotionCard = ({ offer, user, onDelete }: PromotionCardProps) => 
       <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
         <div className="space-y-2">
           <div className="flex items-center gap-1.5 text-xs text-gray-400 font-bold">
-            <Store size={14} className="text-primary" />
+            <Store size={14} className="text-primary-ink" />
             <span className="truncate">{offer.restaurantName}</span>
           </div>
           
-          <h3 className="font-extrabold text-sm text-gray-900 dark:text-white leading-snug group-hover:text-primary transition-colors line-clamp-2">
+          <h3 className="font-extrabold text-sm text-gray-900 dark:text-white leading-snug group-hover:text-primary-ink transition-colors line-clamp-2">
             {offer.title}
           </h3>
           
@@ -113,7 +113,7 @@ export const PromotionCard = ({ offer, user, onDelete }: PromotionCardProps) => 
           
           <Button 
             onClick={handleViewStore}
-            className="text-primary hover:underline flex items-center gap-0.5 cursor-pointer bg-transparent border-none p-0 font-bold"
+            className="text-primary-ink hover:underline flex items-center gap-0.5 cursor-pointer bg-transparent border-none p-0 font-bold"
             variant="none"
             size="none"
           >

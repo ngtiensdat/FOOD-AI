@@ -159,11 +159,11 @@ function ProfileContent() {
             variant="none"
             size="none"
             onClick={() => router.back()}
-            className="inline-flex items-center gap-2 px-3.5 py-2 card-container !rounded-xl !px-3.5 !py-2 text-gray-700 dark:text-slate-200 hover:text-primary dark:hover:text-primary hover:border-primary/50 font-bold text-xs shadow-2xs transition-all cursor-pointer group"
-            aria-label="Quay lại"
+            className="inline-flex items-center gap-2 px-3.5 py-2 card-container !rounded-xl !px-3.5 !py-2 text-gray-700 dark:text-slate-200 hover:text-primary-ink dark:hover:text-primary-ink hover:border-primary/50 font-bold text-xs shadow-2xs transition-all cursor-pointer group"
+            aria-label={LABELS.UI.PROFILE_PAGE.BACK}
           >
             <ArrowLeft size={16} className="transition-transform group-hover:-translate-x-0.5" />
-            <span>Quay lại</span>
+            <span>{LABELS.UI.PROFILE_PAGE.BACK}</span>
           </Button>
         </div>
 
@@ -194,8 +194,8 @@ function ProfileContent() {
                 size="none"
                 className={`px-4 md:px-6 py-3 whitespace-nowrap font-bold text-small transition-all border-b-4 ${
                   activeTab === tab.id 
-                    ? 'border-primary text-primary' 
-                    : 'border-transparent text-gray-500 hover:text-primary'
+                    ? 'border-primary text-primary-ink' 
+                    : 'border-transparent text-gray-500 hover:text-primary-ink'
                 }`}
               >
                 {tab.label}
@@ -233,7 +233,7 @@ function ProfileContent() {
                       className="flex-1 bg-gray-50 hover:bg-gray-100 rounded-full px-6 py-2.5 text-left text-gray-500 transition-all text-small font-bold flex items-center justify-between border border-gray-100 hover:border-gray-200"
                     >
                       <span>{LABELS.SETTINGS.PROFILE.POSTS.THINKING(user.name)}</span>
-                      <Plus size={18} className="text-primary" />
+                      <Plus size={18} className="text-primary-ink" />
                     </Button>
                   </div>
                 </div>

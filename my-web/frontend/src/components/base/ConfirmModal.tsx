@@ -43,7 +43,7 @@ export const ConfirmModal = ({
         );
       case 'warning':
         return (
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400">
             <AlertTriangle className="h-6 w-6" />
           </div>
         );

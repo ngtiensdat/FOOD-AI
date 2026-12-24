@@ -46,7 +46,7 @@ export const AssistiveTouchMenu = () => {
     ...menuItems,
     {
       id: 'customize',
-      label: 'Cài đặt nút',
+      label: LABELS.UI.ASSISTIVE_TOUCH_MENU.SETTINGS,
       icon: <Settings size={20} />,
       action: () => setIsCustomizing(true),
     },
@@ -106,7 +106,7 @@ export const AssistiveTouchMenu = () => {
               ? 'border-primary scale-95 shadow-primary/25' 
               : 'border-orange-300 dark:border-slate-600 hover:scale-105 hover:border-primary dark:hover:border-primary active:scale-95'
           } backdrop-blur-md transition-all duration-250 select-none z-30 relative group/main`}
-          aria-label={isOpen ? "Đóng menu tiện ích" : "Mở menu tiện ích"}
+          aria-label={isOpen ? LABELS.UI.ASSISTIVE_TOUCH_MENU.CLOSE_MENU : LABELS.UI.ASSISTIVE_TOUCH_MENU.OPEN_MENU}
         >
           <div className="relative w-18 h-18">
             <SafeImage
@@ -285,16 +285,16 @@ export const AssistiveTouchMenu = () => {
               initial={{ opacity: 0, scale: 0.9, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.9, y: 20 }}
-              className="relative w-full max-w-md bg-white dark:bg-slate-900 shadow-2xl rounded-3xl p-6 z-10 border border-gray-150 dark:border-slate-800 pointer-events-auto"
+              className="relative w-full max-w-md bg-white dark:bg-slate-900 shadow-2xl rounded-3xl p-6 z-10 border border-gray-200 dark:border-slate-800 pointer-events-auto"
             >
               <div className="flex justify-between items-center pb-3 border-b border-gray-100 dark:border-slate-800">
                 <h3 className="text-sm font-black text-gray-800 dark:text-white uppercase tracking-wider flex items-center gap-2">
-                  <Settings size={18} className="text-primary animate-spin-slow" />
-                  Cấu hình TouchMenu
+                  <Settings size={18} className="text-primary-ink animate-spin-slow" />
+                  {LABELS.UI.ASSISTIVE_TOUCH_MENU.CONFIG_TITLE}
                 </h3>
                 <button
                   onClick={() => setIsCustomizing(false)}
-                  className="p-1.5 hover:bg-gray-100 dark:hover:bg-slate-800 rounded-lg text-gray-400 hover:text-gray-650 transition-colors cursor-pointer"
+                  className="p-1.5 hover:bg-gray-100 dark:hover:bg-slate-800 rounded-lg text-gray-400 hover:text-gray-600 transition-colors cursor-pointer"
                 >
                   <X size={16} />
                 </button>
@@ -302,7 +302,7 @@ export const AssistiveTouchMenu = () => {
 
               <div className="py-4 space-y-3">
                 <p className="text-[11px] text-gray-500 dark:text-slate-400 font-bold">
-                  Chọn tối đa 5 phím tắt hiển thị trong TouchMenu:
+                  {LABELS.UI.ASSISTIVE_TOUCH_MENU.CONFIG_HINT}
                 </p>
                 
                 <div className="space-y-2 max-h-60 overflow-y-auto pr-1 custom-scrollbar">
@@ -314,7 +314,7 @@ export const AssistiveTouchMenu = () => {
                         className={`flex items-center justify-between p-3 rounded-xl border transition-all cursor-pointer select-none ${
                           isChecked
                             ? 'bg-primary/5 dark:bg-primary/10 border-primary'
-                            : 'bg-gray-50 dark:bg-slate-800/40 border-gray-150 dark:border-slate-850 hover:bg-gray-100/50 dark:hover:bg-slate-800'
+                            : 'bg-gray-50 dark:bg-slate-800/40 border-gray-200 dark:border-slate-800 hover:bg-gray-100/50 dark:hover:bg-slate-800'
                         }`}
                       >
                         <div className="flex items-center gap-3">
@@ -335,7 +335,7 @@ export const AssistiveTouchMenu = () => {
                               saveCustomItems(customItemIds.filter(id => id !== item.id));
                             } else {
                               if (customItemIds.length >= 5) {
-                                toast.info('Chỉ được chọn tối đa 5 phím tắt!');
+                                toast.info(LABELS.UI.ASSISTIVE_TOUCH_MENU.MAX_SHORTCUTS);
                                 return;
                               }
                               saveCustomItems([...customItemIds, item.id]);
@@ -354,7 +354,7 @@ export const AssistiveTouchMenu = () => {
                   onClick={() => setIsCustomizing(false)}
                   className="py-2 px-5 font-black text-[10px] uppercase tracking-wider rounded-xl"
                 >
-                  Hoàn tất
+                  {LABELS.UI.ASSISTIVE_TOUCH_MENU.DONE}
                 </Button>
               </div>
             </motion.div>

@@ -161,7 +161,7 @@ export const CreatePromotionModal = ({ isOpen, onClose, onSubmit, user }: Create
                 onChange={(e) => setCustomValue(e.target.value)}
                 required
               />
-              <p className="text-[10px] text-amber-500 dark:text-amber-400 font-bold mt-1.5 flex items-center gap-1">
+              <p className="text-[10px] text-amber-700 dark:text-amber-400 font-bold mt-1.5 flex items-center gap-1">
                 {LABELS.OFFERS.FORM.CUSTOM_PENDING_WARN}
               </p>
             </div>

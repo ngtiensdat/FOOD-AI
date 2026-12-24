@@ -10,6 +10,7 @@ import {
 import { NotificationRepository } from './notification.repository';
 import { NotificationGateway } from './notification.gateway';
 import { NotificationType } from '@prisma/client';
+import { t } from '../../common/i18n/i18n.context';
 
 @Injectable()
 export class NotificationService {
@@ -48,11 +49,16 @@ export class NotificationService {
   async markAsRead(userId: number, id: string) {
     const notification = await this.repo.findById(id);
     if (!notification) {
-      throw new NotFoundException('Không tìm thấy thông báo');
+      throw new NotFoundException(
+        t('ERRORS.NOTIFICATION_NOT_FOUND', 'Không tìm thấy thông báo'),
+      );
     }
     if (notification.userId !== userId) {
       throw new ForbiddenException(
-        'Bạn không có quyền chỉnh sửa thông báo này',
+        t(
+          'ERRORS.NOTIFICATION_FORBIDDEN',
+          'Bạn không có quyền chỉnh sửa thông báo này',
+        ),
       );
     }
     return await this.repo.updateRead(id, true);

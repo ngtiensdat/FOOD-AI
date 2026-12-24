@@ -15,7 +15,7 @@ import { isValidOpeningHours } from '@/utils/helpers';
 import { User } from '@/types/user';
 import { Food } from '@/types/food';
 import { Restaurant, UpdateRestaurantInput } from '@/types/restaurant';
-import { foodSchema } from '@/schemas/food.schema';
+import { getFoodSchema } from '@/schemas/food.schema';
 import { FoodFormData } from '@/components/features/food/FoodFormModal';
 
 export const useRestaurantActions = (user: User | Partial<User> | null | undefined) => {
@@ -225,7 +225,7 @@ export const useRestaurantActions = (user: User | Partial<User> | null | undefin
     const proteinParsed = currentData.protein ? parseFloat(currentData.protein) : null;
     const fatParsed = currentData.fat ? parseFloat(currentData.fat) : null;
 
-    const validation = foodSchema.safeParse({
+    const validation = getFoodSchema().safeParse({
       name: currentData.name,
       price: priceParsed,
       description: currentData.description,

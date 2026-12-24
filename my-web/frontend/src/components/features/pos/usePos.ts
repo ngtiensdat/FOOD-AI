@@ -164,7 +164,7 @@ export function usePos({ user }: UsePosParams) {
       if (data.terminalId === activeTerminal.id) {
         localStorage.removeItem('active_pos_terminal');
         setActiveTerminal(null);
-        toast.error(`Thiết bị POS "${data.terminalName}" đã được đăng nhập từ tài khoản của nhân viên "${data.kickedBy}". Phiên làm việc của bạn trên máy này đã kết thúc.`);
+        toast.error(LABELS.UI.USE_POS.KICKED(data.terminalName, data.kickedBy));
       }
     };
 
@@ -557,7 +557,7 @@ export function usePos({ user }: UsePosParams) {
     }
     localStorage.removeItem('active_pos_terminal');
     setActiveTerminal(null);
-    toast.success('Đã đăng xuất máy POS thành công.');
+    toast.success(LABELS.UI.USE_POS.LOGGED_OUT);
   };
 
   const checkout = selectedBranchId && selectedTableId && cart.length ? {

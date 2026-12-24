@@ -91,7 +91,7 @@ export const SidebarItem = ({
   // Submenu nổi khi hover ở chế độ collapsed
   const collapsedSubMenu = isCollapsed && hasSubItems && (
     <div className="absolute left-full top-0 ml-4 py-2 bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-800 rounded-2xl shadow-xl opacity-0 group-hover:opacity-100 transition-all duration-200 pointer-events-none group-hover:pointer-events-auto min-w-[200px] z-[999] flex flex-col space-y-1 p-2">
-      <div className="px-3 py-1.5 text-[10px] font-black uppercase text-gray-400 dark:text-slate-500 border-b border-gray-50 dark:border-slate-800 mb-1">
+      <div className="px-3 py-1.5 text-[10px] font-black uppercase text-gray-400 dark:text-slate-400 border-b border-gray-50 dark:border-slate-800 mb-1">
         {label}
       </div>
       {subItems.map((sub, idx) => (
@@ -101,7 +101,7 @@ export const SidebarItem = ({
             href={sub.href}
             className={`px-3 py-2 rounded-xl text-xs font-bold text-left block transition-colors ${
               sub.active
-                ? 'bg-primary/10 text-primary dark:bg-primary/20'
+                ? 'bg-primary/10 text-primary-ink dark:bg-primary/20'
                 : 'text-gray-500 dark:text-slate-400 hover:bg-gray-50 dark:hover:bg-slate-800 hover:text-gray-700 dark:hover:text-slate-200'
             }`}
           >
@@ -113,7 +113,7 @@ export const SidebarItem = ({
             onClick={sub.onClick}
             className={`w-full px-3 py-2 rounded-xl text-xs font-bold text-left block transition-colors cursor-pointer ${
               sub.active
-                ? 'bg-primary/10 text-primary dark:bg-primary/20'
+                ? 'bg-primary/10 text-primary-ink dark:bg-primary/20'
                 : 'text-gray-500 dark:text-slate-400 hover:bg-gray-50 dark:hover:bg-slate-800 hover:text-gray-700 dark:hover:text-slate-200'
             }`}
           >
@@ -150,7 +150,7 @@ export const SidebarItem = ({
           {subItems.map((sub, idx) => {
             const subStyles = `w-full text-left py-2 px-4 rounded-xl font-bold transition-all text-xs flex items-center gap-2 cursor-pointer ${
               sub.active 
-                ? 'text-primary bg-primary/[0.04] dark:bg-primary/[0.08]' 
+                ? 'text-primary-ink bg-primary/[0.04] dark:bg-primary/[0.08]' 
                 : 'text-gray-400 dark:text-slate-400 hover:bg-gray-50 dark:hover:bg-slate-800/50 hover:text-gray-600 dark:hover:text-slate-200'
             }`;
             const SubIcon = sub.icon;
@@ -232,7 +232,7 @@ export const Sidebar = ({
       {/* Nút Hamburger cho Mobile - Đặt đè lên Navbar */}
       <button
         onClick={() => setIsMobileOpen(true)}
-        className="fixed left-4 top-5 z-[51] p-2 bg-gray-50/50 hover:bg-gray-100 dark:bg-slate-900/50 dark:hover:bg-slate-800 border border-gray-100/50 dark:border-slate-800/50 text-gray-500 hover:text-primary dark:text-slate-400 dark:hover:text-slate-200 rounded-xl md:hidden transition-all shadow-sm focus:outline-none flex items-center justify-center cursor-pointer"
+        className="fixed left-4 top-5 z-[51] p-2 bg-gray-50/50 hover:bg-gray-100 dark:bg-slate-900/50 dark:hover:bg-slate-800 border border-gray-100/50 dark:border-slate-800/50 text-gray-500 hover:text-primary-ink dark:text-slate-400 dark:hover:text-slate-200 rounded-xl md:hidden transition-all shadow-sm focus:outline-none flex items-center justify-center cursor-pointer"
         aria-label="Open navigation menu"
       >
         <Menu size={20} />

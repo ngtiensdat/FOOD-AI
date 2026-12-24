@@ -77,16 +77,16 @@ export const PosCartPanel = ({
     <div className="w-full lg:w-96 flex flex-col gap-4 shrink-0">
       
       {/* Cart Header */}
-      <div className="bg-white dark:bg-slate-900 border border-gray-150 dark:border-slate-800/80 p-5 rounded-3xl shadow-sm flex flex-col flex-1 max-h-[calc(100vh-8rem)]">
+      <div className="bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800/80 p-5 rounded-3xl shadow-sm flex flex-col flex-1 max-h-[calc(100vh-8rem)]">
         <div className="flex items-center justify-between border-b border-gray-50 dark:border-slate-800/60 pb-3 mb-3">
           <h2 className="font-black text-sm text-gray-900 dark:text-white flex items-center gap-2 font-semibold">
-            <ShoppingBag size={18} className="text-primary" />
+            <ShoppingBag size={18} className="text-primary-ink" />
             {LABELS.POS.CART_TITLE(cartTotals.totalItems)}
           </h2>
           {cart.length > 0 && (
             <button
               onClick={clearCart}
-              className="text-[10px] font-black uppercase text-rose-500 hover:text-rose-600 transition-colors"
+              className="text-[10px] font-black uppercase text-rose-600 dark:text-rose-400 hover:text-rose-600 transition-colors"
             >
               {LABELS.POS.CLEAR_ALL}
             </button>
@@ -98,16 +98,16 @@ export const PosCartPanel = ({
           {cart.map((item) => (
             <div
               key={item.id}
-              className="flex items-center gap-3 p-2 bg-gray-50 dark:bg-slate-950/50 border border-gray-100 dark:border-slate-850/80 rounded-xl"
+              className="flex items-center gap-3 p-2 bg-gray-50 dark:bg-slate-950/50 border border-gray-100 dark:border-slate-800/80 rounded-xl"
             >
-              <div className="relative w-12 h-12 rounded-lg overflow-hidden bg-gray-100 shrink-0 border border-gray-50 dark:border-slate-850">
+              <div className="relative w-12 h-12 rounded-lg overflow-hidden bg-gray-100 shrink-0 border border-gray-50 dark:border-slate-800">
                 <SafeImage src={getValidImageUrl(item.image)} alt={item.name} fill className="object-cover" />
               </div>
               <div className="flex-1 min-w-0">
                 <h4 className="text-xs font-bold text-gray-800 dark:text-white truncate">
                   {item.name}
                 </h4>
-                <span className="text-[10px] text-primary font-black block mt-0.5">
+                <span className="text-[10px] text-primary-ink font-black block mt-0.5">
                   {formatCurrency(item.price)}
                 </span>
               </div>
@@ -160,7 +160,7 @@ export const PosCartPanel = ({
                   <Tag size={14} className="shrink-0" />
                   <div className="truncate">
                     <span className="block font-black">{appliedVoucher.code}</span>
-                    <span className="text-[10px] text-emerald-500 font-semibold">{appliedVoucher.title}</span>
+                    <span className="text-[10px] text-emerald-700 dark:text-emerald-400 font-semibold">{appliedVoucher.title}</span>
                   </div>
                 </div>
                 <button
@@ -178,7 +178,7 @@ export const PosCartPanel = ({
                   placeholder={LABELS.POS.VOUCHER_PLACEHOLDER}
                   value={voucherCode}
                   onChange={(e) => setVoucherCode((e.target as HTMLInputElement).value)}
-                  className="flex-1 bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-slate-850 px-3 py-2 rounded-xl text-xs font-bold outline-none text-slate-700 dark:text-slate-300 focus:border-primary"
+                  className="flex-1 bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-slate-800 px-3 py-2 rounded-xl text-xs font-bold outline-none text-slate-700 dark:text-slate-300 focus:border-primary"
                 />
                 <Button
                   onClick={handleVerifyVoucher}
@@ -200,14 +200,14 @@ export const PosCartPanel = ({
               <span>{formatCurrency(cartTotals.subtotal)}</span>
             </div>
             {appliedVoucher && (
-              <div className="flex justify-between text-emerald-600 dark:text-emerald-400 font-bold">
+              <div className="flex justify-between text-emerald-700 dark:text-emerald-400 font-bold">
                 <span>{LABELS.POS.DISCOUNT}</span>
                 <span>-{formatCurrency(cartTotals.discountAmount)}</span>
               </div>
             )}
-            <div className="flex justify-between items-center text-gray-900 dark:text-white font-black text-sm border-t border-dashed border-gray-100 dark:border-slate-850 pt-2 mt-1">
+            <div className="flex justify-between items-center text-gray-900 dark:text-white font-black text-sm border-t border-dashed border-gray-100 dark:border-slate-800 pt-2 mt-1">
               <span>{LABELS.POS.TOTAL_TO_PAY}</span>
-              <span className="text-primary text-base font-black">
+              <span className="text-primary-ink text-base font-black">
                 {formatCurrency(cartTotals.total)}
               </span>
             </div>
@@ -218,7 +218,7 @@ export const PosCartPanel = ({
         {cart.length > 0 && (
           <div className="border-t border-gray-50 dark:border-slate-800/60 pt-4 mt-3">
             <label className="text-[10px] font-black uppercase text-gray-400 block mb-2">
-              Hình thức thanh toán
+              {LABELS.UI.POS_CART.PAYMENT_METHOD}
             </label>
             <div className="grid grid-cols-2 gap-2 text-[11px] font-extrabold">
               <button
@@ -231,19 +231,19 @@ export const PosCartPanel = ({
                 }`}
               >
                 <Banknote size={14} />
-                <span>Tiền mặt</span>
+                <span>{LABELS.UI.POS_CART.CASH}</span>
               </button>
               <button
                 type="button"
                 onClick={() => setPaymentMethod('TRANSFER')}
                 className={`py-2.5 px-3 rounded-xl border flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                   paymentMethod === 'TRANSFER'
-                    ? 'border-primary bg-primary/10 text-primary dark:text-primary-light font-extrabold'
+                    ? 'border-primary bg-primary/10 text-primary-ink dark:text-primary-light font-extrabold'
                     : 'border-gray-200 dark:border-slate-800 hover:bg-gray-50 dark:hover:bg-slate-950 text-gray-600 dark:text-slate-400 font-bold'
                 }`}
               >
                 <QrCode size={14} />
-                <span>Chuyển khoản</span>
+                <span>{LABELS.UI.POS_CART.TRANSFER}</span>
               </button>
             </div>
           </div>
@@ -259,7 +259,7 @@ export const PosCartPanel = ({
               className="py-3 rounded-2xl flex items-center justify-center gap-2 bg-primary hover:bg-primary-light text-white font-black shadow-md shadow-primary/20 hover:scale-[1.01] active:scale-95 transition-all cursor-pointer"
             >
               {paymentMethod === 'TRANSFER' ? <QrCode size={16} /> : <Send size={16} />}
-              <span>{paymentMethod === 'TRANSFER' ? 'Hiện mã QR thanh toán' : LABELS.POS.SUBMIT_ORDER}</span>
+              <span>{paymentMethod === 'TRANSFER' ? LABELS.UI.POS_CART.SHOW_QR : LABELS.POS.SUBMIT_ORDER}</span>
             </Button>
           </div>
         )}

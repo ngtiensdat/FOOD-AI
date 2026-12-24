@@ -61,8 +61,8 @@ export function PersonalizationTab({
           size="none"
           className={`pb-2.5 text-[11px] font-extrabold transition-all relative flex items-center gap-1.5 ${
             activeSubTab === 'like'
-              ? 'text-orange-500'
-              : 'text-slate-400 dark:text-slate-500 hover:text-slate-700'
+              ? 'text-orange-700 dark:text-orange-400'
+              : 'text-slate-400 dark:text-slate-400 hover:text-slate-700'
           }`}
         >
           <Heart size={12} fill={activeSubTab === 'like' ? 'currentColor' : 'none'} />
@@ -81,8 +81,8 @@ export function PersonalizationTab({
           size="none"
           className={`pb-2.5 text-[11px] font-extrabold transition-all relative flex items-center gap-1.5 ${
             activeSubTab === 'dislike'
-              ? 'text-orange-500'
-              : 'text-slate-400 dark:text-slate-500 hover:text-slate-700'
+              ? 'text-orange-700 dark:text-orange-400'
+              : 'text-slate-400 dark:text-slate-400 hover:text-slate-700'
           }`}
         >
           <EyeOff size={12} />
@@ -112,7 +112,7 @@ export function PersonalizationTab({
             <p className="text-xs font-extrabold text-slate-700 dark:text-slate-300">
               {LABELS.AI_CHAT.PREFERENCES.EMPTY_LIST}
             </p>
-            <p className="text-[10px] text-slate-400 dark:text-slate-500 mt-1 max-w-[280px]">
+            <p className="text-[10px] text-slate-400 dark:text-slate-400 mt-1 max-w-[280px]">
               {activeSubTab === 'like'
                 ? LABELS.AI_CHAT.PREFERENCES.EMPTY_LIKED_DESC
                 : LABELS.AI_CHAT.PREFERENCES.EMPTY_DISLIKED_DESC}
@@ -146,7 +146,7 @@ export function PersonalizationTab({
                     <h4 className="text-xs font-extrabold text-slate-800 dark:text-slate-200 truncate">
                       {item.food.name}
                     </h4>
-                    <p className="text-[10px] font-bold text-orange-500 mt-0.5">
+                    <p className="text-[10px] font-bold text-orange-700 dark:text-orange-400 mt-0.5">
                       {formatCurrency(item.food.price)}
                     </p>
                   </div>
@@ -163,7 +163,7 @@ export function PersonalizationTab({
                   className="p-1.5 rounded-lg hover:bg-red-50 dark:hover:bg-red-950/20 text-slate-400 hover:text-red-500 transition-colors cursor-pointer shrink-0 border border-transparent hover:border-red-100 dark:hover:border-red-900/30"
                 >
                   {removingId === item.foodId ? (
-                    <Loader2 size={12} className="animate-spin text-red-500" />
+                    <Loader2 size={12} className="animate-spin text-red-600 dark:text-rose-400" />
                   ) : (
                     <Trash2 size={12} />
                   )}

@@ -61,7 +61,7 @@ export const LogoSpinner: React.FC<LogoSpinnerProps> = ({
       </div>
 
       {label && (
-        <p className="text-sm font-semibold text-gray-400 dark:text-slate-500 animate-pulse">
+        <p className="text-sm font-semibold text-gray-400 dark:text-slate-400 animate-pulse">
           {label}
         </p>
       )}

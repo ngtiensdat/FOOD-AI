@@ -34,7 +34,7 @@ export const DangerZoneSection = ({
         <h3 className="font-bold text-lg text-red-600 dark:text-red-400 flex items-center gap-2">
           {LABELS.SETTINGS.DANGER_ZONE.TITLE}
         </h3>
-        <p className="text-xs text-red-500 font-medium leading-relaxed">
+        <p className="text-xs text-red-600 dark:text-rose-400 font-medium leading-relaxed">
           {LABELS.SETTINGS.DANGER_ZONE.WARNING}
         </p>
         <Button
@@ -64,11 +64,11 @@ export const DangerZoneSection = ({
             className="modal-card max-w-md relative z-10 space-y-6"
           >
             <div className="text-center space-y-2">
-              <div className="w-14 h-14 bg-red-50 dark:bg-red-950/30 text-red-500 rounded-2xl flex items-center justify-center mx-auto text-2xl rotate-3 shadow-inner">
+              <div className="w-14 h-14 bg-red-50 dark:bg-red-950/30 text-red-600 dark:text-rose-400 rounded-2xl flex items-center justify-center mx-auto text-2xl rotate-3 shadow-inner">
                 ⚠️
               </div>
               <h3 className="text-xl font-bold text-gray-800 dark:text-slate-100">{LABELS.SETTINGS.DANGER_ZONE.MODAL_TITLE}</h3>
-              <p className="text-xs text-red-500 font-semibold leading-relaxed px-2">
+              <p className="text-xs text-red-600 dark:text-rose-400 font-semibold leading-relaxed px-2">
                 {LABELS.SETTINGS.DANGER_ZONE.MODAL_WARNING}
               </p>
             </div>

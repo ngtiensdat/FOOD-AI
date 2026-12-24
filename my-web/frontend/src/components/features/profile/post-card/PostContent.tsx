@@ -10,6 +10,7 @@ import { Button } from '@/components/base/Button';
 import { PostImageViewer } from './PostImageViewer';
 import { PostData } from '../PostCard';
 
+import { LABELS } from '@/constants/labels';
 interface PostContentProps {
   post: PostData;
 }
@@ -50,7 +51,7 @@ function renderContentWithMentions(
           e.stopPropagation();
           onNavigate(targetPath);
         }}
-        className="text-primary font-bold hover:underline cursor-pointer inline"
+        className="text-primary-ink font-bold hover:underline cursor-pointer inline"
       >
         @{label}
       </button>,
@@ -91,7 +92,7 @@ export function PostContent({ post }: PostContentProps) {
               className={`flex items-center gap-2 ${post.sharedFrom?.id ? 'cursor-pointer' : ''}`}
             >
               <Avatar src={post.sharedFrom?.avatar} name={post.sharedFrom?.name || ''} size={28} />
-              <span className="font-extrabold text-gray-800 dark:text-slate-200 text-xs hover:text-primary transition-colors">
+              <span className="font-extrabold text-gray-800 dark:text-slate-200 text-xs hover:text-primary-ink transition-colors">
                 {post.sharedFrom?.name}
               </span>
             </div>
@@ -107,7 +108,7 @@ export function PostContent({ post }: PostContentProps) {
                 </div>
               )}
               {post.restaurant && (
-                <div className="flex items-center gap-1.5 text-primary">
+                <div className="flex items-center gap-1.5 text-primary-ink">
                   <MapPin size={12} />
                   <span>{post.restaurant.name}</span>
                 </div>
@@ -135,9 +136,9 @@ export function PostContent({ post }: PostContentProps) {
                 variant="none"
                 size="none"
                 onClick={(e) => { e.stopPropagation(); setIsExpanded(!isExpanded); }}
-                className="text-[11px] font-bold text-primary hover:underline mt-1"
+                className="text-[11px] font-bold text-primary-ink hover:underline mt-1"
               >
-                {isExpanded ? 'Thu gọn' : 'Xem thêm'}
+                {isExpanded ? LABELS.UI.POST_CONTENT.SHOW_LESS : LABELS.UI.POST_CONTENT.SHOW_MORE}
               </Button>
             )}
           </div>
@@ -157,7 +158,7 @@ export function PostContent({ post }: PostContentProps) {
                 </div>
               )}
               {post.restaurant && (
-                <div className="flex items-center gap-1.5 text-primary">
+                <div className="flex items-center gap-1.5 text-primary-ink">
                   <MapPin size={14} />
                   <span>{post.restaurant.name}</span>
                 </div>
@@ -183,9 +184,9 @@ export function PostContent({ post }: PostContentProps) {
                 variant="none"
                 size="none"
                 onClick={(e) => { e.stopPropagation(); setIsExpanded(!isExpanded); }}
-                className="text-xs font-bold text-primary hover:underline mt-1"
+                className="text-xs font-bold text-primary-ink hover:underline mt-1"
               >
-                {isExpanded ? 'Thu gọn' : 'Xem thêm'}
+                {isExpanded ? LABELS.UI.POST_CONTENT.SHOW_LESS : LABELS.UI.POST_CONTENT.SHOW_MORE}
               </Button>
             )}
           </div>
