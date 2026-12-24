@@ -3,7 +3,9 @@
 // Các chức năng đặc biệt: Định nghĩa bản dịch cho toàn bộ giao diện (Common, Navigation, Settings, Restaurant, AI Chat...).
 // Kiến thức, Design Pattern, nguyên tắc (SOLID, OOP...) đang được áp dụng trong file: Constant pattern, Namespace grouping, Localization/i18n.
 // Các biến, hàm đặc biệt trong file: LABELS_EN.
+import { UI_EN } from './labels.ui.en';
 export const LABELS_EN = {
+  UI: UI_EN,
   METADATA: {
     RESTAURANT_NOT_FOUND_TITLE: 'Restaurant Not Found | FOOD AI',
     RESTAURANT_NOT_FOUND_DESC: 'Requested restaurant information could not be found.',

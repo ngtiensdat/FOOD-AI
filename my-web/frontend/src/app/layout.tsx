@@ -8,7 +8,7 @@ import type { Metadata, Viewport } from "next";
 import "../index.css";
 import { ToastContainer } from "@/components/base/ToastContainer";
 import { ThemeProvider } from "@/providers/theme-provider";
-import { LABELS } from "@/constants/labels";
+import { LABELS, setLanguageForRequest } from "@/constants/labels";
 import Script from "next/script";
 import { cookies } from "next/headers";
 import { LanguageProvider } from "@/providers/language-provider";
@@ -25,11 +25,16 @@ export const viewport: Viewport = {
   ],
 };
 
-export const metadata: Metadata = {
-  title: LABELS.COMMON.APP_TITLE,
-  icons: {
-    icon: '/logo.png'
-  }
+// Tiêu đề tab lấy theo cookie 'lang' của từng request để đổi ngôn ngữ đúng.
+export async function generateMetadata(): Promise<Metadata> {
+  const cookieStore = await cookies();
+  setLanguageForRequest(cookieStore.get('lang')?.value || 'vi');
+  return {
+    title: LABELS.COMMON.APP_TITLE,
+    icons: {
+      icon: '/logo.png'
+    }
+  };
 }
 
 export default async function RootLayout({

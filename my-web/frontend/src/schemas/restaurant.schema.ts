@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { LABELS } from '@/constants/labels';
 
-export const restaurantSchema = z.object({
+export const getRestaurantSchema = () => z.object({
   name: z.string().min(1, LABELS.RESTAURANT.EDIT_MODAL.NAME_REQUIRED),
   address: z.string().optional(),
   city: z.string().optional(),
@@ -20,4 +20,4 @@ export const restaurantSchema = z.object({
   syncWithPersonalCover: z.boolean().optional(),
 });
 
-export type RestaurantInput = z.infer<typeof restaurantSchema>;
+export type RestaurantInput = z.infer<ReturnType<typeof getRestaurantSchema>>;

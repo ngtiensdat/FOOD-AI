@@ -20,26 +20,26 @@ export const ActivityAnalyticsTab = React.memo(() => {
   const activities = useMemo(() => {
     const analyticsLabels = LABELS.ANALYTICS;
     return filteredFoods.map(food => {
-      let icon = <Clock3 className="text-orange-500" size={18} />;
+      let icon = <Clock3 className="text-orange-700 dark:text-orange-400" size={18} />;
       let title = '';
       let desc = '';
-      let statusColor = 'text-orange-500';
+      let statusColor = 'text-orange-700 dark:text-orange-400';
 
       if (food.status === 'APPROVED') {
-        icon = <CheckCircle className="text-emerald-500" size={18} />;
+        icon = <CheckCircle className="text-emerald-700 dark:text-emerald-400" size={18} />;
         title = analyticsLabels.ACTIVITY_APPROVED_TITLE(food.name);
         desc = analyticsLabels.ACTIVITY_APPROVED_DESC(food.name);
-        statusColor = 'text-emerald-500';
+        statusColor = 'text-emerald-700 dark:text-emerald-400';
       } else if (food.status === 'PENDING') {
-        icon = <Clock3 className="text-amber-500" size={18} />;
+        icon = <Clock3 className="text-amber-700 dark:text-amber-400" size={18} />;
         title = analyticsLabels.ACTIVITY_PENDING_TITLE(food.name);
         desc = analyticsLabels.ACTIVITY_PENDING_DESC(food.name);
-        statusColor = 'text-amber-500';
+        statusColor = 'text-amber-700 dark:text-amber-400';
       } else {
-        icon = <XCircle className="text-rose-500" size={18} />;
+        icon = <XCircle className="text-rose-600 dark:text-rose-400" size={18} />;
         title = analyticsLabels.ACTIVITY_REJECTED_TITLE(food.name);
         desc = analyticsLabels.ACTIVITY_REJECTED_DESC(food.name);
-        statusColor = 'text-rose-500';
+        statusColor = 'text-rose-600 dark:text-rose-400';
       }
 
       return {
@@ -67,7 +67,7 @@ export const ActivityAnalyticsTab = React.memo(() => {
       {/* Header */}
       <header>
         <h2 className="text-2xl font-bold text-gray-800 dark:text-slate-100 flex items-center gap-2">
-          <Clock className="text-primary" size={24} />
+          <Clock className="text-primary-ink" size={24} />
           {LABELS.RESTAURANT.RECENT_ACTIVITY}
         </h2>
         <p className="text-sm text-gray-500 mt-1">
@@ -106,7 +106,7 @@ export const ActivityAnalyticsTab = React.memo(() => {
                 <div className="space-y-1">
                   <div className="flex justify-between items-center gap-4">
                     <h4 className="text-sm font-extrabold text-gray-800 dark:text-slate-200">{act.title}</h4>
-                    <span className="text-[10px] font-bold text-gray-400 dark:text-slate-500 whitespace-nowrap">{act.time}</span>
+                    <span className="text-[10px] font-bold text-gray-400 dark:text-slate-400 whitespace-nowrap">{act.time}</span>
                   </div>
                   <p className="text-xs text-gray-500 dark:text-slate-400 font-bold leading-relaxed">{act.desc}</p>
                 </div>

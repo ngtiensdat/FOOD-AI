@@ -1,14 +1,16 @@
 import { z } from 'zod';
 
-export const foodSchema = z.object({
-  name: z.string().min(1, 'Tên món ăn không được để trống'),
+import { LABELS } from '@/constants/labels';
+// Tạo schema trong hàm để thông báo lỗi lấy đúng ngôn ngữ hiện tại.
+export const getFoodSchema = () => z.object({
+  name: z.string().min(1, LABELS.UI.FOOD_SCHEMA.NAME_REQUIRED),
   price: z.number({ 
-    message: 'Giá món ăn phải là số' 
-  }).positive('Giá món ăn phải lớn hơn 0'),
+    message: LABELS.UI.FOOD_SCHEMA.PRICE_NUMBER 
+  }).positive(LABELS.UI.FOOD_SCHEMA.PRICE_POSITIVE),
   description: z.string().optional(),
-  image: z.string().url('Đường dẫn ảnh không hợp lệ').or(z.string().length(0)),
+  image: z.string().url(LABELS.UI.FOOD_SCHEMA.IMAGE_URL).or(z.string().length(0)),
   tags: z.array(z.string()).optional(),
-  restaurantId: z.number({ message: 'Vui lòng chọn cơ sở kinh doanh' }),
+  restaurantId: z.number({ message: LABELS.UI.FOOD_SCHEMA.RESTAURANT_REQUIRED }),
   categoryId: z.number().optional().nullable(),
   calories: z.number().optional().nullable(),
   carbs: z.number().optional().nullable(),
@@ -16,4 +18,4 @@ export const foodSchema = z.object({
   fat: z.number().optional().nullable(),
 });
 
-export type FoodInput = z.infer<typeof foodSchema>;
+export type FoodInput = z.infer<ReturnType<typeof getFoodSchema>>;

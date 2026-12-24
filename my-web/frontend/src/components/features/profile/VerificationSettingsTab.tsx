@@ -39,10 +39,10 @@ export const VerificationSettingsTab = ({
     <div className="max-w-2xl space-y-6">
       <div className="bg-gray-50/35 p-6 rounded-card border border-gray-100/50 space-y-4">
         <h3 className="font-bold text-lg text-gray-800 flex items-center gap-2">
-          <Mail className="text-primary" size={20} /> {LABELS.SETTINGS.VERIFICATION.TITLE}
+          <Mail className="text-primary-ink" size={20} /> {LABELS.SETTINGS.VERIFICATION.TITLE}
         </h3>
         {isEmailVerified === true ? (
-          <div className="bg-green-50 text-green-600 p-4 rounded-xl border border-green-100 mb-0 font-bold text-sm flex items-center gap-2">
+          <div className="bg-green-50 text-green-700 dark:text-emerald-400 p-4 rounded-xl border border-green-100 mb-0 font-bold text-sm flex items-center gap-2">
             ✅ {LABELS.SETTINGS.VERIFICATION.VERIFIED}
           </div>
         ) : (

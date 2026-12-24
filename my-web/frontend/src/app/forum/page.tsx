@@ -233,7 +233,7 @@ export default function ForumPage() {
                   <Avatar src={profile.profile?.avatar} name={me?.name} size={60} className="border-2 border-white shadow shrink-0" />
                   <div className="min-w-0 flex-1">
                     <h4 className="font-extrabold text-gray-800 dark:text-white truncate text-base">{me?.name}</h4>
-                    <span className="text-mini font-bold uppercase tracking-wider text-primary px-2 py-0.5 bg-primary/10 border border-primary/20 rounded-md mt-1 inline-flex items-center gap-1">
+                    <span className="text-mini font-bold uppercase tracking-wider text-primary-ink px-2 py-0.5 bg-primary/10 border border-primary/20 rounded-md mt-1 inline-flex items-center gap-1">
                       <img src="/images/badges/badge_star.png" alt="Star" className="w-3.5 h-3.5 object-contain shrink-0" />
                       <span>{profile.badgeTitle || LABELS.SOCIAL.SIDEBAR.NEW_MEMBER}</span>
                     </span>
@@ -247,7 +247,7 @@ export default function ForumPage() {
                   </div>
                   <div className="bg-gray-50 dark:bg-slate-900/50 p-3 rounded-2xl border border-gray-100 dark:border-slate-800">
                     <span className="text-[10px] text-gray-400 font-extrabold block uppercase tracking-wider">{LABELS.SOCIAL.SIDEBAR.POINTS}</span>
-                    <span className="text-xl font-black text-amber-500 mt-1 block">⭐ {profile.points || 0}</span>
+                    <span className="text-xl font-black text-amber-700 dark:text-amber-400 mt-1 block">⭐ {profile.points || 0}</span>
                   </div>
                 </div>
 
@@ -303,11 +303,11 @@ export default function ForumPage() {
                     size="none"
                     className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                       isActive
-                        ? 'bg-primary/10 text-primary border border-primary/20'
+                        ? 'bg-primary/10 text-primary-ink border border-primary/20'
                         : 'text-gray-600 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-900/50 border border-transparent'
                     }`}
                   >
-                    <Icon size={16} className={isActive ? 'text-primary' : 'text-gray-400'} />
+                    <Icon size={16} className={isActive ? 'text-primary-ink' : 'text-gray-400'} />
                     <span>{tab.label}</span>
                   </Button>
                 );
@@ -330,7 +330,7 @@ export default function ForumPage() {
                     className="flex-1 bg-gray-50 dark:bg-slate-800/50 hover:bg-gray-100 dark:hover:bg-slate-800 rounded-full px-6 py-2.5 text-left text-gray-500 transition-all text-small font-bold flex items-center justify-between border border-gray-100 dark:border-slate-800"
                   >
                     <span>{LABELS.SETTINGS.PROFILE.POSTS.THINKING(me?.name || '')}</span>
-                    <Plus size={18} className="text-primary" />
+                    <Plus size={18} className="text-primary-ink" />
                   </Button>
                 </div>
               </div>
@@ -417,10 +417,10 @@ export default function ForumPage() {
                         disabled={loadingMorePosts}
                         variant="none"
                         size="none"
-                        className="px-8 py-3 rounded-full font-bold border border-primary text-primary hover:bg-primary/5 transition-all text-xs cursor-pointer inline-flex items-center gap-2 disabled:opacity-60"
+                        className="px-8 py-3 rounded-full font-bold border border-primary text-primary-ink hover:bg-primary/5 transition-all text-xs cursor-pointer inline-flex items-center gap-2 disabled:opacity-60"
                       >
                         <Clock size={14} className={loadingMorePosts ? 'animate-spin' : 'animate-pulse'} />
-                        <span>{loadingMorePosts ? 'Đang tải thêm...' : LABELS.SOCIAL.LOAD_MORE_POSTS}</span>
+                        <span>{loadingMorePosts ? LABELS.UI.FORUM_PAGE.LOADING_MORE : LABELS.SOCIAL.LOAD_MORE_POSTS}</span>
                       </Button>
                     </div>
                   )}
@@ -450,21 +450,21 @@ export default function ForumPage() {
               >
                 <div className="flex items-center gap-2.5 min-w-0">
                   <div className="w-8 h-8 rounded-xl bg-amber-500/10 flex items-center justify-center shrink-0">
-                    <Trophy className="text-amber-500" size={17} />
+                    <Trophy className="text-amber-700 dark:text-amber-400" size={17} />
                   </div>
                   <div className="min-w-0">
                     <h3 className="text-xs font-black text-gray-800 dark:text-white truncate">
                       {LABELS.SOCIAL.SIDEBAR.LEADERBOARD_TITLE}
                     </h3>
-                    <span className="text-[10px] text-gray-400 font-medium">Top 10 thành viên</span>
+                    <span className="text-[10px] text-gray-400 font-medium">{LABELS.UI.FORUM_PAGE.TOP_MEMBERS}</span>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-1.5 shrink-0">
-                  <span className="text-[11px] font-semibold text-gray-400 group-hover:text-primary transition-colors hidden sm:inline">
+                  <span className="text-[11px] font-semibold text-gray-400 group-hover:text-primary-ink transition-colors hidden sm:inline">
                     {isLeaderboardOpen ? LABELS.SOCIAL.SIDEBAR.TOGGLE_COLLAPSE : LABELS.SOCIAL.SIDEBAR.TOGGLE_EXPAND}
                   </span>
-                  <div className="w-6 h-6 rounded-md hover:bg-gray-100 dark:hover:bg-slate-800 flex items-center justify-center text-gray-400 group-hover:text-primary transition-all">
+                  <div className="w-6 h-6 rounded-md hover:bg-gray-100 dark:hover:bg-slate-800 flex items-center justify-center text-gray-400 group-hover:text-primary-ink transition-all">
                     {isLeaderboardOpen ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
                   </div>
                 </div>
@@ -525,7 +525,7 @@ export default function ForumPage() {
                                   ) : isTop3 ? (
                                     <img src="/images/badges/medal_bronze.png" alt="Top 3" className="w-5 h-5 object-contain" />
                                   ) : (
-                                    <span className="text-[11px] font-bold text-gray-400 dark:text-slate-500">{idx + 1}</span>
+                                    <span className="text-[11px] font-bold text-gray-400 dark:text-slate-400">{idx + 1}</span>
                                   )}
                                 </div>
 
@@ -536,14 +536,14 @@ export default function ForumPage() {
                                     {item.name}
                                   </h4>
                                   <div className="flex items-center gap-1.5 text-[10px] text-gray-400 font-medium">
-                                    <span className="text-primary font-semibold">Lv.{item.level || 1}</span>
+                                    <span className="text-primary-ink font-semibold">Lv.{item.level || 1}</span>
                                     <span>•</span>
                                     <span className="truncate max-w-[80px]">{item.badgeTitle || LABELS.SOCIAL.SIDEBAR.NEW}</span>
                                   </div>
                                 </div>
                               </div>
 
-                              <span className="text-[11px] font-bold text-amber-600 dark:text-amber-400 bg-amber-500/10 px-1.5 py-0.5 rounded-md shrink-0">
+                              <span className="text-[11px] font-bold text-amber-800 dark:text-amber-400 bg-amber-500/10 px-1.5 py-0.5 rounded-md shrink-0">
                                 {item.points || 0} pts
                               </span>
                             </div>

@@ -83,7 +83,7 @@ export function OnboardingModal({ user, onComplete, onClose, title }: Onboarding
               // BƯỚC KHAI BÁO CHI NHÁNH ĐA CƠ SỞ (MERCHANT)
               <div className="flex flex-col h-full">
                 <div className="text-center mb-6">
-                  <div className="w-16 h-16 bg-orange-50 rounded-2xl flex items-center justify-center mb-4 rotate-3 shadow-inner mx-auto text-orange-500">
+                  <div className="w-16 h-16 bg-orange-50 rounded-2xl flex items-center justify-center mb-4 rotate-3 shadow-inner mx-auto text-orange-700 dark:text-orange-400">
                     <MapPin size={30} />
                   </div>
                   <h2 className="text-xl md:text-2xl font-bold text-gray-800 mb-1">
@@ -103,14 +103,14 @@ export function OnboardingModal({ user, onComplete, onClose, title }: Onboarding
                         className="bg-slate-50 p-4 rounded-2xl border border-slate-200/60 relative space-y-3"
                       >
                         <div className="flex justify-between items-center pb-2 border-b border-slate-200">
-                          <span className="text-xs font-bold text-orange-500 flex items-center gap-1">
+                          <span className="text-xs font-bold text-orange-700 dark:text-orange-400 flex items-center gap-1">
                             {LABELS.RESTAURANT.BRANCH_NUMBER(index + 1)}: {branch.name || LABELS.COMMON.UNNAMED}
                           </span>
                           {branches.length > 1 && (
                             <Button
                               type="button"
                               onClick={() => handleRemoveBranch(index)}
-                              className="text-red-500 hover:text-red-600 transition-colors p-1"
+                              className="text-red-600 dark:text-rose-400 hover:text-red-600 transition-colors p-1"
                               title={LABELS.RESTAURANT.DELETE_BRANCH}
                               variant="none"
                               size="none"
@@ -196,7 +196,7 @@ export function OnboardingModal({ user, onComplete, onClose, title }: Onboarding
                               placeholder={LABELS.ONBOARDING.FORM.ADDRESS_PLACEHOLDER}
                               className="form-input rounded-xl px-3 py-2 text-xs font-bold"
                             />
-                            <p className="text-[9px] text-orange-600 dark:text-orange-400 mt-1 font-medium leading-relaxed bg-orange-50/50 dark:bg-orange-950/10 px-2 py-1 rounded-lg border border-orange-100/20 dark:border-orange-900/10">
+                            <p className="text-[9px] text-orange-700 dark:text-orange-400 mt-1 font-medium leading-relaxed bg-orange-50/50 dark:bg-orange-950/10 px-2 py-1 rounded-lg border border-orange-100/20 dark:border-orange-900/10">
                               ⚠️ {LABELS.ONBOARDING.FORM.ADDRESS_TIP}
                             </p>
                           </div>
@@ -289,7 +289,7 @@ export function OnboardingModal({ user, onComplete, onClose, title }: Onboarding
                     <Button
                       type="button"
                       onClick={handleAddBranch}
-                      className="px-4 py-2 rounded-xl border border-dashed border-gray-300 text-gray-500 hover:border-primary hover:text-primary transition-all text-xs font-bold flex items-center gap-1.5 bg-slate-50"
+                      className="px-4 py-2 rounded-xl border border-dashed border-gray-300 text-gray-500 hover:border-primary hover:text-primary-ink transition-all text-xs font-bold flex items-center gap-1.5 bg-slate-50"
                       variant="none"
                       size="none"
                     >
@@ -329,11 +329,11 @@ export function OnboardingModal({ user, onComplete, onClose, title }: Onboarding
                 <h2 className="text-2xl md:text-3xl font-bold text-gray-800 mb-3 leading-tight">
                   {title || currentQuestion?.question}
                 </h2>
-                {title && <p className="text-primary font-bold mb-2">{LABELS.CUSTOMER.QUESTION}: {currentQuestion?.question}</p>}
+                {title && <p className="text-primary-ink font-bold mb-2">{LABELS.CUSTOMER.QUESTION}: {currentQuestion?.question}</p>}
                 <p className="text-gray-500 mb-4 text-sm md:text-base font-medium">
                   {currentQuestion?.description}
                 </p>
-                <div className="bg-orange-50/80 text-orange-600/90 text-xs px-4 py-2 rounded-xl mx-auto max-w-sm mb-8 font-medium">
+                <div className="bg-orange-50/80 dark:bg-orange-950/30 text-orange-700 dark:text-orange-300 text-xs px-4 py-2 rounded-xl mx-auto max-w-sm mb-8 font-medium">
                   {LABELS.CUSTOMER.UPDATE_PREFERENCES2}
                 </div>
 
@@ -350,11 +350,11 @@ export function OnboardingModal({ user, onComplete, onClose, title }: Onboarding
                         >
                           <span className="text-3xl group-hover:scale-125 transition-transform">{option.emoji}</span>
                           <div>
-                            <div className="font-bold text-gray-800 group-hover:text-primary transition-colors text-sm md:text-base">
+                            <div className="font-bold text-gray-800 group-hover:text-primary-ink transition-colors text-sm md:text-base">
                               {option.label}
                             </div>
                           </div>
-                          <ArrowRight className="absolute right-4 opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all text-primary" size={18} />
+                          <ArrowRight className="absolute right-4 opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all text-primary-ink" size={18} />
                         </Button>
                       ))}
                     </div>
@@ -419,7 +419,7 @@ export function OnboardingModal({ user, onComplete, onClose, title }: Onboarding
                 rotate: [0, 5, -5, 0]
               }}
               transition={{ repeat: Infinity, duration: 3 }}
-              className="w-24 h-24 bg-green-50 text-green-500 rounded-full flex items-center justify-center mx-auto mb-8 shadow-xl shadow-green-100"
+              className="w-24 h-24 bg-green-50 text-green-700 dark:text-emerald-400 rounded-full flex items-center justify-center mx-auto mb-8 shadow-xl shadow-green-100"
             >
               <CheckCircle2 size={48} />
             </motion.div>

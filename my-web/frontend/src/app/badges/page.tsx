@@ -169,7 +169,7 @@ export default function BadgesPage() {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-10">
           <div>
             <h1 className="text-4xl md:text-5xl font-black bg-gradient-to-r from-amber-500 via-orange-600 to-rose-600 bg-clip-text text-transparent flex items-center gap-3">
-              <Trophy className="text-amber-500 w-10 h-10 animate-bounce" />
+              <Trophy className="text-amber-700 dark:text-amber-400 w-10 h-10 animate-bounce" />
               {labels.PAGE_TITLE}
             </h1>
             <p className="text-gray-500 dark:text-slate-400 mt-2 font-medium">

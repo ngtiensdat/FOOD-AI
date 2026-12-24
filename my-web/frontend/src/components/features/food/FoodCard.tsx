@@ -112,7 +112,7 @@ export function FoodCard({ food, onViewDetail, onToggleFavorite }: FoodCardProps
         <div className="flex flex-col flex-1 justify-between">
           <div>
             {/* Hàng 1: Tên món ăn (To, rõ ràng, màu xám đậm) */}
-            <h3 className="font-bold text-xs text-gray-800 dark:text-slate-100 mb-0.5 line-clamp-1 group-hover:text-primary transition-colors">
+            <h3 className="font-bold text-xs text-gray-800 dark:text-slate-100 mb-0.5 line-clamp-1 group-hover:text-primary-ink transition-colors">
               {food.name}
             </h3>
 
@@ -122,7 +122,7 @@ export function FoodCard({ food, onViewDetail, onToggleFavorite }: FoodCardProps
                 {food.restaurant?.name || food.restaurantName || LABELS.FOOD.SYSTEM}
               </span>
               {merchantBadge && (
-                <span className="px-1 py-0.5 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 text-[11px] font-bold whitespace-nowrap shrink-0">
+                <span className="px-1 py-0.5 rounded bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20 text-[11px] font-bold whitespace-nowrap shrink-0">
                   {merchantBadge}
                 </span>
               )}
@@ -130,7 +130,7 @@ export function FoodCard({ food, onViewDetail, onToggleFavorite }: FoodCardProps
 
             {/* Hàng 3: Giá tiền & Số lượng bán (Đặt ngang hàng bằng flex-row để tiết kiệm diện tích dọc) */}
             <div className="flex justify-between items-center mt-auto border-t border-gray-50 dark:border-slate-800/50 pt-2 shrink-0">
-              <span className="text-primary font-extrabold text-xs">
+              <span className="text-primary-ink font-extrabold text-xs">
                 {formatCurrency(food.price)}
               </span>
 
@@ -157,7 +157,7 @@ export function FoodCard({ food, onViewDetail, onToggleFavorite }: FoodCardProps
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={(e) => e.stopPropagation()}
-                  className="flex items-center gap-0.5 hover:text-primary transition-colors"
+                  className="flex items-center gap-0.5 hover:text-primary-ink transition-colors"
                   aria-label={LABELS.FOOD.VIEW_MAP}
                 >
                   <MapPin size={9} />

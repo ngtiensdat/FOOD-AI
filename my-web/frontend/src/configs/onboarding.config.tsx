@@ -2,12 +2,12 @@ import React from 'react';
 import { Sparkles, Heart, DollarSign, AlertTriangle, Store, Utensils, Users } from 'lucide-react';
 import { LABELS } from '@/constants/labels';
 
-export const CUSTOMER_QUESTIONS = [
+export const getCustomerQuestions = () => [
   {
     id: 'goal',
     question: LABELS.ONBOARDING.QUESTIONS.CUSTOMER.GOAL.Q,
     description: LABELS.ONBOARDING.QUESTIONS.CUSTOMER.GOAL.DESC,
-    icon: <Sparkles className="text-orange-500" size={32} />,
+    icon: <Sparkles className="text-orange-700 dark:text-orange-400" size={32} />,
     options: [
       { label: LABELS.ONBOARDING.QUESTIONS.CUSTOMER.GOAL.OPT.WEIGHT_LOSS, value: 'weight_loss', emoji: '🥗' },
       { label: LABELS.ONBOARDING.QUESTIONS.CUSTOMER.GOAL.OPT.MUSCLE_GAIN, value: 'muscle_gain', emoji: '💪' },
@@ -19,7 +19,7 @@ export const CUSTOMER_QUESTIONS = [
     id: 'cuisine',
     question: LABELS.ONBOARDING.QUESTIONS.CUSTOMER.CUISINE.Q,
     description: LABELS.ONBOARDING.QUESTIONS.CUSTOMER.CUISINE.DESC,
-    icon: <Heart className="text-red-500" size={32} />,
+    icon: <Heart className="text-red-600 dark:text-rose-400" size={32} />,
     options: [
       { label: LABELS.ONBOARDING.QUESTIONS.CUSTOMER.CUISINE.OPT.VIETNAMESE, value: 'vietnamese', emoji: '🍜' },
       { label: LABELS.ONBOARDING.QUESTIONS.CUSTOMER.CUISINE.OPT.KOREAN, value: 'korean', emoji: '🥘' },
@@ -31,7 +31,7 @@ export const CUSTOMER_QUESTIONS = [
     id: 'budget',
     question: LABELS.ONBOARDING.QUESTIONS.CUSTOMER.BUDGET.Q,
     description: LABELS.ONBOARDING.QUESTIONS.CUSTOMER.BUDGET.DESC,
-    icon: <DollarSign className="text-green-500" size={32} />,
+    icon: <DollarSign className="text-green-700 dark:text-emerald-400" size={32} />,
     options: [
       { label: LABELS.ONBOARDING.QUESTIONS.CUSTOMER.BUDGET.OPT.UNDER_100K, value: 'under_100k', emoji: '💰' },
       { label: LABELS.ONBOARDING.QUESTIONS.CUSTOMER.BUDGET.OPT['100K_200K'], value: '100k_200k', emoji: '💳' },
@@ -53,7 +53,7 @@ export const CUSTOMER_QUESTIONS = [
   }
 ];
 
-export const RESTAURANT_QUESTIONS = [
+export const getRestaurantQuestions = () => [
   {
     id: 'style',
     question: LABELS.ONBOARDING.QUESTIONS.RESTAURANT.STYLE.Q,
@@ -70,7 +70,7 @@ export const RESTAURANT_QUESTIONS = [
     id: 'flavor',
     question: LABELS.ONBOARDING.QUESTIONS.RESTAURANT.FLAVOR.Q,
     description: LABELS.ONBOARDING.QUESTIONS.RESTAURANT.FLAVOR.DESC,
-    icon: <Utensils className="text-orange-500" size={32} />,
+    icon: <Utensils className="text-orange-700 dark:text-orange-400" size={32} />,
     options: [
       { label: LABELS.ONBOARDING.QUESTIONS.RESTAURANT.FLAVOR.OPT.SPICY, value: 'spicy', emoji: '🌶️' },
       { label: LABELS.ONBOARDING.QUESTIONS.RESTAURANT.FLAVOR.OPT.SWEET, value: 'sweet', emoji: '🍯' },

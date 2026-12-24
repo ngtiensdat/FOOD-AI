@@ -55,7 +55,7 @@ export default function ContactPage() {
           <div className="md:col-span-2 card-premium p-8 space-y-8 h-full flex flex-col justify-between">
             <div className="space-y-6">
               <h3 className="text-2xl font-bold text-gray-800 dark:text-white flex items-center gap-2">
-                <MessageSquare className="text-primary" size={24} />
+                <MessageSquare className="text-primary-ink" size={24} />
                 {LABELS.CONTACT_PAGE.INFO_TITLE}
               </h3>
               <p className="text-gray-500 leading-relaxed text-sm">
@@ -65,7 +65,7 @@ export default function ContactPage() {
 
             <div className="space-y-6 flex-grow flex flex-col justify-center my-8">
               <div className="flex items-center gap-4">
-                <div className="p-3 rounded-2xl bg-orange-50 dark:bg-orange-950/20 text-primary shrink-0">
+                <div className="p-3 rounded-2xl bg-orange-50 dark:bg-orange-950/20 text-primary-ink shrink-0">
                   <User size={20} />
                 </div>
                 <div>
@@ -75,7 +75,7 @@ export default function ContactPage() {
               </div>
 
               <div className="flex items-center gap-4">
-                <div className="p-3 rounded-2xl bg-orange-50 dark:bg-orange-950/20 text-primary shrink-0">
+                <div className="p-3 rounded-2xl bg-orange-50 dark:bg-orange-950/20 text-primary-ink shrink-0">
                   <MapPin size={20} />
                 </div>
                 <div>
@@ -85,7 +85,7 @@ export default function ContactPage() {
               </div>
 
               <div className="flex items-center gap-4">
-                <div className="p-3 rounded-2xl bg-orange-50 dark:bg-orange-950/20 text-primary shrink-0">
+                <div className="p-3 rounded-2xl bg-orange-50 dark:bg-orange-950/20 text-primary-ink shrink-0">
                   <Phone size={20} />
                 </div>
                 <div>
@@ -95,7 +95,7 @@ export default function ContactPage() {
               </div>
 
               <div className="flex items-center gap-4">
-                <div className="p-3 rounded-2xl bg-orange-50 dark:bg-orange-950/20 text-primary shrink-0">
+                <div className="p-3 rounded-2xl bg-orange-50 dark:bg-orange-950/20 text-primary-ink shrink-0">
                   <Mail size={20} />
                 </div>
                 <div>

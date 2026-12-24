@@ -1,6 +1,6 @@
 import { LABELS } from './labels';
 
-export const EXCEL_SAMPLE_DATA = [
+export const getExcelSampleData = () => [
   {
     [LABELS.RESTAURANT.UPLOAD_EXCEL.COLS.NAME]: '',
     [LABELS.RESTAURANT.UPLOAD_EXCEL.COLS.PRICE]: '',
@@ -10,7 +10,7 @@ export const EXCEL_SAMPLE_DATA = [
   }
 ];
 
-export const EXCEL_INGREDIENT_SAMPLE_DATA = [
+export const getExcelIngredientSampleData = () => [
   {
     [LABELS.RESTAURANT.UPLOAD_INGREDIENT_EXCEL.COLS.NAME]: '',
     [LABELS.RESTAURANT.UPLOAD_INGREDIENT_EXCEL.COLS.SKU]: '',

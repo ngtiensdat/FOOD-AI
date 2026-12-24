@@ -85,7 +85,7 @@ export const SettingsSection = ({
         <aside className="w-full md:w-64 shrink-0 flex flex-col gap-6 border-b md:border-b-0 md:border-r border-gray-100 dark:border-slate-800 pb-6 md:pb-0 md:pr-6">
           <Button
             onClick={() => setActiveTab('home')}
-            className="flex items-center gap-2 text-gray-500 hover:text-primary font-bold transition-all mb-2 text-sm self-start"
+            className="flex items-center gap-2 text-gray-500 hover:text-primary-ink font-bold transition-all mb-2 text-sm self-start"
             variant="none"
             size="none"
           >
@@ -93,7 +93,7 @@ export const SettingsSection = ({
           </Button>
 
           <div className="flex items-center gap-3.5 mb-2">
-            <div className="w-10 h-10 bg-orange-50 dark:bg-orange-950/20 rounded-xl flex items-center justify-center text-primary text-xl shrink-0">
+            <div className="w-10 h-10 bg-orange-50 dark:bg-orange-950/20 rounded-xl flex items-center justify-center text-primary-ink text-xl shrink-0">
               ⚙️
             </div>
             <div>
@@ -119,8 +119,8 @@ export const SettingsSection = ({
                 onClick={() => handleTabChange(tab.id as SettingsTabId)}
                 className={`w-full py-2.5 px-4 rounded-xl transition-all flex items-center gap-3 font-semibold ${
                   settingsTab === tab.id 
-                    ? 'text-primary bg-primary/5 border-l-4 border-primary pl-3' 
-                    : 'hover:text-primary hover:bg-gray-50 dark:hover:bg-slate-800/30'
+                    ? 'text-primary-ink bg-primary/5 border-l-4 border-primary pl-3' 
+                    : 'hover:text-primary-ink hover:bg-gray-50 dark:hover:bg-slate-800/30'
                 }`}
                 variant="none"
                 size="none"

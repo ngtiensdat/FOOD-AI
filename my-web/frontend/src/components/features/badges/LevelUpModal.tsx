@@ -86,7 +86,7 @@ export const LevelUpModal: React.FC<LevelUpModalProps> = ({
             {/* Main content info */}
             <div className="my-6 p-4 rounded-2xl bg-amber-500/5 dark:bg-amber-950/10 border border-amber-500/10 space-y-3 relative z-10">
               <div className="flex justify-center items-center gap-1.5">
-                <Trophy size={18} className="text-amber-500 animate-bounce" />
+                <Trophy size={18} className="text-amber-700 dark:text-amber-400 animate-bounce" />
                 <span className="text-gray-900 dark:text-white font-extrabold text-base">
                   {labels.LEVEL_ACHIEVED}
                 </span>
@@ -97,11 +97,11 @@ export const LevelUpModal: React.FC<LevelUpModalProps> = ({
 
               {badge && (
                 <div className="flex justify-center items-center gap-1.5 pt-2 border-t border-dashed border-amber-500/10">
-                  <Award size={18} className="text-orange-500" />
+                  <Award size={18} className="text-orange-700 dark:text-orange-400" />
                   <span className="text-gray-900 dark:text-white font-extrabold text-base">
                     {labels.NEW_BADGE}
                   </span>
-                  <span className="text-amber-600 dark:text-amber-400 font-extrabold text-base">
+                  <span className="text-amber-700 dark:text-amber-400 font-extrabold text-base">
                     ✨ {badge}
                   </span>
                 </div>

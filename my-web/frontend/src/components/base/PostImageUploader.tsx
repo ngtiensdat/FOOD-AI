@@ -257,12 +257,12 @@ export const PostImageUploader: React.FC<PostImageUploaderProps> = ({
                 <>
                   <ImageIcon size={20} className="text-gray-400" />
                   <span className="text-[9px] text-gray-400 font-medium text-center leading-tight">
-                    Nhấp hoặc kéo<br />thả ảnh
+                    {LABELS.UI.POST_IMAGE_UPLOADER.CLICK_OR_DRAG}<br />{LABELS.UI.POST_IMAGE_UPLOADER.DROP_IMAGES}
                   </span>
                 </>
               ) : (
                 <>
-                  <Plus size={18} className="text-primary" />
+                  <Plus size={18} className="text-primary-ink" />
                   <span className="text-[9px] text-gray-500 font-medium">{labels.UPLOADER.ADD_IMAGE}</span>
                 </>
               )}
@@ -272,9 +272,9 @@ export const PostImageUploader: React.FC<PostImageUploaderProps> = ({
           {/* Uploading placeholder */}
           {(uploading || isCropping) && (
             <div className="w-20 h-20 rounded-xl border-2 border-dashed border-primary/40 bg-primary/5 flex flex-col items-center justify-center gap-1 shrink-0">
-              <Loader2 size={18} className="animate-spin text-primary" />
-              <span className="text-[9px] text-primary font-medium">
-                {isCropping ? 'Đang crop...' : 'Đang tải...'}
+              <Loader2 size={18} className="animate-spin text-primary-ink" />
+              <span className="text-[9px] text-primary-ink font-medium">
+                {isCropping ? LABELS.UI.POST_IMAGE_UPLOADER.CROPPING : LABELS.UI.POST_IMAGE_UPLOADER.UPLOADING}
               </span>
             </div>
           )}
@@ -285,8 +285,8 @@ export const PostImageUploader: React.FC<PostImageUploaderProps> = ({
           <span className="flex items-center gap-1">
             <Upload size={11} />
             {images.length === 0
-              ? `Tối đa ${MAX_IMAGES} ảnh · ${MAX_FILE_SIZE_MB}MB mỗi ảnh · Có thể tùy chỉnh khung hình`
-              : `${images.length}/${MAX_IMAGES} ảnh`}
+              ? LABELS.UI.POST_IMAGE_UPLOADER.LIMIT_HINT(MAX_IMAGES, MAX_FILE_SIZE_MB)
+              : LABELS.UI.POST_IMAGE_UPLOADER.COUNT(images.length, MAX_IMAGES)}
           </span>
           {images.length > 0 && (
             <Button
@@ -296,7 +296,7 @@ export const PostImageUploader: React.FC<PostImageUploaderProps> = ({
               disabled={disabled || uploading || isCropping}
               className="text-gray-400 hover:text-red-500 transition-colors"
             >
-              Xóa tất cả
+              {LABELS.UI.POST_IMAGE_UPLOADER.CLEAR_ALL}
             </Button>
           )}
         </div>

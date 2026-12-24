@@ -70,7 +70,7 @@ function SuggestedFoodsSection({
     <div className="@container pt-2 pl-1 space-y-3">
       {/* Header & Toggle Button */}
       <div className="flex items-center justify-between gap-2 max-w-2xl flex-wrap">
-        <p className="text-[10px] font-bold text-gray-400 dark:text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
+        <p className="text-[10px] font-bold text-gray-400 dark:text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
           <span className="w-1.5 h-1.5 rounded-full bg-primary inline-block"></span>
           {LABELS.HERO.SUGGESTED_TITLE}
         </p>
@@ -80,13 +80,13 @@ function SuggestedFoodsSection({
           <button
             type="button"
             onClick={() => setShowOtherTop5(!showOtherTop5)}
-            className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-orange-50 hover:bg-orange-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-primary dark:text-orange-400 text-[11px] font-bold border border-orange-200/80 dark:border-slate-700 transition-all cursor-pointer shadow-xs select-none"
+            className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-orange-50 hover:bg-orange-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-primary-ink dark:text-orange-400 text-[11px] font-bold border border-orange-200/80 dark:border-slate-700 transition-all cursor-pointer shadow-xs select-none"
           >
-            <Sparkles size={12} className="text-primary dark:text-orange-400 animate-pulse" />
+            <Sparkles size={12} className="text-primary-ink dark:text-orange-400 animate-pulse" />
             <span>
               {showOtherTop5
-                ? 'Thu gọn lựa chọn Top 5'
-                : `Top 5 gợi ý: Xem thêm ${secondaryList.length} món khác`}
+                ? LABELS.UI.CHAT_FEED.COLLAPSE_TOP5
+                : LABELS.UI.CHAT_FEED.SHOW_MORE(secondaryList.length)}
             </span>
             <ChevronDown
               size={13}
@@ -119,7 +119,7 @@ function SuggestedFoodsSection({
                   size="none"
                   className={`flex items-center gap-1 whitespace-nowrap text-[11px] font-bold px-3 py-1 rounded-xl border transition-all ${
                     food.feedback === 'LIKE'
-                      ? 'bg-green-50 text-green-600 border-green-200 dark:bg-green-950/20 dark:text-green-400 dark:border-green-800'
+                      ? 'bg-green-50 text-green-700 border-green-200 dark:bg-green-950/20 dark:text-green-400 dark:border-green-800'
                       : 'bg-white text-gray-500 border-gray-200 hover:bg-gray-50 dark:bg-slate-900 dark:text-slate-400 dark:border-slate-800 dark:hover:bg-slate-800'
                   }`}
                 >
@@ -137,7 +137,7 @@ function SuggestedFoodsSection({
                   size="none"
                   className={`flex items-center gap-1 whitespace-nowrap text-[11px] font-bold px-3 py-1 rounded-xl border transition-all ${
                     food.feedback === 'DISLIKE'
-                      ? 'bg-red-50 text-red-600 border-red-200 dark:bg-red-950/20 dark:text-red-400 dark:border-red-800'
+                      ? 'bg-red-50 text-red-700 border-red-200 dark:bg-red-950/20 dark:text-red-400 dark:border-red-800'
                       : 'bg-white text-gray-500 border-gray-200 hover:bg-gray-50 dark:bg-slate-900 dark:text-slate-400 dark:border-slate-800 dark:hover:bg-slate-800'
                   }`}
                 >
@@ -159,11 +159,11 @@ function SuggestedFoodsSection({
           className="pt-2 pb-1 border-t border-dashed border-orange-200/80 dark:border-slate-800 max-w-2xl space-y-2.5"
         >
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[10px] font-bold whitespace-nowrap text-orange-600 dark:text-orange-400 bg-orange-100/70 dark:bg-orange-950/40 px-2 py-0.5 rounded-md">
-              Top 5 món điểm cao tiếp theo:
+            <span className="text-[10px] font-bold whitespace-nowrap text-orange-700 dark:text-orange-400 bg-orange-100/70 dark:bg-orange-950/40 px-2 py-0.5 rounded-md">
+              {LABELS.UI.CHAT_FEED.NEXT_TOP5}
             </span>
             <span className="text-[11px] text-gray-500 dark:text-slate-400 italic">
-              Lựa chọn thay thế phù hợp với khẩu vị & vị trí của bạn
+              {LABELS.UI.CHAT_FEED.ALTERNATIVES_HINT}
             </span>
           </div>
 
@@ -189,7 +189,7 @@ function SuggestedFoodsSection({
                     size="none"
                     className={`flex items-center gap-1 whitespace-nowrap text-[11px] font-bold px-3 py-1 rounded-xl border transition-all ${
                       food.feedback === 'LIKE'
-                        ? 'bg-green-50 text-green-600 border-green-200 dark:bg-green-950/20 dark:text-green-400 dark:border-green-800'
+                        ? 'bg-green-50 text-green-700 border-green-200 dark:bg-green-950/20 dark:text-green-400 dark:border-green-800'
                         : 'bg-white text-gray-500 border-gray-200 hover:bg-gray-50 dark:bg-slate-900 dark:text-slate-400 dark:border-slate-800 dark:hover:bg-slate-800'
                     }`}
                   >
@@ -207,7 +207,7 @@ function SuggestedFoodsSection({
                     size="none"
                     className={`flex items-center gap-1 whitespace-nowrap text-[11px] font-bold px-3 py-1 rounded-xl border transition-all ${
                       food.feedback === 'DISLIKE'
-                        ? 'bg-red-50 text-red-600 border-red-200 dark:bg-red-950/20 dark:text-red-400 dark:border-red-800'
+                        ? 'bg-red-50 text-red-700 border-red-200 dark:bg-red-950/20 dark:text-red-400 dark:border-red-800'
                         : 'bg-white text-gray-500 border-gray-200 hover:bg-gray-50 dark:bg-slate-900 dark:text-slate-400 dark:border-slate-800 dark:hover:bg-slate-800'
                     }`}
                   >
@@ -266,7 +266,7 @@ export function ChatFeed({
           <h4 className="font-extrabold text-gray-800 dark:text-slate-200 text-lg mb-2">
             {LABELS.AI_CHAT.FEED.WELCOME}
           </h4>
-          <p className="text-gray-400 dark:text-slate-500 text-sm max-w-sm">
+          <p className="text-gray-400 dark:text-slate-400 text-sm max-w-sm">
             {LABELS.AI_CHAT.FEED.WELCOME_SUB}
           </p>
         </div>
@@ -283,7 +283,7 @@ export function ChatFeed({
               <div
                 className={`w-8 h-8 rounded-xl overflow-hidden flex-shrink-0 flex items-center justify-center shadow-sm relative ${
                   msg.role === 'user'
-                    ? 'bg-orange-100 text-primary'
+                    ? 'bg-orange-100 text-primary-ink'
                     : 'bg-white dark:bg-slate-950 border border-orange-100 dark:border-slate-800'
                 }`}
               >
@@ -296,7 +296,7 @@ export function ChatFeed({
                       className="object-cover"
                     />
                   ) : userInitials !== '?' ? (
-                    <span className="text-[11px] font-black text-primary uppercase">{userInitials}</span>
+                    <span className="text-[11px] font-black text-primary-ink uppercase">{userInitials}</span>
                   ) : (
                     <User size={16} />
                   )
@@ -378,9 +378,9 @@ export function ChatFeed({
           <div className="flex items-center p-4 bg-white dark:bg-slate-900 border border-orange-50 dark:border-slate-800 rounded-2xl rounded-tl-none shadow-sm text-xs text-gray-400 dark:text-slate-400 italic">
             <span>
               {loadingStatus === 'generating'
-                ? 'AI đang soạn câu trả lời...'
+                ? LABELS.UI.CHAT_FEED.AI_WRITING
                 : loadingStatus === 'searching'
-                  ? 'Đang phân tích nhu cầu & tìm món...'
+                  ? LABELS.UI.CHAT_FEED.ANALYZING
                   : LABELS.HERO.AI_THINKING}
             </span>
           </div>

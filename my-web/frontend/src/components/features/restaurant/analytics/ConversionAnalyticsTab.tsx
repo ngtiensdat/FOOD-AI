@@ -45,7 +45,7 @@ export const ConversionAnalyticsTab = React.memo(() => {
 
   if (error) {
     return (
-      <div className="card-premium p-12 text-center border-rose-500/20 text-rose-500">
+      <div className="card-premium p-12 text-center border-rose-500/20 text-rose-600 dark:text-rose-400">
         <p className="font-bold text-body">{error}</p>
       </div>
     );
@@ -56,7 +56,7 @@ export const ConversionAnalyticsTab = React.memo(() => {
       {/* Header */}
       <header>
         <h2 className="text-2xl font-bold text-gray-800 dark:text-slate-100 flex items-center gap-2">
-          <Award className="text-primary" size={24} />
+          <Award className="text-primary-ink" size={24} />
           {LABELS.RESTAURANT.KPI_CONVERSION}
         </h2>
         <p className="text-sm text-gray-500 mt-1">
@@ -127,20 +127,20 @@ export const ConversionAnalyticsTab = React.memo(() => {
       <div className="card-container overflow-hidden bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-800 rounded-3xl shadow-sm">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="border-b border-gray-100 dark:border-slate-850 bg-gray-50/50 dark:bg-slate-950/20">
+            <tr className="border-b border-gray-100 dark:border-slate-800 bg-gray-50/50 dark:bg-slate-950/20">
               <th className="px-6 py-4 text-xs font-black text-gray-400 uppercase tracking-wider">{LABELS.ANALYTICS.TABLE_FOOD}</th>
               <th className="px-6 py-4 text-xs font-black text-gray-400 uppercase tracking-wider text-center">{LABELS.ANALYTICS.TABLE_VIEWS}</th>
               <th className="px-6 py-4 text-xs font-black text-gray-400 uppercase tracking-wider text-center">{LABELS.ANALYTICS.TABLE_RECOMMENDATIONS}</th>
               <th className="px-6 py-4 text-xs font-black text-gray-400 uppercase tracking-wider text-right">{LABELS.ANALYTICS.TABLE_CONVERSION}</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-50 dark:divide-slate-850">
+          <tbody className="divide-y divide-gray-50 dark:divide-slate-800">
             {filteredAndSortedFoods.map((food) => {
-              let badgeColor = 'bg-red-50 text-red-600 dark:bg-rose-950/30 dark:text-rose-450';
+              let badgeColor = 'bg-red-50 text-red-700 dark:bg-rose-950/30 dark:text-rose-400';
               if (food.rate >= 15) {
-                badgeColor = 'bg-green-50 text-green-600 dark:bg-emerald-950/30 dark:text-emerald-400';
+                badgeColor = 'bg-green-50 text-green-700 dark:bg-emerald-950/30 dark:text-emerald-400';
               } else if (food.rate >= 5) {
-                badgeColor = 'bg-amber-50 text-amber-600 dark:bg-amber-950/30 dark:text-amber-400';
+                badgeColor = 'bg-amber-50 text-amber-700 dark:bg-amber-950/30 dark:text-amber-400';
               }
 
               return (
@@ -170,7 +170,7 @@ export const ConversionAnalyticsTab = React.memo(() => {
       {/* Dynamic business advice card */}
       <div className="card-premium p-6 space-y-4 bg-gradient-to-br from-primary/5 via-secondary/5 to-transparent border-primary/20">
         <h3 className="text-body font-black text-gray-800 dark:text-white flex items-center gap-2">
-          <Lightbulb className="text-primary" size={20} />
+          <Lightbulb className="text-primary-ink" size={20} />
           <span>{LABELS.ANALYTICS.AI_INSIGHTS}</span>
         </h3>
         <p className="text-xs text-gray-600 dark:text-slate-400 leading-relaxed font-bold">

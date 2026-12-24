@@ -57,12 +57,12 @@ export function MiniFoodCard({ food, onViewDetail, showRestaurant = false }: Min
 
       {/* Thông tin món ăn bên cạnh */}
       <div className="flex-1 min-w-0 flex flex-col gap-1">
-        <h4 className="font-extrabold text-gray-800 dark:text-slate-200 text-sm leading-snug group-hover:text-primary transition-colors line-clamp-2 break-words">
+        <h4 className="font-extrabold text-gray-800 dark:text-slate-200 text-sm leading-snug group-hover:text-primary-ink transition-colors line-clamp-2 break-words">
           {food.name}
         </h4>
         {showRestaurant && restaurantName && (
           <p className="flex items-center gap-1 text-[11px] font-semibold text-gray-500 dark:text-slate-400 min-w-0">
-            <Store size={12} className="flex-shrink-0 text-primary/70" />
+            <Store size={12} className="flex-shrink-0 text-primary-ink/70" />
             <span className="truncate">{restaurantName}</span>
           </p>
         )}
@@ -71,15 +71,15 @@ export function MiniFoodCard({ food, onViewDetail, showRestaurant = false }: Min
             text={food.description}
             collapsedLines={2}
             threshold={70}
-            className="text-gray-400 dark:text-slate-500"
+            className="text-gray-400 dark:text-slate-400"
             textClassName="text-xs leading-relaxed break-words"
           />
         ) : (
-          <p className="text-gray-400 dark:text-slate-600 text-xs italic">
+          <p className="text-gray-400 dark:text-slate-400 text-xs italic">
             {LABELS.FOOD.NO_DESCRIPTION}
           </p>
         )}
-        <span className="mt-auto pt-0.5 text-primary font-extrabold text-sm whitespace-nowrap">
+        <span className="mt-auto pt-0.5 text-primary-ink font-extrabold text-sm whitespace-nowrap">
           {formatCurrency(food.price)}
         </span>
       </div>

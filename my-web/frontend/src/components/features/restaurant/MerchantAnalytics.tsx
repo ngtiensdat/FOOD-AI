@@ -66,8 +66,8 @@ export const MerchantAnalytics = () => {
         className="card-premium p-12 text-center border border-rose-200 dark:border-rose-950/50 bg-rose-50/50 dark:bg-rose-950/10 rounded-2xl flex flex-col items-center justify-center animate-fade-in"
         role="alert"
       >
-        <BarChart3 size={48} className="text-rose-500 mb-4 stroke-[1.5]" aria-hidden="true" />
-        <h3 className="text-lg font-bold text-rose-500 mb-2">{LABELS.ANALYTICS.ERROR_OCCURRED}</h3>
+        <BarChart3 size={48} className="text-rose-600 dark:text-rose-400 mb-4 stroke-[1.5]" aria-hidden="true" />
+        <h3 className="text-lg font-bold text-rose-600 dark:text-rose-400 mb-2">{LABELS.ANALYTICS.ERROR_OCCURRED}</h3>
         <p className="text-gray-500 text-small max-w-sm">{error}</p>
       </div>
     );
@@ -97,7 +97,7 @@ export const MerchantAnalytics = () => {
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-gray-50 dark:border-slate-800 pb-4">
               <div>
                 <h3 className="text-body font-black text-gray-800 dark:text-slate-100 flex items-center gap-2">
-                  <BarChart3 className="text-primary" size={20} />
+                  <BarChart3 className="text-primary-ink" size={20} />
                   <span>{LABELS.ANALYTICS.DETAILS}</span>
                 </h3>
                 <p className="text-[10px] text-gray-400 dark:text-slate-400">{LABELS.ANALYTICS.DETAILS_SUBTITLE}</p>
@@ -110,7 +110,7 @@ export const MerchantAnalytics = () => {
                   onClick={() => setIsDatePickerOpen(!isDatePickerOpen)}
                   className="bg-gray-50 dark:bg-slate-950 border border-gray-200/80 dark:border-slate-800 px-3.5 py-1.5 rounded-xl text-xs font-bold text-gray-600 dark:text-slate-300 flex items-center gap-2 cursor-pointer hover:bg-gray-100 dark:hover:bg-slate-900 hover:border-primary/40 transition-all shadow-xs"
                 >
-                  <Calendar size={13} className="text-primary shrink-0" />
+                  <Calendar size={13} className="text-primary-ink shrink-0" />
                   <span>{dateRangeLabel}</span>
                   <ChevronDown size={13} className={`text-gray-400 transition-transform ${isDatePickerOpen ? 'rotate-180' : ''}`} />
                 </button>
@@ -224,7 +224,7 @@ export const MerchantAnalytics = () => {
                     aria-pressed={isSelected}
                     className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all border cursor-pointer ${
                       isSelected
-                        ? 'bg-primary/10 text-primary border-primary/30 dark:bg-primary/20 dark:border-primary/40 font-black scale-95'
+                        ? 'bg-primary/10 text-primary-ink border-primary/30 dark:bg-primary/20 dark:border-primary/40 font-black scale-95'
                         : 'bg-gray-50/50 dark:bg-slate-900/50 border-gray-100 dark:border-slate-800 text-gray-500 dark:text-slate-400 hover:bg-gray-100 dark:hover:bg-slate-900'
                     }`}
                     variant="none"

@@ -36,11 +36,11 @@ import { LABELS } from '@/constants/labels';
 import { LIMITS } from '@/constants/limits.constant';
 import { FoodTab } from '@/hooks/useHomeData';
 
-const CATEGORIES = [
+const getHomeTabs = () => ([
   { id: 'recommended' as const, label: LABELS.HOME.TAB_RECOMMENDED, shortLabel: LABELS.HOME.TAB_RECOMMENDED_SHORT, icon: <Sparkles size={16} /> },
   { id: 'today' as const, label: LABELS.HOME.TAB_TODAY, shortLabel: LABELS.HOME.TAB_TODAY_SHORT, icon: <Flame size={16} /> },
   { id: 'weekly' as const, label: LABELS.HOME.TAB_WEEKLY, shortLabel: LABELS.HOME.TAB_WEEKLY_SHORT, icon: <TrendingUp size={16} /> }
-];
+]);
 
 export default function Home() {
   const router = useRouter();
@@ -208,7 +208,7 @@ export default function Home() {
           <div className="max-w-7xl mx-auto px-6 py-8">
             <div ref={tabSectionRef} className="border-b border-gray-100 dark:border-slate-800 mb-8">
               <div className="flex space-x-8 overflow-x-auto no-scrollbar pb-1">
-                {CATEGORIES.map((cat) => {
+                {getHomeTabs().map((cat) => {
                   const isActive = activeFoodTab === cat.id;
                   return (
                     <Button
@@ -217,7 +217,7 @@ export default function Home() {
                       variant="none"
                       size="none"
                       className={`pb-4 text-base font-bold transition-all relative whitespace-nowrap ${isActive
-                        ? 'text-primary'
+                        ? 'text-primary-ink'
                         : 'text-gray-500 hover:text-gray-700 dark:hover:text-slate-200'
                         }`}
                     >
@@ -286,7 +286,7 @@ export default function Home() {
                         className="object-contain"
                       />
                     </motion.div>
-                    <span className="text-xs font-bold text-gray-700 dark:text-slate-300 group-hover:text-primary transition-colors text-center">
+                    <span className="text-xs font-bold text-gray-700 dark:text-slate-300 group-hover:text-primary-ink transition-colors text-center">
                       {LABELS.HOME.LOAD_MORE}
                     </span>
                     <span className="text-[11px] text-gray-500 mt-1">
@@ -329,7 +329,7 @@ export default function Home() {
               transition={{ type: 'spring', stiffness: 350, damping: 26 }}
               className="hidden md:flex fixed left-4 top-[50%] -translate-y-[50%] z-40 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md rounded-full shadow-lg border border-gray-100 dark:border-slate-800/80 p-2 flex-col gap-3"
             >
-              {CATEGORIES.map((cat) => {
+              {getHomeTabs().map((cat) => {
                 const isActive = activeFoodTab === cat.id;
                 return (
                   <Button
@@ -368,7 +368,7 @@ export default function Home() {
               transition={{ type: 'spring', stiffness: 350, damping: 26 }}
               className="flex md:hidden fixed bottom-20 left-[50%] z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md rounded-full shadow-xl border border-gray-100 dark:border-slate-800/80 p-1.5 flex-row gap-1 items-center w-[90%] max-w-[360px]"
             >
-              {CATEGORIES.map((cat) => {
+              {getHomeTabs().map((cat) => {
                 const isActive = activeFoodTab === cat.id;
                 return (
                   <Button

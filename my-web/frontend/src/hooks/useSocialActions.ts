@@ -174,7 +174,7 @@ export const useSocialActions = ({
           addNotification(
             targetPost.author.id,
             LABELS.SOCIAL.NOTIFICATIONS.LIKE_TITLE,
-            LABELS.SOCIAL.NOTIFICATIONS.LIKE_BODY(me?.name || 'Ai đó', targetPost.title || ''),
+            LABELS.SOCIAL.NOTIFICATIONS.LIKE_BODY(me?.name || LABELS.UI.USE_SOCIAL.SOMEONE, targetPost.title || ''),
             'LIKE',
             me?.avatar || undefined
           );
@@ -208,7 +208,7 @@ export const useSocialActions = ({
         addNotification(
           targetPost.author.id,
           LABELS.SOCIAL.NOTIFICATIONS.COMMENT_TITLE,
-          LABELS.SOCIAL.NOTIFICATIONS.COMMENT_BODY(me?.name || 'Ai đó', targetPost.title || ''),
+          LABELS.SOCIAL.NOTIFICATIONS.COMMENT_BODY(me?.name || LABELS.UI.USE_SOCIAL.SOMEONE, targetPost.title || ''),
           'COMMENT',
           me?.avatar || undefined
         );
@@ -265,7 +265,7 @@ export const useSocialActions = ({
         addNotification(
           postToShare.author.id,
           LABELS.SOCIAL.NOTIFICATIONS.SHARE_TITLE,
-          LABELS.SOCIAL.NOTIFICATIONS.SHARE_BODY(me?.name || 'Ai đó', postToShare.title || ''),
+          LABELS.SOCIAL.NOTIFICATIONS.SHARE_BODY(me?.name || LABELS.UI.USE_SOCIAL.SOMEONE, postToShare.title || ''),
           'SHARE',
           me?.avatar || undefined
         );
@@ -330,7 +330,7 @@ export const useSocialActions = ({
           addNotification(
             targetComment.userId,
             LABELS.SOCIAL.NOTIFICATIONS.REPLY_TITLE,
-            LABELS.SOCIAL.NOTIFICATIONS.REPLY_BODY(me?.name || 'Ai đó', targetPost.title || ''),
+            LABELS.SOCIAL.NOTIFICATIONS.REPLY_BODY(me?.name || LABELS.UI.USE_SOCIAL.SOMEONE, targetPost.title || ''),
             'REPLY',
             me?.avatar || undefined
           );

@@ -50,11 +50,11 @@ export function MiniCardForAdmin({
   const getBadgeClass = (type: string = 'neutral') => {
     switch (type) {
       case 'primary':
-        return 'bg-orange-50 text-primary border-orange-100 dark:bg-orange-950/20 dark:text-orange-400 dark:border-orange-900/50';
+        return 'bg-orange-50 text-primary-ink border-orange-100 dark:bg-orange-950/20 dark:text-orange-400 dark:border-orange-900/50';
       case 'secondary':
         return 'bg-blue-50 text-blue-600 border-blue-100 dark:bg-blue-950/20 dark:text-blue-400 dark:border-blue-900/50';
       case 'success':
-        return 'bg-emerald-50 text-emerald-600 border-emerald-100 dark:bg-emerald-950/20 dark:text-emerald-400 dark:border-emerald-900/50';
+        return 'bg-emerald-50 text-emerald-700 border-emerald-100 dark:bg-emerald-950/20 dark:text-emerald-400 dark:border-emerald-900/50';
       case 'danger':
         return 'bg-rose-50 text-rose-600 border-rose-100 dark:bg-rose-950/20 dark:text-rose-400 dark:border-rose-900/50';
       case 'purple':
@@ -85,13 +85,13 @@ export function MiniCardForAdmin({
     } else {
       switch (action.variant) {
         case 'primary':
-          return `${base} bg-orange-50/50 text-primary border-orange-100 hover:bg-primary hover:text-white dark:bg-orange-950/10 dark:border-orange-900/30`;
+          return `${base} bg-orange-50/50 text-primary-ink border-orange-100 hover:bg-primary hover:text-white dark:bg-orange-950/10 dark:border-orange-900/30`;
         case 'secondary':
           return `${base} bg-blue-50/50 text-blue-600 border-blue-100 hover:bg-blue-600 hover:text-white dark:bg-blue-950/10 dark:border-blue-900/30`;
         case 'danger':
           return `${base} bg-rose-50/50 text-rose-600 border-rose-100 hover:bg-rose-600 hover:text-white dark:bg-rose-950/10 dark:border-rose-900/30`;
         case 'success':
-          return `${base} bg-emerald-50/50 text-emerald-600 border-emerald-100 hover:bg-emerald-600 hover:text-white dark:bg-emerald-950/10 dark:border-emerald-900/30`;
+          return `${base} bg-emerald-50/50 text-emerald-700 dark:text-emerald-400 border-emerald-100 hover:bg-emerald-600 hover:text-white dark:bg-emerald-950/10 dark:border-emerald-900/30`;
         case 'purple':
           return `${base} bg-purple-50/50 text-purple-600 border-purple-100 hover:bg-purple-600 hover:text-white dark:bg-purple-950/10 dark:border-purple-900/30`;
         case 'ghost':
@@ -140,7 +140,7 @@ export function MiniCardForAdmin({
               className="object-cover group-hover:scale-105 transition-transform duration-350" 
             />
           ) : (
-            <div className="w-full h-full flex items-center justify-center text-primary/60 dark:text-orange-400/60 bg-gradient-to-br from-orange-50 to-amber-50/50 dark:from-slate-800 dark:to-slate-900">
+            <div className="w-full h-full flex items-center justify-center text-primary-ink/60 dark:text-orange-400/60 bg-gradient-to-br from-orange-50 to-amber-50/50 dark:from-slate-800 dark:to-slate-900">
               {fallbackIcon || <Utensils size={24} />}
             </div>
           )}
@@ -149,13 +149,13 @@ export function MiniCardForAdmin({
         {/* Nội dung thông tin cơ bản */}
         <div className="flex-1 min-w-0 py-0.5">
           <div className="flex items-baseline gap-2">
-            <h4 className="font-extrabold text-gray-800 dark:text-slate-200 text-sm md:text-base group-hover:text-primary transition-colors line-clamp-1">
+            <h4 className="font-extrabold text-gray-800 dark:text-slate-200 text-sm md:text-base group-hover:text-primary-ink transition-colors line-clamp-1">
               {title}
             </h4>
           </div>
           
           {subtitle && (
-            <div className="text-gray-400 dark:text-slate-500 text-xs line-clamp-1 mt-0.5 mb-1.5">
+            <div className="text-gray-400 dark:text-slate-400 text-xs line-clamp-1 mt-0.5 mb-1.5">
               {subtitle}
             </div>
           )}

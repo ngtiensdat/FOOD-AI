@@ -112,10 +112,10 @@ export function useVoucherManager({ restaurantId }: UseVoucherManagerParams) {
   const quantities = useMemo(() => t.FORM_OPTIONS?.QUANTITIES || [10, 20, 50, 100, 200, 500, 1000], [t.FORM_OPTIONS]);
   const pointsCosts = useMemo(() => t.FORM_OPTIONS?.POINTS_COSTS || [50, 100, 200, 500, 1000, 2000], [t.FORM_OPTIONS]);
   const expiryDaysOptions = useMemo(() => t.FORM_OPTIONS?.EXPIRY_DAYS || [
-    { value: 7, label: '7 ngày' },
-    { value: 15, label: '15 ngày' },
-    { value: 30, label: '30 ngày' },
-    { value: 60, label: '60 ngày' },
+    { value: 7, label: LABELS.UI.USE_VOUCHER_MANAGER.DAYS_7 },
+    { value: 15, label: LABELS.UI.USE_VOUCHER_MANAGER.DAYS_15 },
+    { value: 30, label: LABELS.UI.USE_VOUCHER_MANAGER.DAYS_30 },
+    { value: 60, label: LABELS.UI.USE_VOUCHER_MANAGER.DAYS_60 },
   ], [t.FORM_OPTIONS]);
   const descriptions = useMemo(() => t.FORM_OPTIONS?.DESCRIPTIONS || ['Áp dụng cho mọi hóa đơn tại cửa hàng.'], [t.FORM_OPTIONS]);
 

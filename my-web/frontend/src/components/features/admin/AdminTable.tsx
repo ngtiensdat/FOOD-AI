@@ -159,7 +159,7 @@ export const AdminTable = ({
                 <Button
                   key={tab.id}
                   onClick={() => setFoodSubTab?.(tab.id as 'system' | 'merchant')}
-                  className={`pb-2 border-b-2 transition-all ${foodSubTab === tab.id ? 'border-primary text-primary' : 'border-transparent text-gray-400 hover:text-gray-600'}`}
+                  className={`pb-2 border-b-2 transition-all ${foodSubTab === tab.id ? 'border-primary text-primary-ink' : 'border-transparent text-gray-400 hover:text-gray-600'}`}
                   variant="none"
                   size="none"
                 >

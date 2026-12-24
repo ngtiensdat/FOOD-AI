@@ -12,6 +12,7 @@ import { FoodCardData } from './FoodCard';
 import { formatCurrency, formatDistance } from '@/utils/formatters';
 import { getValidImageUrl, getGoogleMapsUrl } from '@/utils/helpers';
 
+import { LABELS } from '@/constants/labels';
 interface ExploreFoodCardProps {
   food: FoodCardData;
   index: number;
@@ -104,19 +105,19 @@ export function ExploreFoodCard({
           {isVegetarian && (
             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-emerald-500/90 text-white backdrop-blur-md shadow-sm">
               <Leaf size={11} className="shrink-0" />
-              <span>Ăn chay</span>
+              <span>{LABELS.UI.EXPLORE_FOOD_CARD.VEGETARIAN}</span>
             </span>
           )}
           {isSpicy && (
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-rose-500/90 text-white backdrop-blur-md shadow-sm">
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-rose-600 text-white backdrop-blur-md shadow-sm">
               <Flame size={11} className="shrink-0" />
-              <span>Vị cay</span>
+              <span>{LABELS.UI.EXPLORE_FOOD_CARD.SPICY}</span>
             </span>
           )}
           {!isVegetarian && !isSpicy && isRecommended && (
             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-amber-500/90 text-white backdrop-blur-md shadow-sm">
               <Sparkles size={11} className="shrink-0" />
-              <span>Đề xuất</span>
+              <span>{LABELS.UI.EXPLORE_FOOD_CARD.RECOMMENDED}</span>
             </span>
           )}
         </div>
@@ -134,7 +135,7 @@ export function ExploreFoodCard({
             }
           }}
           className="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border border-white/40 dark:border-slate-700/40 flex items-center justify-center text-gray-500 dark:text-slate-300 hover:text-red-500 hover:scale-110 active:scale-95 transition-all shadow-sm z-10"
-          aria-label="Yêu thích"
+          aria-label={LABELS.UI.EXPLORE_FOOD_CARD.FAVORITE}
         >
           <Heart
             size={15}
@@ -144,7 +145,7 @@ export function ExploreFoodCard({
 
         {/* Tag Giá nổi bật gắn trực tiếp đáy ảnh */}
         <div className="absolute bottom-3 left-3 z-10">
-          <span className="px-2.5 py-1 rounded-xl text-xs font-black bg-white/95 dark:bg-slate-900/95 text-primary backdrop-blur-md shadow-md border border-white/50 dark:border-slate-700/50">
+          <span className="px-2.5 py-1 rounded-xl text-xs font-black bg-white/95 dark:bg-slate-900/95 text-primary-ink backdrop-blur-md shadow-md border border-white/50 dark:border-slate-700/50">
             {formatCurrency(food.price)}
           </span>
         </div>
@@ -162,25 +163,25 @@ export function ExploreFoodCard({
       {/* Nội dung thông tin món ăn */}
       <div className="p-4 flex flex-col justify-between flex-1 space-y-2">
         <div>
-          <h3 className="text-sm font-bold text-gray-900 dark:text-white line-clamp-1 group-hover:text-primary transition-colors tracking-tight">
+          <h3 className="text-sm font-bold text-gray-900 dark:text-white line-clamp-1 group-hover:text-primary-ink transition-colors tracking-tight">
             {food.name}
           </h3>
 
           {/* Quán ăn / Nhà hàng */}
           <div className="flex items-center gap-1.5 text-xs text-gray-500 dark:text-slate-400 mt-1 line-clamp-1 font-medium">
-            <Store size={13} className="shrink-0 text-gray-400 dark:text-slate-500" />
-            <span className="truncate">{food.restaurant?.name || food.restaurantName || 'Quán ăn ngon'}</span>
+            <Store size={13} className="shrink-0 text-gray-400 dark:text-slate-400" />
+            <span className="truncate">{food.restaurant?.name || food.restaurantName || LABELS.UI.EXPLORE_FOOD_CARD.DEFAULT_RESTAURANT}</span>
           </div>
         </div>
 
         {/* Tags & Vị trí */}
-        <div className="pt-2 border-t border-gray-100 dark:border-slate-800/80 flex items-center justify-between text-[11px] text-gray-400 dark:text-slate-500">
+        <div className="pt-2 border-t border-gray-100 dark:border-slate-800/80 flex items-center justify-between text-[11px] text-gray-400 dark:text-slate-400">
           {Array.isArray(food.tags) && food.tags.length > 0 ? (
             <span className="truncate max-w-[130px] font-medium">
               #{food.tags[0]}
             </span>
           ) : (
-            <span className="font-medium text-emerald-600 dark:text-emerald-400">Đang phục vụ</span>
+            <span className="font-medium text-emerald-700 dark:text-emerald-400">{LABELS.UI.EXPLORE_FOOD_CARD.OPEN_NOW}</span>
           )}
 
           {mapLink ? (
@@ -189,11 +190,11 @@ export function ExploreFoodCard({
               target="_blank"
               rel="noopener noreferrer"
               onClick={(e) => e.stopPropagation()}
-              className="hover:text-primary transition-colors flex items-center gap-1 font-semibold text-gray-500 dark:text-slate-400"
-              title="Xem vị trí trên bản đồ"
+              className="hover:text-primary-ink transition-colors flex items-center gap-1 font-semibold text-gray-500 dark:text-slate-400"
+              title={LABELS.UI.EXPLORE_FOOD_CARD.VIEW_MAP}
             >
-              <MapPin size={12} className="text-primary" />
-              <span>Chỉ đường</span>
+              <MapPin size={12} className="text-primary-ink" />
+              <span>{LABELS.UI.EXPLORE_FOOD_CARD.DIRECTIONS}</span>
             </a>
           ) : (
             <span className="text-[10px] text-gray-400">Hà Nội</span>

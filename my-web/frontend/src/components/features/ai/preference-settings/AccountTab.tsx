@@ -30,7 +30,7 @@ export function AccountTab({ user }: AccountTabProps) {
             <span className="col-span-2 text-slate-800 dark:text-slate-200">{user?.email || LABELS.COMMON.UNKNOWN}</span>
             
             <span className="text-slate-400">{LABELS.AI_CHAT.PREFERENCES.ACCOUNT_ROLE}:</span>
-            <span className="col-span-2 uppercase text-orange-500 font-extrabold text-[10px] tracking-wider mt-0.5">{user?.role || LABELS.COMMON.UNKNOWN}</span>
+            <span className="col-span-2 uppercase text-orange-700 dark:text-orange-400 font-extrabold text-[10px] tracking-wider mt-0.5">{user?.role || LABELS.COMMON.UNKNOWN}</span>
 
             <span className="text-slate-400">{LABELS.AI_CHAT.PREFERENCES.ACCOUNT_PLAN}:</span>
             <span className="col-span-2">
@@ -43,9 +43,9 @@ export function AccountTab({ user }: AccountTabProps) {
           <div className="pt-3 border-t border-slate-200/50 dark:border-slate-800">
             <Link
               href="/?tab=settings"
-              className="inline-flex items-center gap-2 text-xs font-bold text-primary hover:underline"
+              className="inline-flex items-center gap-2 text-xs font-bold text-primary-ink hover:underline"
             >
-              <span>⚙️ Quản lý Ký ức & Sở thích AI trong Cài đặt</span>
+              <span>{LABELS.UI.AI_ACCOUNT_TAB.MANAGE_MEMORY}</span>
               <span>→</span>
             </Link>
           </div>

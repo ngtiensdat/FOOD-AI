@@ -48,7 +48,7 @@ export const ViewsAnalyticsTab = React.memo(() => {
 
   if (error) {
     return (
-      <div className="card-premium p-12 text-center border-rose-500/20 text-rose-500">
+      <div className="card-premium p-12 text-center border-rose-500/20 text-rose-600 dark:text-rose-400">
         <p className="font-bold text-body">{error}</p>
       </div>
     );
@@ -59,7 +59,7 @@ export const ViewsAnalyticsTab = React.memo(() => {
       {/* Header */}
       <header>
         <h2 className="text-2xl font-bold text-gray-800 dark:text-slate-100 flex items-center gap-2">
-          <Eye className="text-primary" size={24} />
+          <Eye className="text-primary-ink" size={24} />
           {LABELS.RESTAURANT.KPI_VIEWS}
         </h2>
         <p className="text-sm text-gray-500 mt-1">
@@ -129,7 +129,7 @@ export const ViewsAnalyticsTab = React.memo(() => {
       {/* Views List */}
       <div className="card-container p-6 bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-800 rounded-3xl shadow-sm space-y-6">
         <h3 className="text-body font-black text-gray-800 dark:text-white flex items-center gap-2">
-          <BarChart3 className="text-primary" size={20} />
+          <BarChart3 className="text-primary-ink" size={20} />
           <span>{LABELS.ANALYTICS.VIEWS_DETAIL_CHART}</span>
         </h3>
 
@@ -145,7 +145,7 @@ export const ViewsAnalyticsTab = React.memo(() => {
                     {food.views}
                   </span>
                 </div>
-                <div className="w-full h-3 bg-gray-100 dark:bg-slate-850 rounded-full overflow-hidden">
+                <div className="w-full h-3 bg-gray-100 dark:bg-slate-800 rounded-full overflow-hidden">
                   <div
                     className="h-full bg-gradient-to-r from-blue-500 to-indigo-500 rounded-full transition-all duration-500"
                     style={{ width: `${percentage}%` }}

@@ -33,7 +33,7 @@ export const UserProfileDetail = ({ profile, onUpdatePreferences }: UserProfileD
             variant="outline"
             className="w-10 h-10 p-0 rounded-xl"
             aria-label={LABELS.COMMON.OTHER}
-            title="Cài đặt tài khoản"
+            title={LABELS.UI.USER_PROFILE_DETAIL.ACCOUNT_SETTINGS}
             onClick={() => router.push('/settings')}
           >
             <Settings size={20} />

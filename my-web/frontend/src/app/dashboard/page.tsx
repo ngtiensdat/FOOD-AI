@@ -103,7 +103,7 @@ export default function CustomerDashboard() {
           {user.role === 'STAFF' ? (
             <SidebarItem
               icon={Shield}
-              label="Quản lý công việc"
+              label={LABELS.UI.DASHBOARD_PAGE.JOB_MANAGER}
               active={activeTab === 'staff-jobs'}
               onClick={() => setActiveTab('staff-jobs')}
             />
@@ -165,7 +165,7 @@ export default function CustomerDashboard() {
                   </div>
 
                   {recentViews.length === 0 ? (
-                    <div className="card-container p-8 text-center text-gray-400 dark:text-slate-500">
+                    <div className="card-container p-8 text-center text-gray-400 dark:text-slate-400">
                       {LABELS.CUSTOMER.NO_HISTORY}
                     </div>
                   ) : (
@@ -202,7 +202,7 @@ export default function CustomerDashboard() {
 
             {activeTab === 'favorites' && (
               <div className="card-container p-12 text-center py-20 max-w-4xl bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-800 rounded-3xl shadow-sm">
-                <Heart size={64} className="mx-auto text-primary/45 mb-6 animate-pulse" />
+                <Heart size={64} className="mx-auto text-primary-ink/45 mb-6 animate-pulse" />
                 <h3 className="text-2xl font-bold text-gray-800 dark:text-white mb-3">{LABELS.COMMON.DEVELOPING}</h3>
                 <p className="text-gray-500 dark:text-slate-400 text-body max-w-md mx-auto">
                   {LABELS.COMMON.DEVELOPING_DESC}

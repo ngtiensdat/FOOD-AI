@@ -105,7 +105,7 @@ export const Pagination = ({
               variant="outline"
               size="sm"
               onClick={() => setIsJumping(true)}
-              className="px-2 py-1.5 h-8 min-w-8 text-gray-500 hover:text-primary"
+              className="px-2 py-1.5 h-8 min-w-8 text-gray-500 hover:text-primary-ink"
               title={LABELS.COMMON.PAGINATION?.JUMP_TO_PAGE || "Nhảy nhanh đến trang"}
               aria-label={LABELS.COMMON.PAGINATION?.JUMP_TO_PAGE || "Nhảy nhanh đến trang"}
             >

@@ -7,7 +7,7 @@ import * as XLSX from 'xlsx';
 import { inventoryService } from '@/services/inventory.service';
 import { toast } from '@/store/useToastStore';
 import { LABELS } from '@/constants/labels';
-import { EXCEL_INGREDIENT_SAMPLE_DATA } from '@/constants/excel.constant';
+import { getExcelIngredientSampleData } from '@/constants/excel.constant';
 import { Restaurant } from '@/types/restaurant';
 
 interface UploadIngredientExcelModalProps {
@@ -42,7 +42,7 @@ export const UploadIngredientExcelModal = ({ isOpen, onClose, myBranches, onSucc
   // Download template excel file
   const handleDownloadTemplate = () => {
     const wb = XLSX.utils.book_new();
-    const ws = XLSX.utils.json_to_sheet(EXCEL_INGREDIENT_SAMPLE_DATA);
+    const ws = XLSX.utils.json_to_sheet(getExcelIngredientSampleData());
     ws['!cols'] = [
       { wch: 25 }, { wch: 15 }, { wch: 15 }, { wch: 15 }, { wch: 20 }
     ];
@@ -144,7 +144,7 @@ export const UploadIngredientExcelModal = ({ isOpen, onClose, myBranches, onSucc
       >
         <div className="flex justify-between items-center mb-6">
           <h3 className="text-h2 flex items-center gap-3">
-            <FileSpreadsheet className="text-primary" /> {LABELS.RESTAURANT.UPLOAD_INGREDIENT_EXCEL.TITLE}
+            <FileSpreadsheet className="text-primary-ink" /> {LABELS.RESTAURANT.UPLOAD_INGREDIENT_EXCEL.TITLE}
           </h3>
           <Button onClick={onClose} className="text-gray-400 hover:text-gray-600 transition-all" variant="none" size="none">
             <XCircle size={32} />
@@ -153,7 +153,7 @@ export const UploadIngredientExcelModal = ({ isOpen, onClose, myBranches, onSucc
 
         <div className="space-y-5">
           {/* Guide section */}
-          <div className="bg-primary/5 dark:bg-primary/10 border border-primary/10 p-4 rounded-2xl text-primary dark:text-primary-light text-sm flex gap-4 items-start justify-between">
+          <div className="bg-primary/5 dark:bg-primary/10 border border-primary/10 p-4 rounded-2xl text-primary-ink dark:text-primary-light text-sm flex gap-4 items-start justify-between">
             <div>
               <p className="font-bold mb-2">{LABELS.RESTAURANT.UPLOAD_INGREDIENT_EXCEL.GUIDE_TITLE}</p>
               <ul className="list-disc pl-5 space-y-1 text-gray-500 dark:text-slate-400">
@@ -176,7 +176,7 @@ export const UploadIngredientExcelModal = ({ isOpen, onClose, myBranches, onSucc
           {/* Select branch */}
           <div className="space-y-1.5">
             <label className="text-sm font-bold text-gray-700 dark:text-slate-300">
-              {LABELS.RESTAURANT.UPLOAD_INGREDIENT_EXCEL.STEP_1} <span className="text-rose-500">*</span>
+              {LABELS.RESTAURANT.UPLOAD_INGREDIENT_EXCEL.STEP_1} <span className="text-rose-600 dark:text-rose-400">*</span>
             </label>
             <select
               required
@@ -194,7 +194,7 @@ export const UploadIngredientExcelModal = ({ isOpen, onClose, myBranches, onSucc
           {/* Select file */}
           <div className="space-y-1.5">
             <label className="text-sm font-bold text-gray-700 dark:text-slate-300">
-              {LABELS.RESTAURANT.UPLOAD_INGREDIENT_EXCEL.STEP_2} <span className="text-rose-500">*</span>
+              {LABELS.RESTAURANT.UPLOAD_INGREDIENT_EXCEL.STEP_2} <span className="text-rose-600 dark:text-rose-400">*</span>
             </label>
             <Input
               type="file"
@@ -210,7 +210,7 @@ export const UploadIngredientExcelModal = ({ isOpen, onClose, myBranches, onSucc
             <div className="border border-gray-100 dark:border-slate-800 rounded-2xl overflow-hidden">
               <div className="bg-gray-50 dark:bg-slate-900 px-4 py-3 border-b border-gray-100 dark:border-slate-800 flex justify-between items-center">
                 <span className="font-bold text-gray-700 dark:text-slate-300 text-sm">{LABELS.RESTAURANT.UPLOAD_INGREDIENT_EXCEL.PREVIEW_TITLE(previewData.length)}</span>
-                <CheckCircle2 size={18} className="text-emerald-500" />
+                <CheckCircle2 size={18} className="text-emerald-700 dark:text-emerald-400" />
               </div>
               <div className="max-h-56 overflow-y-auto">
                 <table className="w-full text-left border-collapse text-sm">
@@ -228,9 +228,9 @@ export const UploadIngredientExcelModal = ({ isOpen, onClose, myBranches, onSucc
                       <tr key={idx} className="border-b border-gray-50 dark:border-slate-800 hover:bg-gray-50 dark:hover:bg-slate-900/50 transition-colors">
                         <td className="p-3 font-semibold text-gray-800 dark:text-slate-200">{row.name}</td>
                         <td className="p-3 text-gray-500 font-semibold">{row.sku || '-'}</td>
-                        <td className="p-3 text-primary font-bold">{row.quantity}</td>
-                        <td className="p-3 text-gray-800 dark:text-slate-250 font-bold">{row.unit}</td>
-                        <td className="p-3 text-amber-600 dark:text-amber-450 font-semibold">{row.minStock}</td>
+                        <td className="p-3 text-primary-ink font-bold">{row.quantity}</td>
+                        <td className="p-3 text-gray-800 dark:text-slate-200 font-bold">{row.unit}</td>
+                        <td className="p-3 text-amber-700 dark:text-amber-400 font-semibold">{row.minStock}</td>
                       </tr>
                     ))}
                   </tbody>

@@ -12,6 +12,7 @@ import { SalesReportManager } from './SalesReportManager';
 import { OrderHistoryManager } from './OrderHistoryManager';
 import { StaffShiftManager } from './StaffShiftManager';
 
+import { LABELS } from '@/constants/labels';
 export type HistoryTab = 'sales' | 'orders' | 'shifts';
 
 interface HistoryManagerProps {
@@ -38,18 +39,18 @@ export function HistoryManager({ restaurant, myBranches, selectedSubTab = 'sales
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-100 dark:border-slate-800 pb-5">
         <div>
           <h2 className="text-2xl font-bold text-gray-800 dark:text-slate-100 flex items-center gap-2">
-            <History className="text-primary" size={24} />
-            Báo cáo & Lịch sử POS
+            <History className="text-primary-ink" size={24} />
+            {LABELS.UI.HISTORY_MANAGER.TITLE}
           </h2>
           <p className="text-sm text-gray-500 dark:text-slate-400 mt-1">
-            Xem báo cáo doanh số chi tiết, nhật ký đơn hàng và lịch sử ca trực của nhân viên POS.
+            {LABELS.UI.HISTORY_MANAGER.SUBTITLE}
           </p>
         </div>
 
         {/* Branch Selector */}
         {myBranches.length > 1 && (
-          <div className="flex items-center gap-2 bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-850 px-3.5 py-2 rounded-2xl shadow-sm shrink-0">
-            <span className="text-xs font-black text-gray-400">Chi nhánh:</span>
+          <div className="flex items-center gap-2 bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 px-3.5 py-2 rounded-2xl shadow-sm shrink-0">
+            <span className="text-xs font-black text-gray-400">{LABELS.UI.HISTORY_MANAGER.BRANCH}</span>
             <select
               value={selectedBranchId}
               onChange={(e) => setSelectedBranchId(Number(e.target.value))}
@@ -64,11 +65,11 @@ export function HistoryManager({ restaurant, myBranches, selectedSubTab = 'sales
       </div>
 
       {/* Tabs */}
-      <div className="flex items-center gap-2 bg-gray-100/50 dark:bg-slate-950/40 p-1.5 rounded-2xl w-max border border-gray-150 dark:border-slate-850 font-bold text-xs">
+      <div className="flex items-center gap-2 bg-gray-100/50 dark:bg-slate-950/40 p-1.5 rounded-2xl w-max border border-gray-200 dark:border-slate-800 font-bold text-xs">
         {[
-          { id: 'sales', label: 'Báo cáo Doanh số', icon: BarChart3 },
-          { id: 'orders', label: 'Lịch sử Đơn hàng', icon: Receipt },
-          { id: 'shifts', label: 'Ca trực nhân viên', icon: Users2 }
+          { id: 'sales', label: LABELS.UI.HISTORY_MANAGER.TAB_SALES, icon: BarChart3 },
+          { id: 'orders', label: LABELS.UI.HISTORY_MANAGER.TAB_ORDERS, icon: Receipt },
+          { id: 'shifts', label: LABELS.UI.HISTORY_MANAGER.TAB_SHIFTS, icon: Users2 }
         ].map((tab) => {
           const isActive = activeTab === tab.id;
           return (
@@ -77,8 +78,8 @@ export function HistoryManager({ restaurant, myBranches, selectedSubTab = 'sales
               onClick={() => handleTabChange(tab.id as HistoryTab)}
               className={`flex items-center gap-1.5 px-4 py-2.5 rounded-xl transition-all cursor-pointer ${
                 isActive 
-                  ? 'bg-white dark:bg-slate-900 text-primary shadow-sm' 
-                  : 'text-gray-500 hover:text-gray-750 dark:hover:text-slate-350'
+                  ? 'bg-white dark:bg-slate-900 text-primary-ink shadow-sm' 
+                  : 'text-gray-500 hover:text-gray-700 dark:hover:text-slate-300'
               }`}
             >
               <tab.icon size={15} />

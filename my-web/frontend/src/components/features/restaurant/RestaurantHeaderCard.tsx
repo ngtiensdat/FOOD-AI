@@ -85,7 +85,7 @@ export const RestaurantHeaderCard = ({
   return (
     <>
       {isOwner && (
-        <div className="bg-primary/10 border-b border-primary/20 text-primary py-3.5 px-6 text-center text-small font-bold flex items-center justify-center gap-2 mt-20 relative z-10 transition-colors">
+        <div className="bg-primary/10 border-b border-primary/20 text-primary-ink py-3.5 px-6 text-center text-small font-bold flex items-center justify-center gap-2 mt-20 relative z-10 transition-colors">
           <span>{LABELS.RESTAURANT.PUBLIC_PROFILE.VIEWING_AS_GUEST}</span>
           <Button 
             onClick={() => window.location.href = '/restaurant-admin'}
@@ -112,8 +112,8 @@ export const RestaurantHeaderCard = ({
             size="none"
             onClick={onBack}
             className="w-11 h-11 rounded-2xl bg-black/30 hover:bg-black/50 border border-white/20 text-white backdrop-blur-md flex items-center justify-center transition-all duration-300 cursor-pointer group shadow-md"
-            aria-label="Quay lại"
-            title="Quay lại"
+            aria-label={LABELS.UI.RESTAURANT_HEADER.BACK}
+            title={LABELS.UI.RESTAURANT_HEADER.BACK}
           >
             <ArrowLeft size={22} className="transition-transform group-hover:-translate-x-0.5" />
           </Button>
@@ -132,7 +132,7 @@ export const RestaurantHeaderCard = ({
                     name={restaurantData.name} 
                     size={112} 
                     className="w-full h-full rounded-2xl"
-                    fallbackClassName="text-primary text-h1 font-extrabold !bg-primary/10"
+                    fallbackClassName="text-primary-ink text-h1 font-extrabold !bg-primary/10"
                   />
                 </div>
               </div>
@@ -143,7 +143,7 @@ export const RestaurantHeaderCard = ({
                     name={restaurantData.name} 
                     size={80} 
                     className="w-full h-full rounded-2xl"
-                    fallbackClassName="text-primary text-h2 font-extrabold !bg-primary/10"
+                    fallbackClassName="text-primary-ink text-h2 font-extrabold !bg-primary/10"
                   />
                 </div>
               </div>
@@ -151,7 +151,7 @@ export const RestaurantHeaderCard = ({
                 <div className="flex items-center gap-2 mb-1.5 flex-wrap">
                   <h1 className="text-h1 font-black text-gray-900 mb-0">{restaurantData.name}</h1>
                   {badgeTitle && (
-                    <span className="px-2 py-0.5 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 text-xs font-bold uppercase tracking-wider shrink-0">
+                    <span className="px-2 py-0.5 rounded bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20 text-xs font-bold uppercase tracking-wider shrink-0">
                       {badgeTitle}
                     </span>
                   )}
@@ -168,14 +168,14 @@ export const RestaurantHeaderCard = ({
                     href={mapUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-2 text-gray-500 hover:text-primary hover:underline text-small font-semibold transition-colors"
+                    className="flex items-center gap-2 text-gray-500 hover:text-primary-ink hover:underline text-small font-semibold transition-colors"
                   >
-                    <MapPin size={16} className="text-primary shrink-0" />
+                    <MapPin size={16} className="text-primary-ink shrink-0" />
                     <span>{restaurantData.address}</span>
                   </a>
                 ) : (
                   <div className="flex items-center gap-2 text-gray-500 text-small font-semibold">
-                    <MapPin size={16} className="text-primary shrink-0" />
+                    <MapPin size={16} className="text-primary-ink shrink-0" />
                     <span>{restaurantData.address}</span>
                   </div>
                 )}
@@ -186,7 +186,7 @@ export const RestaurantHeaderCard = ({
                       .map((cuisine: string, idx: number) => (
                         <span
                           key={`${cuisine}-${idx}`}
-                          className="bg-orange-50/80 dark:bg-orange-950/15 text-primary border border-orange-100/50 dark:border-orange-900/30 px-2.5 py-0.5 rounded-md text-xs font-bold capitalize"
+                          className="bg-orange-50/80 dark:bg-orange-950/15 text-primary-ink border border-orange-100/50 dark:border-orange-900/30 px-2.5 py-0.5 rounded-md text-xs font-bold capitalize"
                         >
                           {cuisine}
                         </span>
@@ -230,7 +230,7 @@ export const RestaurantHeaderCard = ({
               {isOwner ? (
                 <Button
                   variant="outline"
-                  className="rounded-2xl px-6 py-3.5 font-bold flex items-center gap-2 border-primary text-primary hover:bg-primary/5 transition-all shadow-sm w-full md:w-auto text-center justify-center"
+                  className="rounded-2xl px-6 py-3.5 font-bold flex items-center gap-2 border-primary text-primary-ink hover:bg-primary/5 transition-all shadow-sm w-full md:w-auto text-center justify-center"
                   onClick={() => window.location.href = '/restaurant-admin'}
                 >
                   <Settings size={18} />

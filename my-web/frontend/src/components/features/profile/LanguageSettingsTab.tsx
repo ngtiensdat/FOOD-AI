@@ -26,7 +26,7 @@ export const LanguageSettingsTab = () => {
     <div className="space-y-6 max-w-2xl">
       <div className="card-container p-6 space-y-4">
         <h3 className="font-bold text-lg text-gray-800 flex items-center gap-2">
-          <Globe className="text-primary" size={20} /> {LABELS.SETTINGS.TABS.LANGUAGE}
+          <Globe className="text-primary-ink" size={20} /> {LABELS.SETTINGS.TABS.LANGUAGE}
         </h3>
         <div className="flex items-center justify-between bg-white dark:bg-gray-100 mixed:bg-gray-100 p-4 rounded-xl border border-gray-100 dark:border-gray-200 mixed:border-gray-200">
           <div className="pr-4">

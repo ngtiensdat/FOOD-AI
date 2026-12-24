@@ -4,6 +4,7 @@ import { Input } from './Input';
 import { Button } from './Button';
 import { SafeImage } from './SafeImage';
 
+import { LABELS } from '@/constants/labels';
 export interface LinkableFood {
   id: number;
   name: string;
@@ -23,7 +24,7 @@ export const FoodSelectAutocomplete: React.FC<FoodSelectAutocompleteProps> = ({
   selectedFoodId,
   onSelectFood,
   disabled,
-  placeholder = "-- Tìm kiếm món ăn --",
+  placeholder = LABELS.UI.FOOD_SELECT.PLACEHOLDER,
 }) => {
   const [search, setSearch] = useState('');
   const [isOpen, setIsOpen] = useState(false);
@@ -89,7 +90,7 @@ export const FoodSelectAutocomplete: React.FC<FoodSelectAutocompleteProps> = ({
               setIsOpen(false);
             }}
           >
-            -- Không liên kết --
+            {LABELS.UI.FOOD_SELECT.NOT_LINKED}
           </Button>
           
           {filteredFoods.map((f, index) => (
@@ -119,7 +120,7 @@ export const FoodSelectAutocomplete: React.FC<FoodSelectAutocompleteProps> = ({
           ))}
           
           {filteredFoods.length === 0 && search && (
-            <div className="px-4 py-3 text-sm text-gray-400 italic text-center">Không tìm thấy món ăn nào</div>
+            <div className="px-4 py-3 text-sm text-gray-400 italic text-center">{LABELS.UI.FOOD_SELECT.NO_RESULTS}</div>
           )}
         </div>
       )}

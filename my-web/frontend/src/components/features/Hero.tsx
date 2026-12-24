@@ -191,7 +191,7 @@ export const Hero = ({
                 variant="none"
                 size="none"
                 onClick={() => askSample(question)}
-                className="px-4 py-2 rounded-full text-small font-medium cursor-pointer border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:border-primary hover:text-primary transition-colors"
+                className="px-4 py-2 rounded-full text-small font-medium cursor-pointer border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:border-primary hover:text-primary-ink transition-colors"
               >
                 {question}
               </Button>
@@ -207,7 +207,7 @@ export const Hero = ({
           className="flex gap-3 max-w-md"
         >
           <div className="flex items-center gap-2 bg-white/85 dark:bg-slate-800/85 backdrop-blur-md border border-gray-200/50 dark:border-slate-700/50 rounded-full px-4 py-2.5 text-slate-700 dark:text-slate-200 shadow-sm w-1/2">
-            <MapPin size={16} className="text-primary shrink-0 animate-bounce" />
+            <MapPin size={16} className="text-primary-ink shrink-0 animate-bounce" />
             <select
               suppressHydrationWarning
               value={selectedCity}
@@ -223,7 +223,7 @@ export const Hero = ({
           </div>
 
           <div className="flex items-center gap-2 bg-white/85 dark:bg-slate-800/85 backdrop-blur-md border border-gray-200/50 dark:border-slate-700/50 rounded-full px-4 py-2.5 text-slate-700 dark:text-slate-200 shadow-sm w-1/2">
-            <MapPin size={16} className="text-primary shrink-0 animate-bounce" />
+            <MapPin size={16} className="text-primary-ink shrink-0 animate-bounce" />
             <select
               suppressHydrationWarning
               value={selectedDistrict}

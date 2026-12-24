@@ -78,7 +78,8 @@ export const HeroShowcase = ({ foods, restaurants, onViewFood, onOpenChat }: Her
             className="relative h-full w-full shrink-0 text-left cursor-pointer"
           >
             <SafeImage
-              src={slide.image}
+              // Ảnh priority được Next đưa vào header Link; header chỉ nhận ký tự ASCII nên phải mã hóa đường dẫn có dấu
+              src={/[^\x00-\x7F]/.test(slide.image) ? encodeURI(slide.image) : slide.image}
               alt={slide.title}
               fill
               priority={i === 0}

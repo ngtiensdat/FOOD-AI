@@ -74,15 +74,15 @@ export default function LoginPage() {
               className="absolute -top-3 -right-4 bg-white rounded-2xl px-3 py-1.5 shadow-xl flex items-center gap-1.5"
             >
               <Star className="w-3.5 h-3.5 text-amber-400 fill-amber-400" />
-              <span className="text-xs font-black text-gray-800">{LABELS.AUTH.LOGIN_PANEL_RATING}</span>
+              <span className="text-xs font-black text-slate-800">{LABELS.AUTH.LOGIN_PANEL_RATING}</span>
             </motion.div>
             <motion.div
               animate={{ y: [6, -6, 6] }}
               transition={{ duration: 3.5, repeat: Infinity, ease: 'easeInOut', delay: 0.5 }}
               className="absolute -bottom-2 -left-6 bg-white/90 backdrop-blur-sm rounded-xl px-3 py-1.5 shadow-xl flex items-center gap-1.5"
             >
-              <Sparkles className="w-3.5 h-3.5 text-orange-500" />
-              <span className="text-xs font-bold text-gray-700">{LABELS.AUTH.LOGIN_PANEL_AI_BADGE}</span>
+              <Sparkles className="w-3.5 h-3.5 text-orange-700 dark:text-orange-400" />
+              <span className="text-xs font-bold text-slate-700">{LABELS.AUTH.LOGIN_PANEL_AI_BADGE}</span>
             </motion.div>
           </div>
 
@@ -198,14 +198,14 @@ export default function LoginPage() {
                   onClick={() => setShowPassword(!showPassword)}
                   variant="none"
                   size="none"
-                  className="absolute right-4 top-[42px] text-gray-400 hover:text-primary transition-colors"
+                  className="absolute right-4 top-[42px] text-gray-400 hover:text-primary-ink transition-colors"
                 >
                   {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                 </Button>
               </div>
 
               <div className="text-right -mt-1">
-                <Link href="/forgot-password" className="text-xs font-bold text-primary hover:underline">{LABELS.AUTH.FORGOT_PASSWORD}</Link>
+                <Link href="/forgot-password" className="text-xs font-bold text-primary-ink hover:underline">{LABELS.AUTH.FORGOT_PASSWORD}</Link>
               </div>
 
               <Button
@@ -222,7 +222,7 @@ export default function LoginPage() {
           {/* Footer links */}
           <div className="mt-5 text-center text-gray-500 text-sm">
             {LABELS.AUTH.NO_ACCOUNT}{' '}
-            <Link href="/register" className="text-primary font-bold hover:underline">{LABELS.AUTH.REGISTER_NOW}</Link>
+            <Link href="/register" className="text-primary-ink font-bold hover:underline">{LABELS.AUTH.REGISTER_NOW}</Link>
           </div>
           <div className="mt-4 text-center">
             <Link href="/" className="text-xs text-gray-400 hover:text-gray-600 font-medium transition-colors">

@@ -19,13 +19,13 @@ export const Alert = ({ type, children, className = '' }: AlertProps) => {
   const configs = {
     error: {
       bg: 'bg-red-50',
-      text: 'text-red-500',
+      text: 'text-red-600 dark:text-rose-400',
       border: 'border-red-100',
       icon: <AlertCircle size={20} />
     },
     success: {
       bg: 'bg-green-50',
-      text: 'text-green-600',
+      text: 'text-green-700 dark:text-emerald-400',
       border: 'border-green-100',
       icon: <CheckCircle2 size={20} />
     },

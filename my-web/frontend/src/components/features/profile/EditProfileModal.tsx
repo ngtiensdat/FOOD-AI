@@ -106,23 +106,23 @@ export const EditProfileModal = ({
                 {LABELS.SETTINGS.PROFILE.EDIT_MODAL.MERCHANT_SYNC}
               </h4>
               <div className="flex flex-col sm:flex-row gap-4">
-                <label className="flex items-center gap-2.5 cursor-pointer text-small font-semibold text-gray-700 dark:text-slate-300 hover:text-primary transition-colors">
+                <label className="flex items-center gap-2.5 cursor-pointer text-small font-semibold text-gray-700 dark:text-slate-300 hover:text-primary-ink transition-colors">
                   <Input
                     type="checkbox"
                     checked={editData.syncWithRestaurantLogo || false}
                     onChange={(e) => setEditData({ ...editData, syncWithRestaurantLogo: (e.target as HTMLInputElement).checked })}
                     variant="none"
-                    className="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary cursor-pointer"
+                    className="w-4 h-4 rounded border-gray-300 text-primary-ink focus:ring-primary cursor-pointer"
                   />
                   <span>{LABELS.SETTINGS.PROFILE.EDIT_MODAL.SYNC_AVATAR}</span>
                 </label>
-                <label className="flex items-center gap-2.5 cursor-pointer text-small font-semibold text-gray-700 dark:text-slate-300 hover:text-primary transition-colors">
+                <label className="flex items-center gap-2.5 cursor-pointer text-small font-semibold text-gray-700 dark:text-slate-300 hover:text-primary-ink transition-colors">
                   <Input
                     type="checkbox"
                     checked={editData.syncWithRestaurantCover || false}
                     onChange={(e) => setEditData({ ...editData, syncWithRestaurantCover: (e.target as HTMLInputElement).checked })}
                     variant="none"
-                    className="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary cursor-pointer"
+                    className="w-4 h-4 rounded border-gray-300 text-primary-ink focus:ring-primary cursor-pointer"
                   />
                   <span>{LABELS.SETTINGS.PROFILE.EDIT_MODAL.SYNC_COVER}</span>
                 </label>

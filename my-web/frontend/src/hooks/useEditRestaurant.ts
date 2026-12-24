@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { LOCATION_DATA, DEFAULT_CITY } from '@/constants/location.constant';
 import { Restaurant, UpdateRestaurantInput } from '@/types/restaurant';
 import { LABELS } from '@/constants/labels';
-import { restaurantSchema } from '@/schemas/restaurant.schema';
+import { getRestaurantSchema } from '@/schemas/restaurant.schema';
 
 /* eslint-disable react-hooks/set-state-in-effect */
 
@@ -72,7 +72,7 @@ export const useEditRestaurant = ({
     setLoading(true);
     setError('');
 
-    const validation = restaurantSchema.safeParse({
+    const validation = getRestaurantSchema().safeParse({
       name,
       address,
       city,

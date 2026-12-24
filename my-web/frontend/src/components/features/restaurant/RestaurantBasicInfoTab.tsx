@@ -24,10 +24,10 @@ export const RestaurantBasicInfoTab: React.FC<RestaurantBasicInfoTabProps> = ({
     <div className="space-y-3.5">
       <div className="space-y-1.5">
         <label className="text-xs font-bold text-gray-700 dark:text-slate-300 ml-0.5">
-          {LABELS.RESTAURANT.EDIT_MODAL.NAME_LABEL} <span className="text-rose-500">*</span>
+          {LABELS.RESTAURANT.EDIT_MODAL.NAME_LABEL} <span className="text-rose-600 dark:text-rose-400">*</span>
         </label>
         <div className="relative flex items-center">
-          <Store size={16} className="absolute left-3.5 text-primary" />
+          <Store size={16} className="absolute left-3.5 text-primary-ink" />
           <Input
             variant="none"
             required
@@ -44,7 +44,7 @@ export const RestaurantBasicInfoTab: React.FC<RestaurantBasicInfoTabProps> = ({
           {LABELS.RESTAURANT.EDIT_MODAL.BIO_LABEL}
         </label>
         <div className="relative flex items-center">
-          <User size={16} className="absolute left-3.5 text-primary" />
+          <User size={16} className="absolute left-3.5 text-primary-ink" />
           <Input
             variant="none"
             placeholder={LABELS.RESTAURANT.EDIT_MODAL.BIO_INPUT_PLACEHOLDER}

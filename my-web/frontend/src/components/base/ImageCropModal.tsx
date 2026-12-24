@@ -80,7 +80,7 @@ function loadImage(src: string): Promise<HTMLImageElement> {
 export const ImageCropModal: React.FC<ImageCropModalProps> = ({
   imageSrc,
   aspect,
-  cropLabel = 'Ảnh',
+  cropLabel = LABELS.UI.IMAGE_CROP.DEFAULT_LABEL,
   onConfirm,
   onCancel,
 }) => {

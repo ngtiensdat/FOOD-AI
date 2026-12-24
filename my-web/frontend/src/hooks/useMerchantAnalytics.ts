@@ -57,36 +57,36 @@ export const useMerchantAnalytics = () => {
       start.setDate(end.getDate() - 7);
       label = LABELS.ANALYTICS.DATE_RANGE_LABEL(
         LABELS.ANALYTICS.PRESET_7_DAYS,
-        `${start.getDate()} Tháng ${start.getMonth() + 1}`,
-        `${end.getDate()} Tháng ${end.getMonth() + 1}`,
+        LABELS.UI.USE_MERCHANT_ANALYTICS.DAY_MONTH(start.getDate(), start.getMonth() + 1),
+        LABELS.UI.USE_MERCHANT_ANALYTICS.DAY_MONTH(end.getDate(), end.getMonth() + 1),
       );
     } else if (preset === '14d') {
       start.setDate(end.getDate() - 14);
       label = LABELS.ANALYTICS.DATE_RANGE_LABEL(
         LABELS.ANALYTICS.PRESET_14_DAYS,
-        `${start.getDate()} Tháng ${start.getMonth() + 1}`,
-        `${end.getDate()} Tháng ${end.getMonth() + 1}`,
+        LABELS.UI.USE_MERCHANT_ANALYTICS.DAY_MONTH(start.getDate(), start.getMonth() + 1),
+        LABELS.UI.USE_MERCHANT_ANALYTICS.DAY_MONTH(end.getDate(), end.getMonth() + 1),
       );
     } else if (preset === '28d') {
       start.setDate(end.getDate() - 28);
       label = LABELS.ANALYTICS.DATE_RANGE_LABEL(
         LABELS.ANALYTICS.PRESET_28_DAYS,
-        `${start.getDate()} Tháng ${start.getMonth() + 1}`,
-        `${end.getDate()} Tháng ${end.getMonth() + 1}`,
+        LABELS.UI.USE_MERCHANT_ANALYTICS.DAY_MONTH(start.getDate(), start.getMonth() + 1),
+        LABELS.UI.USE_MERCHANT_ANALYTICS.DAY_MONTH(end.getDate(), end.getMonth() + 1),
       );
     } else if (preset === '90d') {
       start.setDate(end.getDate() - 90);
       label = LABELS.ANALYTICS.DATE_RANGE_LABEL(
         LABELS.ANALYTICS.PRESET_90_DAYS,
-        `${start.getDate()} Tháng ${start.getMonth() + 1}`,
-        `${end.getDate()} Tháng ${end.getMonth() + 1}`,
+        LABELS.UI.USE_MERCHANT_ANALYTICS.DAY_MONTH(start.getDate(), start.getMonth() + 1),
+        LABELS.UI.USE_MERCHANT_ANALYTICS.DAY_MONTH(end.getDate(), end.getMonth() + 1),
       );
     } else if (preset === 'this_month') {
       start = new Date(end.getFullYear(), end.getMonth(), 1);
       label = LABELS.ANALYTICS.DATE_RANGE_LABEL(
         LABELS.ANALYTICS.PRESET_THIS_MONTH,
-        `1 Tháng ${start.getMonth() + 1}`,
-        `${end.getDate()} Tháng ${end.getMonth() + 1}`,
+        LABELS.UI.USE_MERCHANT_ANALYTICS.MONTH_START(start.getMonth() + 1),
+        LABELS.UI.USE_MERCHANT_ANALYTICS.DAY_MONTH(end.getDate(), end.getMonth() + 1),
       );
     } else {
       // custom

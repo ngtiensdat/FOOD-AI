@@ -271,12 +271,12 @@ export default function RestaurantDashboard() {
 
   const tableSubItems = [
     {
-      label: 'Danh sách bàn',
+      label: LABELS.UI.RESTAURANT_ADMIN_PAGE.TABLE_LIST,
       active: activeTab === 'tables-list',
       onClick: () => setActiveTab('tables-list')
     },
     {
-      label: 'Thêm hàng loạt',
+      label: LABELS.UI.RESTAURANT_ADMIN_PAGE.BULK_ADD,
       active: activeTab === 'tables-bulk',
       onClick: () => setActiveTab('tables-bulk')
     }
@@ -284,7 +284,7 @@ export default function RestaurantDashboard() {
 
   const posSubItems = [
     {
-      label: 'Danh sách máy',
+      label: LABELS.UI.RESTAURANT_ADMIN_PAGE.TERMINAL_LIST,
       active: activeTab === 'pos-terminals' && posSubTab === 'machines',
       onClick: () => {
         setActiveTab('pos-terminals');
@@ -292,7 +292,7 @@ export default function RestaurantDashboard() {
       }
     },
     {
-      label: 'Nhật ký hoạt động',
+      label: LABELS.UI.RESTAURANT_ADMIN_PAGE.ACTIVITY_LOG,
       active: activeTab === 'pos-terminals' && posSubTab === 'logs',
       onClick: () => {
         setActiveTab('pos-terminals');
@@ -303,7 +303,7 @@ export default function RestaurantDashboard() {
 
   const historySubItems = [
     {
-      label: 'Báo cáo Doanh số',
+      label: LABELS.UI.RESTAURANT_ADMIN_PAGE.SALES_REPORT,
       active: activeTab === 'history' && historySubTab === 'sales',
       onClick: () => {
         setActiveTab('history');
@@ -311,7 +311,7 @@ export default function RestaurantDashboard() {
       }
     },
     {
-      label: 'Lịch sử Đơn hàng',
+      label: LABELS.UI.RESTAURANT_ADMIN_PAGE.ORDER_HISTORY,
       active: activeTab === 'history' && historySubTab === 'orders',
       onClick: () => {
         setActiveTab('history');
@@ -319,7 +319,7 @@ export default function RestaurantDashboard() {
       }
     },
     {
-      label: 'Ca trực nhân viên',
+      label: LABELS.UI.RESTAURANT_ADMIN_PAGE.STAFF_SHIFTS,
       active: activeTab === 'history' && historySubTab === 'shifts',
       onClick: () => {
         setActiveTab('history');
@@ -409,13 +409,13 @@ export default function RestaurantDashboard() {
           />
           <SidebarItem
             icon={Monitor}
-            label="Quản lý máy POS"
+            label={LABELS.UI.RESTAURANT_ADMIN_PAGE.POS_MANAGER}
             active={activeTab === 'pos-terminals'}
             subItems={posSubItems}
           />
           <SidebarItem
             icon={History}
-            label="Báo cáo & Lịch sử POS"
+            label={LABELS.UI.RESTAURANT_ADMIN_PAGE.POS_REPORTS}
             active={activeTab === 'history'}
             subItems={historySubItems}
           />
@@ -484,7 +484,7 @@ export default function RestaurantDashboard() {
                             </div>
                             <div className="flex-1">
                               <h4 className="font-bold text-gray-800 dark:text-slate-200 text-sm">{food.name}</h4>
-                              <p className="text-[10px] text-gray-400 font-bold">{LABELS.RESTAURANT.STATUS}: <span className="text-primary font-bold">{food.status}</span></p>
+                              <p className="text-[10px] text-gray-400 font-bold">{LABELS.RESTAURANT.STATUS}: <span className="text-primary-ink font-bold">{food.status}</span></p>
                             </div>
                             <p className="font-bold text-gray-800 dark:text-slate-200 text-sm">{formatCurrency(food.price)}</p>
                           </div>
@@ -500,7 +500,7 @@ export default function RestaurantDashboard() {
                     <div className="bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-800 rounded-3xl p-6 shadow-sm">
                       <h3 className="text-xs font-bold text-gray-500 dark:text-slate-400 uppercase tracking-wider mb-4">{LABELS.RESTAURANT.STORE_STATUS}</h3>
                       <div className="flex flex-col items-center text-center p-4 bg-gray-50/50 dark:bg-slate-950/50 border border-gray-50 dark:border-slate-900 rounded-2xl mb-6">
-                        <div className="relative w-20 h-20 rounded-full overflow-hidden border-4 border-white dark:border-slate-850 shadow-md bg-gray-100 dark:bg-slate-800 mb-3 flex items-center justify-center">
+                        <div className="relative w-20 h-20 rounded-full overflow-hidden border-4 border-white dark:border-slate-800 shadow-md bg-gray-100 dark:bg-slate-800 mb-3 flex items-center justify-center">
                           {restaurant?.profile?.logo ? (
                             <SafeImage
                               src={getValidImageUrl(restaurant.profile.logo)}
@@ -541,16 +541,16 @@ export default function RestaurantDashboard() {
                               className={`bg-white w-5 h-5 rounded-full shadow-md transform transition-transform duration-300 flex items-center justify-center ${isRestaurantActive ? 'translate-x-6' : 'translate-x-0'}`}
                             >
                               {isRestaurantActive ? (
-                                <Check className="w-3 h-3 text-emerald-500 font-bold" />
+                                <Check className="w-3 h-3 text-emerald-700 dark:text-emerald-400 font-bold" />
                               ) : (
-                                <X className="w-3 h-3 text-rose-500 font-bold" />
+                                <X className="w-3 h-3 text-rose-600 dark:text-rose-400 font-bold" />
                               )}
                             </div>
                           </Button>
                         </div>
 
                         <div>
-                          <label className="text-[10px] font-bold text-gray-400 dark:text-slate-500 uppercase tracking-wider block mb-2">{LABELS.RESTAURANT.OPERATING_HOURS}</label>
+                          <label className="text-[10px] font-bold text-gray-400 dark:text-slate-400 uppercase tracking-wider block mb-2">{LABELS.RESTAURANT.OPERATING_HOURS}</label>
                           <div className="flex gap-2">
                             <Input
                               variant="none"
@@ -573,7 +573,7 @@ export default function RestaurantDashboard() {
 
                         {restaurant?.profile?.contactPhone && (
                           <div className="pt-2">
-                            <span className="text-[10px] font-bold text-gray-400 dark:text-slate-500 uppercase tracking-wider block mb-1">{LABELS.RESTAURANT.CONTACT_PHONE}</span>
+                            <span className="text-[10px] font-bold text-gray-400 dark:text-slate-400 uppercase tracking-wider block mb-1">{LABELS.RESTAURANT.CONTACT_PHONE}</span>
                             <span className="text-xs font-bold text-gray-700 dark:text-slate-300">{restaurant.profile.contactPhone}</span>
                           </div>
                         )}
@@ -583,7 +583,7 @@ export default function RestaurantDashboard() {
                             <Link
                               href={`/restaurant/${restaurant.id}`}
                               target="_blank"
-                              className="w-full rounded-xl flex items-center justify-center gap-2 bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20 hover:border-primary/40 text-xs py-2.5 font-bold transition-all shadow-sm"
+                              className="w-full rounded-xl flex items-center justify-center gap-2 bg-primary/10 hover:bg-primary/20 text-primary-ink border border-primary/20 hover:border-primary/40 text-xs py-2.5 font-bold transition-all shadow-sm"
                             >
                               <ExternalLink size={14} />
                               <span>{LABELS.NAV.VIEW_PUBLIC_PAGE}</span>
@@ -616,7 +616,7 @@ export default function RestaurantDashboard() {
                         {myFoods && myFoods.length > 0
                           ? typeof LABELS.RESTAURANT.AI_SUGGESTION_DESC === 'function'
                             ? LABELS.RESTAURANT.AI_SUGGESTION_DESC(myFoods[0].name)
-                            : `Món "${myFoods[0].name}" của quán đang có hiệu suất hiển thị rất tốt. Bạn có muốn đẩy mạnh chiến dịch quảng bá món này qua trợ lý AI không?`
+                            : LABELS.UI.RESTAURANT_ADMIN_PAGE.PROMOTE_SUGGESTION(myFoods[0].name)
                           : LABELS.RESTAURANT.AI_SUGGESTION_EMPTY}
                       </p>
                       <Button

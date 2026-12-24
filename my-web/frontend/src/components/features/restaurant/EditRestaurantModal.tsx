@@ -112,7 +112,7 @@ export const EditRestaurantModal: React.FC<EditRestaurantModalProps> = ({
           <div className="flex items-center justify-between border-b border-gray-50 dark:border-slate-800 pb-4 mb-6">
             <div>
               <h3 className="text-h3 font-extrabold text-gray-900 dark:text-white flex items-center gap-2">
-                <Store className="text-primary" /> {LABELS.RESTAURANT.SETTINGS_TITLE}
+                <Store className="text-primary-ink" /> {LABELS.RESTAURANT.SETTINGS_TITLE}
               </h3>
               <p className="text-xs text-gray-500 dark:text-slate-400">{LABELS.RESTAURANT.EDIT_MODAL.SUBTITLE}</p>
             </div>

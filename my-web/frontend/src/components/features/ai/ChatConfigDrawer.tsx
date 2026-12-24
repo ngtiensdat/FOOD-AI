@@ -50,7 +50,7 @@ export function ChatConfigDrawer({
         {/* Thời tiết thực tế */}
         <div className="space-y-2 bg-white dark:bg-slate-900/50 p-3 rounded-2xl border border-orange-50 dark:border-slate-800">
           <span className="font-extrabold text-gray-700 dark:text-slate-300 flex items-center gap-1.5 border-b border-gray-100 dark:border-slate-800 pb-1.5">
-            <Thermometer size={14} className="text-orange-500 animate-pulse" />
+            <Thermometer size={14} className="text-orange-700 dark:text-orange-400 animate-pulse" />
             {LABELS.AI_CHAT.CONFIG.WEATHER_TITLE}
           </span>
           {isWeatherLoading ? (
@@ -81,11 +81,11 @@ export function ChatConfigDrawer({
               </div>
               <div className="flex items-center justify-between pt-0.5 border-t border-dashed border-gray-100 dark:border-slate-800">
                 <span className="text-gray-500">{LABELS.AI_CHAT.CONFIG.STATUS}:</span>
-                <span className="font-bold text-primary flex items-center gap-1">
+                <span className="font-bold text-primary-ink flex items-center gap-1">
                   {weather.isRaining ? (
                     <CloudRain size={12} className="text-blue-500 animate-bounce" />
                   ) : (
-                    <Sun size={12} className="text-amber-500 animate-spin-slow" />
+                    <Sun size={12} className="text-amber-700 dark:text-amber-400 animate-spin-slow" />
                   )}
                   {weather.description}
                 </span>
@@ -137,7 +137,7 @@ export function ChatConfigDrawer({
               onClick={refreshGps}
               variant="none"
               size="none"
-              className="flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-gray-100 dark:hover:bg-slate-800 text-primary transition-colors font-bold text-[10px]"
+              className="flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-gray-100 dark:hover:bg-slate-800 text-primary-ink transition-colors font-bold text-[10px]"
             >
               <MapPin size={12} />
               {LABELS.AI_CHAT.CONFIG.UPDATE_BTN}

@@ -48,78 +48,78 @@ interface AiMemoryData {
   }>;
 }
 
-const PERSONA_LABELS: Record<string, { label: string; icon: string; desc: string }> = {
+const getPersonaLabels = (): Record<string, { label: string; icon: string; desc: string }> => ({
   GYM: {
-    label: 'Người tập thể hình / Thể thao (GYM)',
+    label: LABELS.UI.AI_MEMORY_TAB.PERSONA_GYM,
     icon: '🏋️',
-    desc: 'Ưu tiên món giàu đạm (Protein), nạc, ít dầu mỡ, tư vấn dinh dưỡng tăng cơ.',
+    desc: LABELS.UI.AI_MEMORY_TAB.PERSONA_GYM_DESC,
   },
   PREGNANT: {
-    label: 'Phụ nữ mang thai / Dưỡng thai (PREGNANT)',
+    label: LABELS.UI.AI_MEMORY_TAB.PERSONA_PREGNANT,
     icon: '🤰',
-    desc: 'Bắt buộc ăn chín uống sôi, cấm đồ tái sống, ưu tiên món hầm bổ dưỡng.',
+    desc: LABELS.UI.AI_MEMORY_TAB.PERSONA_PREGNANT_DESC,
   },
   VEGAN: {
-    label: 'Người ăn chay trường (VEGAN)',
+    label: LABELS.UI.AI_MEMORY_TAB.PERSONA_VEGAN,
     icon: '🌱',
-    desc: 'Tuyệt đối không chứa thịt động vật/hải sản, ưu tiên rau củ, nấm, đậu hũ.',
+    desc: LABELS.UI.AI_MEMORY_TAB.PERSONA_VEGAN_DESC,
   },
   STUDENT: {
-    label: 'Học sinh / Sinh viên (STUDENT)',
+    label: LABELS.UI.AI_MEMORY_TAB.PERSONA_STUDENT,
     icon: '🎓',
-    desc: 'Ưu tiên các suất ăn no, đầy đặn và mức giá tiết kiệm sinh viên.',
+    desc: LABELS.UI.AI_MEMORY_TAB.PERSONA_STUDENT_DESC,
   },
   WEIGHT_LOSS: {
-    label: 'Giảm cân / Eat clean (WEIGHT_LOSS)',
+    label: LABELS.UI.AI_MEMORY_TAB.PERSONA_WEIGHT_LOSS,
     icon: '🥗',
-    desc: 'Hạn chế tinh bột nhanh và dầu mỡ, ưu tiên salad và đồ luộc/hấp.',
+    desc: LABELS.UI.AI_MEMORY_TAB.PERSONA_WEIGHT_LOSS_DESC,
   },
   WELLNESS: {
-    label: 'Người cần hồi phục / Thanh đạm (WELLNESS)',
+    label: LABELS.UI.AI_MEMORY_TAB.PERSONA_WELLNESS,
     icon: '🍵',
-    desc: 'Món ăn mềm, ấm, dễ tiêu hóa như cháo nóng, súp bổ dưỡng.',
+    desc: LABELS.UI.AI_MEMORY_TAB.PERSONA_WELLNESS_DESC,
   },
   OFFICE: {
-    label: 'Dân văn phòng (OFFICE)',
+    label: LABELS.UI.AI_MEMORY_TAB.PERSONA_OFFICE,
     icon: '💼',
-    desc: 'Suất cơm trưa nhanh gọn, sạch sẽ, tiện mang đi, hạn chế mùi nồng.',
+    desc: LABELS.UI.AI_MEMORY_TAB.PERSONA_OFFICE_DESC,
   },
-};
+});
 
-const ALLERGY_DETAILS: Record<string, { label: string; crossReaction: string }> = {
+const getAllergyDetails = (): Record<string, { label: string; crossReaction: string }> => ({
   peanuts: {
-    label: 'Đậu phộng (Lạc)',
-    crossReaction: 'Tránh: bơ đậu phộng, kẹo lạc, dầu phộng',
+    label: LABELS.UI.AI_MEMORY_TAB.ALLERGY_PEANUTS,
+    crossReaction: LABELS.UI.AI_MEMORY_TAB.ALLERGY_PEANUTS_X,
   },
   seafood: {
-    label: 'Hải sản (Đồ biển)',
-    crossReaction: 'Dị ứng chéo: tôm, cua, bề bề, mực, sò, cá biển',
+    label: LABELS.UI.AI_MEMORY_TAB.ALLERGY_SEAFOOD,
+    crossReaction: LABELS.UI.AI_MEMORY_TAB.ALLERGY_SEAFOOD_X,
   },
   dairy: {
-    label: 'Sữa & Bơ sữa',
-    crossReaction: 'Tránh: phô mai, bơ, sữa chua, kem tươi, sốt kem',
+    label: LABELS.UI.AI_MEMORY_TAB.ALLERGY_DAIRY,
+    crossReaction: LABELS.UI.AI_MEMORY_TAB.ALLERGY_DAIRY_X,
   },
   shellfish: {
-    label: 'Hải sản có vỏ (Giáp xác & Thân mềm)',
-    crossReaction: 'Tránh: tôm, bề bề, tôm tít, cua, ghẹ, sò, ốc, mực',
+    label: LABELS.UI.AI_MEMORY_TAB.ALLERGY_SHELLFISH,
+    crossReaction: LABELS.UI.AI_MEMORY_TAB.ALLERGY_SHELLFISH_X,
   },
   gluten: {
-    label: 'Gluten (Lúa mì & Bột mì)',
-    crossReaction: 'Tránh: bánh mì, mì sợi lúa mì, bánh nướng',
+    label: LABELS.UI.AI_MEMORY_TAB.ALLERGY_GLUTEN,
+    crossReaction: LABELS.UI.AI_MEMORY_TAB.ALLERGY_GLUTEN_X,
   },
   eggs: {
-    label: 'Trứng & Chế phẩm',
-    crossReaction: 'Tránh: trứng gà, vịt, cút, mayonnaise, trứng muối',
+    label: LABELS.UI.AI_MEMORY_TAB.ALLERGY_EGGS,
+    crossReaction: LABELS.UI.AI_MEMORY_TAB.ALLERGY_EGGS_X,
   },
   soy: {
-    label: 'Đậu nành & Chế phẩm',
-    crossReaction: 'Tránh: đậu hũ, nước tương, chao, sữa đậu nành',
+    label: LABELS.UI.AI_MEMORY_TAB.ALLERGY_SOY,
+    crossReaction: LABELS.UI.AI_MEMORY_TAB.ALLERGY_SOY_X,
   },
   wheat: {
-    label: 'Lúa mì',
-    crossReaction: 'Tránh: bánh mì, bột mì, bánh ngọt',
+    label: LABELS.UI.AI_MEMORY_TAB.ALLERGY_WHEAT,
+    crossReaction: LABELS.UI.AI_MEMORY_TAB.ALLERGY_WHEAT_X,
   },
-};
+});
 
 const normalizePreferenceList = (list: unknown): string[] => {
   if (!list) return [];
@@ -143,8 +143,8 @@ const normalizePreferenceList = (list: unknown): string[] => {
 const parseAllergyDisplay = (allergy: string): { label: string; crossReaction?: string } => {
   const lower = allergy.toLowerCase().trim();
 
-  if (ALLERGY_DETAILS[lower]) {
-    return ALLERGY_DETAILS[lower];
+  if (getAllergyDetails()[lower]) {
+    return getAllergyDetails()[lower];
   }
 
   if (
@@ -155,8 +155,8 @@ const parseAllergyDisplay = (allergy: string): { label: string; crossReaction?: 
     lower.includes('bề bề')
   ) {
     return {
-      label: 'Tôm & Động vật giáp xác',
-      crossReaction: 'Dị ứng chéo: Bề bề (tôm tít), tép, cua, ghẹ, mắm tôm',
+      label: LABELS.UI.AI_MEMORY_TAB.ALLERGY_SHRIMP,
+      crossReaction: LABELS.UI.AI_MEMORY_TAB.ALLERGY_SHRIMP_X,
     };
   }
 
@@ -166,8 +166,8 @@ const parseAllergyDisplay = (allergy: string): { label: string; crossReaction?: 
     lower.includes('đồ biển')
   ) {
     return {
-      label: 'Hải sản tổng hợp',
-      crossReaction: 'Dị ứng chéo: Tôm, cua, bề bề, mực, sò, cá biển, mắm tôm',
+      label: LABELS.UI.AI_MEMORY_TAB.ALLERGY_SEAFOOD_MIX,
+      crossReaction: LABELS.UI.AI_MEMORY_TAB.ALLERGY_SEAFOOD_MIX_X,
     };
   }
 
@@ -177,8 +177,8 @@ const parseAllergyDisplay = (allergy: string): { label: string; crossReaction?: 
     lower.includes('peanuts')
   ) {
     return {
-      label: 'Đậu phộng (Lạc)',
-      crossReaction: 'Tránh: Bơ đậu phộng, kẹo lạc, dầu phộng',
+      label: LABELS.UI.AI_MEMORY_TAB.ALLERGY_PEANUTS,
+      crossReaction: LABELS.UI.AI_MEMORY_TAB.ALLERGY_PEANUTS_X2,
     };
   }
 
@@ -188,29 +188,29 @@ const parseAllergyDisplay = (allergy: string): { label: string; crossReaction?: 
     lower.includes('milk')
   ) {
     return {
-      label: 'Sữa & Chế phẩm bơ sữa',
-      crossReaction: 'Tránh: Phô mai, bơ, sữa chua, kem béo',
+      label: LABELS.UI.AI_MEMORY_TAB.ALLERGY_DAIRY2,
+      crossReaction: LABELS.UI.AI_MEMORY_TAB.ALLERGY_DAIRY_X2,
     };
   }
 
   if (lower.includes('trứng') || lower.includes('egg')) {
     return {
-      label: 'Trứng & Chế phẩm',
-      crossReaction: 'Tránh: Trứng gà, vịt, cút, mayonnaise',
+      label: LABELS.UI.AI_MEMORY_TAB.ALLERGY_EGGS,
+      crossReaction: LABELS.UI.AI_MEMORY_TAB.ALLERGY_EGGS_X2,
     };
   }
 
   if (lower.includes('gluten') || lower.includes('bột mì') || lower.includes('lúa mì')) {
     return {
-      label: 'Gluten (Lúa mì / Bột mì)',
-      crossReaction: 'Tránh: Bánh mì, mì sợi lúa mì',
+      label: LABELS.UI.AI_MEMORY_TAB.ALLERGY_GLUTEN2,
+      crossReaction: LABELS.UI.AI_MEMORY_TAB.ALLERGY_GLUTEN_X2,
     };
   }
 
   if (lower.includes('đậu nành') || lower.includes('soy')) {
     return {
-      label: 'Đậu nành & Chế phẩm',
-      crossReaction: 'Tránh: Đậu hũ, nước tương, chao',
+      label: LABELS.UI.AI_MEMORY_TAB.ALLERGY_SOY,
+      crossReaction: LABELS.UI.AI_MEMORY_TAB.ALLERGY_SOY_X2,
     };
   }
 
@@ -232,7 +232,7 @@ export const AiMemorySettingsTab = () => {
       const res = await aiService.getAiMemory();
       setData(res);
     } catch {
-      toast.error('Không thể tải bộ nhớ AI. Vui lòng thử lại sau.');
+      toast.error(LABELS.UI.AI_MEMORY_TAB.LOAD_FAILED);
     } finally {
       setLoading(false);
     }
@@ -313,7 +313,7 @@ export const AiMemorySettingsTab = () => {
         }
       }
     } catch {
-      toast.error('Xóa mục thất bại. Vui lòng thử lại.');
+      toast.error(LABELS.UI.AI_MEMORY_TAB.DELETE_FAILED);
     } finally {
       setDeletingKey(null);
     }
@@ -337,7 +337,7 @@ export const AiMemorySettingsTab = () => {
         dislikedFoods: [],
       });
     } catch {
-      toast.error('Không thể xóa toàn bộ bộ nhớ. Vui lòng thử lại.');
+      toast.error(LABELS.UI.AI_MEMORY_TAB.CLEAR_FAILED);
     } finally {
       setIsClearingAll(false);
     }
@@ -346,9 +346,9 @@ export const AiMemorySettingsTab = () => {
   if (loading) {
     return (
       <div className="py-20 flex flex-col items-center justify-center gap-3">
-        <Loader2 className="animate-spin text-primary" size={32} />
+        <Loader2 className="animate-spin text-primary-ink" size={32} />
         <p className="text-sm font-bold text-gray-500 dark:text-slate-400">
-          Đang truy xuất bộ nhớ học sâu của AI...
+          {LABELS.UI.AI_MEMORY_TAB.LOADING}
         </p>
       </div>
     );
@@ -400,7 +400,7 @@ export const AiMemorySettingsTab = () => {
             className="flex items-center gap-1.5 text-xs text-gray-600 dark:text-slate-300"
           >
             <RefreshCw size={14} />
-            Làm mới
+            {LABELS.UI.AI_MEMORY_TAB.REFRESH}
           </Button>
 
           {hasAnyData && (
@@ -419,15 +419,15 @@ export const AiMemorySettingsTab = () => {
 
       {/* Prominent Informational Alert Banner: Explain Autonomous Learning & Read-Only / Delete-Only Policy */}
       <div className="p-4 rounded-2xl bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200/70 dark:border-amber-800/40 text-amber-900 dark:text-amber-200 flex gap-3 text-xs leading-relaxed">
-        <Info size={20} className="shrink-0 text-amber-600 dark:text-amber-400 mt-0.5" />
+        <Info size={20} className="shrink-0 text-amber-700 dark:text-amber-400 mt-0.5" />
         <div className="space-y-1">
           <div className="flex items-center gap-1.5 font-bold text-amber-800 dark:text-amber-300">
             <span>{LABELS.SETTINGS.AI_MEMORY.NOTICE_TITLE}</span>
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] bg-amber-200/70 dark:bg-amber-900/60 text-amber-900 dark:text-amber-200 font-extrabold">
-              <Lock size={10} /> Chỉ xem & Xóa bỏ
+              <Lock size={10} /> {LABELS.UI.AI_MEMORY_TAB.VIEW_DELETE_ONLY}
             </span>
           </div>
-          <p className="text-amber-750 dark:text-amber-300/90">
+          <p className="text-amber-700 dark:text-amber-300/90">
             {LABELS.SETTINGS.AI_MEMORY.NOTICE_DESC}
           </p>
         </div>
@@ -439,10 +439,10 @@ export const AiMemorySettingsTab = () => {
             🧠
           </div>
           <h4 className="text-sm font-bold text-gray-700 dark:text-slate-300 mb-1">
-            Bộ nhớ AI đang trống
+            {LABELS.UI.AI_MEMORY_TAB.EMPTY_TITLE}
           </h4>
           <p className="text-xs text-gray-400 dark:text-gray-500 max-w-md mx-auto">
-            Khi bạn trò chuyện với Trợ lý AI (như nói về món kiêng, dị ứng, tập gym hay mang thai), hệ thống sẽ tự động đúc kết và hiển thị ở đây để bạn theo dõi.
+            {LABELS.UI.AI_MEMORY_TAB.EMPTY_DESC}
           </p>
         </div>
       ) : (
@@ -463,7 +463,7 @@ export const AiMemorySettingsTab = () => {
             </p>
 
             {prefs.allergies.length === 0 ? (
-              <p className="text-xs italic text-gray-400 dark:text-slate-500 py-1">
+              <p className="text-xs italic text-gray-400 dark:text-slate-400 py-1">
                 {LABELS.SETTINGS.AI_MEMORY.EMPTY_ALLERGIES}
               </p>
             ) : (
@@ -493,7 +493,7 @@ export const AiMemorySettingsTab = () => {
                           type="button"
                           onClick={() => handleDeleteItem('allergy', allergy)}
                           disabled={isDeleting}
-                          title={`Xóa "${info.label}" khỏi danh sách dị ứng`}
+                          title={LABELS.UI.AI_MEMORY_TAB.REMOVE_ALLERGY(info.label)}
                           className="hover:bg-red-200 dark:hover:bg-red-800 p-0.5 rounded-md transition-colors text-red-600 dark:text-red-400 self-end sm:self-center ml-auto sm:ml-1"
                         >
                           {isDeleting ? (
@@ -526,7 +526,7 @@ export const AiMemorySettingsTab = () => {
             </p>
 
             {prefs.dislikes.length === 0 ? (
-              <p className="text-xs italic text-gray-400 dark:text-slate-500 py-1">
+              <p className="text-xs italic text-gray-400 dark:text-slate-400 py-1">
                 {LABELS.SETTINGS.AI_MEMORY.EMPTY_DISLIKES}
               </p>
             ) : (
@@ -543,12 +543,12 @@ export const AiMemorySettingsTab = () => {
                         exit={{ opacity: 0, scale: 0.8 }}
                         className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-100/80 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300 text-xs font-bold border border-amber-200/80 dark:border-amber-800/60 shadow-sm"
                       >
-                        <span>⚡ Không thích {dislike}</span>
+                        <span>{LABELS.UI.AI_MEMORY_TAB.DISLIKE} {dislike}</span>
                         <button
                           type="button"
                           onClick={() => handleDeleteItem('dislike', dislike)}
                           disabled={isDeleting}
-                          title={`Xóa món "${dislike}" khỏi danh sách kiêng`}
+                          title={LABELS.UI.AI_MEMORY_TAB.REMOVE_DISLIKE(dislike)}
                           className="hover:bg-amber-200 dark:hover:bg-amber-800 p-0.5 rounded-md transition-colors text-amber-700 dark:text-amber-400"
                         >
                           {isDeleting ? (
@@ -578,16 +578,16 @@ export const AiMemorySettingsTab = () => {
             </p>
 
             {!prefs.persona ? (
-              <p className="text-xs italic text-gray-400 dark:text-slate-500 py-1">
+              <p className="text-xs italic text-gray-400 dark:text-slate-400 py-1">
                 {LABELS.SETTINGS.AI_MEMORY.EMPTY_PERSONA}
               </p>
             ) : (
               <div className="pt-1">
                 {(() => {
-                  const personaInfo = PERSONA_LABELS[prefs.persona] || {
-                    label: `Phong cách: ${prefs.persona}`,
+                  const personaInfo = getPersonaLabels()[prefs.persona] || {
+                    label: LABELS.UI.AI_MEMORY_TAB.PERSONA_STYLE(prefs.persona),
                     icon: '🎯',
-                    desc: 'Được AI nhận diện theo thói quen ăn uống của bạn.',
+                    desc: LABELS.UI.AI_MEMORY_TAB.PERSONA_DETECTED,
                   };
                   const isDeleting = deletingKey === 'persona';
                   return (
@@ -615,7 +615,7 @@ export const AiMemorySettingsTab = () => {
                         ) : (
                           <Trash2 size={12} />
                         )}
-                        Xóa phong cách
+                        {LABELS.UI.AI_MEMORY_TAB.REMOVE_PERSONA}
                       </Button>
                     </div>
                   );
@@ -637,7 +637,7 @@ export const AiMemorySettingsTab = () => {
             </p>
 
             {!prefs.specialNotes ? (
-              <p className="text-xs italic text-gray-400 dark:text-slate-500 py-1">
+              <p className="text-xs italic text-gray-400 dark:text-slate-400 py-1">
                 {LABELS.SETTINGS.AI_MEMORY.EMPTY_NOTES}
               </p>
             ) : (
@@ -658,7 +658,7 @@ export const AiMemorySettingsTab = () => {
                     ) : (
                       <Trash2 size={12} />
                     )}
-                    Xóa
+                    {LABELS.UI.AI_MEMORY_TAB.DELETE}
                   </Button>
                 </div>
               </div>
@@ -669,15 +669,15 @@ export const AiMemorySettingsTab = () => {
           {((data?.likedFoods?.length || 0) > 0 || (data?.dislikedFoods?.length || 0) > 0) && (
             <section className="p-5 rounded-2xl border border-gray-100 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-4">
               <h4 className="text-sm font-bold text-gray-800 dark:text-white flex items-center gap-2">
-                <span>🍽️ Món ăn đã học qua phản hồi AI</span>
+                <span>{LABELS.UI.AI_MEMORY_TAB.LEARNED_FOODS}</span>
               </h4>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {/* Liked Foods */}
                 <div className="space-y-2">
-                  <p className="text-xs font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
+                  <p className="text-xs font-bold text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
                     <Heart size={14} className="fill-emerald-500 text-emerald-500" />
-                    <span>Đã thích ({data?.likedFoods?.length || 0})</span>
+                    <span>{LABELS.UI.AI_MEMORY_TAB.LIKED}{data?.likedFoods?.length || 0})</span>
                   </p>
                   <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
                     {data?.likedFoods.map((f) => {
@@ -710,10 +710,10 @@ export const AiMemorySettingsTab = () => {
                             onClick={() => handleDeleteItem('feedback', f.id, `feedback-${f.id}`)}
                             disabled={isDeleting}
                             className="p-1.5 text-gray-400 hover:text-red-500 transition-colors shrink-0"
-                            title="Xóa khỏi danh sách đã thích"
+                            title={LABELS.UI.AI_MEMORY_TAB.REMOVE_LIKED}
                           >
                             {isDeleting ? (
-                              <Loader2 size={13} className="animate-spin text-red-500" />
+                              <Loader2 size={13} className="animate-spin text-red-600 dark:text-rose-400" />
                             ) : (
                               <Trash2 size={13} />
                             )}
@@ -728,7 +728,7 @@ export const AiMemorySettingsTab = () => {
                 <div className="space-y-2">
                   <p className="text-xs font-bold text-gray-500 dark:text-slate-400 flex items-center gap-1.5">
                     <ThumbsDown size={14} />
-                    <span>Đã bỏ qua ({data?.dislikedFoods?.length || 0})</span>
+                    <span>{LABELS.UI.AI_MEMORY_TAB.SKIPPED}{data?.dislikedFoods?.length || 0})</span>
                   </p>
                   <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
                     {data?.dislikedFoods.map((f) => {
@@ -761,10 +761,10 @@ export const AiMemorySettingsTab = () => {
                             onClick={() => handleDeleteItem('feedback', f.id, `feedback-${f.id}`)}
                             disabled={isDeleting}
                             className="p-1.5 text-gray-400 hover:text-red-500 transition-colors shrink-0"
-                            title="Xóa khỏi danh sách đã bỏ qua"
+                            title={LABELS.UI.AI_MEMORY_TAB.REMOVE_SKIPPED}
                           >
                             {isDeleting ? (
-                              <Loader2 size={13} className="animate-spin text-red-500" />
+                              <Loader2 size={13} className="animate-spin text-red-600 dark:text-rose-400" />
                             ) : (
                               <Trash2 size={13} />
                             )}
@@ -786,7 +786,7 @@ export const AiMemorySettingsTab = () => {
         title={LABELS.SETTINGS.AI_MEMORY.CLEAR_CONFIRM_TITLE}
         message={LABELS.SETTINGS.AI_MEMORY.CLEAR_CONFIRM_DESC}
         confirmText={
-          isClearingAll ? 'Đang xóa...' : LABELS.SETTINGS.AI_MEMORY.CLEAR_ALL_BTN
+          isClearingAll ? LABELS.UI.AI_MEMORY_TAB.DELETING : LABELS.SETTINGS.AI_MEMORY.CLEAR_ALL_BTN
         }
         cancelText={LABELS.COMMON.CANCEL}
         onConfirm={handleClearAll}

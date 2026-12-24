@@ -83,7 +83,7 @@ export const AdminNotificationTab = ({ allUsers = [], adminAvatar }: AdminNotifi
     <div className="space-y-6 fade-in max-w-4xl">
       <div>
         <h2 className="text-2xl font-bold text-gray-800 flex items-center gap-2 mb-1">
-          <Bell className="text-primary animate-pulse" size={28} />
+          <Bell className="text-primary-ink animate-pulse" size={28} />
           {LABELS.ADMIN.NOTIFICATION_TAB.TITLE}
         </h2>
         <p className="text-sm text-gray-500">{LABELS.ADMIN.NOTIFICATION_TAB.DESC}</p>
@@ -108,7 +108,7 @@ export const AdminNotificationTab = ({ allUsers = [], adminAvatar }: AdminNotifi
                   size="none"
                   className={`flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-xl border-2 transition-all ${
                     targetType === 'ALL'
-                      ? 'border-primary bg-primary/5 text-primary'
+                      ? 'border-primary bg-primary/5 text-primary-ink'
                       : 'border-gray-100 hover:border-gray-200 text-gray-500 bg-white'
                   }`}
                 >
@@ -122,7 +122,7 @@ export const AdminNotificationTab = ({ allUsers = [], adminAvatar }: AdminNotifi
                   size="none"
                   className={`flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-xl border-2 transition-all ${
                     targetType === 'SPECIFIC'
-                      ? 'border-primary bg-primary/5 text-primary'
+                      ? 'border-primary bg-primary/5 text-primary-ink'
                       : 'border-gray-100 hover:border-gray-200 text-gray-500 bg-white'
                   }`}
                 >
@@ -205,16 +205,16 @@ export const AdminNotificationTab = ({ allUsers = [], adminAvatar }: AdminNotifi
         {/* Live Preview panel */}
         <div className="card-premium p-6 h-fit space-y-4">
           <h3 className="font-extrabold text-sm text-gray-900 border-b border-gray-100 pb-2 flex items-center gap-1.5">
-            <CheckCircle className="text-emerald-500" size={16} />
+            <CheckCircle className="text-emerald-700 dark:text-emerald-400" size={16} />
             {LABELS.ADMIN.NOTIFICATION_TAB.PREVIEW_TITLE}
           </h3>
 
           <div className="border border-gray-100 dark:border-slate-800 rounded-2xl p-4 bg-gray-50/50 dark:bg-slate-900/30 text-xs">
             <div className="flex justify-between items-start gap-2 mb-2">
               <span className="font-black text-gray-800 dark:text-slate-100 flex items-center gap-1.5">
-                {notifType === 'WARNING' && <AlertCircle className="text-rose-500 shrink-0" size={14} />}
+                {notifType === 'WARNING' && <AlertCircle className="text-rose-600 dark:text-rose-400 shrink-0" size={14} />}
                 {notifType === 'PROMOTION' && <Megaphone className="text-blue-500 shrink-0" size={14} />}
-                {notifType === 'SYSTEM' && <Bell className="text-primary shrink-0" size={14} />}
+                {notifType === 'SYSTEM' && <Bell className="text-primary-ink shrink-0" size={14} />}
                 {title ? title : LABELS.ADMIN.NOTIFICATION_TAB.PREVIEW_TITLE_DEFAULT}
               </span>
               <span className="text-[9px] text-gray-400 font-bold shrink-0">{LABELS.ADMIN.NOTIFICATION_TAB.PREVIEW_TIME}</span>
@@ -225,7 +225,7 @@ export const AdminNotificationTab = ({ allUsers = [], adminAvatar }: AdminNotifi
           </div>
 
           <div className="bg-primary/5 rounded-xl p-3 border border-primary/10">
-            <span className="text-[10px] font-black text-primary uppercase block mb-1">{LABELS.ADMIN.NOTIFICATION_TAB.TIP_TITLE}</span>
+            <span className="text-[10px] font-black text-primary-ink uppercase block mb-1">{LABELS.ADMIN.NOTIFICATION_TAB.TIP_TITLE}</span>
             <p className="text-[11px] font-bold text-gray-600 dark:text-slate-300 leading-normal">
               {LABELS.ADMIN.NOTIFICATION_TAB.TIP_DESC}
             </p>

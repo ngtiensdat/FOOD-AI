@@ -16,9 +16,9 @@ export const Footer = () => {
           <span className="text-xl font-bold gradient-text">{LABELS.COMMON.BRAND_NAME}</span>
         </Link>
         <div className="flex gap-8 text-gray-500 text-sm font-bold justify-center">
-          <Link href="/terms" className="hover:text-primary transition-colors">{LABELS.FOOTER.TERMS}</Link>
-          <Link href="/policy" className="hover:text-primary transition-colors">{LABELS.FOOTER.POLICY}</Link>
-          <Link href="/contact" className="hover:text-primary transition-colors">{LABELS.FOOTER.CONTACT}</Link>
+          <Link href="/terms" className="hover:text-primary-ink transition-colors">{LABELS.FOOTER.TERMS}</Link>
+          <Link href="/policy" className="hover:text-primary-ink transition-colors">{LABELS.FOOTER.POLICY}</Link>
+          <Link href="/contact" className="hover:text-primary-ink transition-colors">{LABELS.FOOTER.CONTACT}</Link>
         </div>
         <p className="text-gray-400 text-sm text-center md:text-right">{LABELS.FOOTER.RIGHTS}</p>
       </div>

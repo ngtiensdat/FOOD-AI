@@ -113,7 +113,7 @@ export function AiChatWindow({ onViewDetail, initialMessage, onResetChat }: AiCh
                 {LABELS.COMMON.AI_ASSISTANT_NAME}
               </h3>
               {isAuthenticated && (
-                <span className="text-[10px] md:text-xs text-green-500 font-bold flex items-center gap-1">
+                <span className="text-[10px] md:text-xs text-green-700 dark:text-emerald-400 font-bold flex items-center gap-1">
                   <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-ping"></span>
                   {LABELS.AI_CHAT.HEADER.ACTIVE}
                 </span>

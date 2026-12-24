@@ -8,6 +8,7 @@ import { motion } from 'framer-motion';
 import { Zap, Eye, MessageSquare, Heart } from 'lucide-react';
 import { SafeImage } from '@/components/base/SafeImage';
 
+import { LABELS } from '@/constants/labels';
 interface PointsRulesTableProps {
   rules: {
     pointsPerLevel?: number;
@@ -58,7 +59,7 @@ export const PointsRulesTable: React.FC<PointsRulesTableProps> = ({ rules, label
       className="rounded-3xl border border-slate-200/60 dark:border-slate-800/80 bg-white dark:bg-slate-900 p-6 md:p-8 shadow-lg space-y-6"
     >
       <div className="flex items-center gap-3">
-        <div className="p-2.5 bg-rose-500/10 rounded-2xl text-rose-500">
+        <div className="p-2.5 bg-rose-500/10 rounded-2xl text-rose-600 dark:text-rose-400">
           <Zap size={22} />
         </div>
         <div>
@@ -70,7 +71,7 @@ export const PointsRulesTable: React.FC<PointsRulesTableProps> = ({ rules, label
       <div className="overflow-x-auto">
         <table className="w-full border-collapse text-left">
           <thead>
-            <tr className="border-b border-gray-100 dark:border-slate-800 text-xs font-black text-gray-400 dark:text-slate-500 uppercase tracking-wider">
+            <tr className="border-b border-gray-100 dark:border-slate-800 text-xs font-black text-gray-400 dark:text-slate-400 uppercase tracking-wider">
               <th className="pb-3 pr-4">{labels.ACTIVITY_COL}</th>
               <th className="pb-3 px-4 text-center">{labels.POINTS_COL}</th>
               <th className="pb-3 pl-4 text-right">{labels.DESC_COL}</th>
@@ -82,7 +83,7 @@ export const PointsRulesTable: React.FC<PointsRulesTableProps> = ({ rules, label
                 <Eye size={16} className="text-blue-500" /> {labels.ACT_POST}
               </td>
               <td className="py-3.5 px-4 text-center">
-                <span className="px-2.5 py-0.5 bg-emerald-100 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 rounded-full text-xs font-black">
+                <span className="px-2.5 py-0.5 bg-emerald-100 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 rounded-full text-xs font-black">
                   +{rules?.postReviewPoints ?? constants.FALLBACK_RULES.postReviewPoints}
                 </span>
               </td>
@@ -95,7 +96,7 @@ export const PointsRulesTable: React.FC<PointsRulesTableProps> = ({ rules, label
                 <MessageSquare size={16} className="text-purple-500" /> {labels.ACT_COMMENT}
               </td>
               <td className="py-3.5 px-4 text-center">
-                <span className="px-2.5 py-0.5 bg-emerald-100 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 rounded-full text-xs font-black">
+                <span className="px-2.5 py-0.5 bg-emerald-100 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 rounded-full text-xs font-black">
                   +{rules?.commentPoints ?? constants.FALLBACK_RULES.commentPoints}
                 </span>
               </td>
@@ -108,7 +109,7 @@ export const PointsRulesTable: React.FC<PointsRulesTableProps> = ({ rules, label
                 <MessageSquare size={16} className="text-indigo-400" /> {labels.ACT_REPLY}
               </td>
               <td className="py-3.5 px-4 text-center">
-                <span className="px-2.5 py-0.5 bg-emerald-100 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 rounded-full text-xs font-black">
+                <span className="px-2.5 py-0.5 bg-emerald-100 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 rounded-full text-xs font-black">
                   +{Math.round((rules?.commentPoints ?? constants.FALLBACK_RULES.commentPoints) / 2)}
                 </span>
               </td>
@@ -118,10 +119,10 @@ export const PointsRulesTable: React.FC<PointsRulesTableProps> = ({ rules, label
             </tr>
             <tr>
               <td className="py-3.5 pr-4 font-bold flex items-center gap-2 text-gray-900 dark:text-white">
-                <Heart size={16} className="text-rose-500" /> {labels.ACT_LIKE}
+                <Heart size={16} className="text-rose-600 dark:text-rose-400" /> {labels.ACT_LIKE}
               </td>
               <td className="py-3.5 px-4 text-center">
-                <span className="px-2.5 py-0.5 bg-emerald-100 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 rounded-full text-xs font-black">
+                <span className="px-2.5 py-0.5 bg-emerald-100 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 rounded-full text-xs font-black">
                   +{rules?.likePoints ?? constants.FALLBACK_RULES.likePoints}
                 </span>
               </td>
@@ -137,7 +138,7 @@ export const PointsRulesTable: React.FC<PointsRulesTableProps> = ({ rules, label
         <div className="p-4 bg-amber-500/10 border border-amber-500/20 rounded-2xl flex items-center gap-4 mt-4 text-amber-800 dark:text-amber-400 text-xs leading-relaxed font-semibold">
           <SafeImage
             src="/chibi linh vật/lưu ý.png"
-            alt="Lưu ý"
+            alt={LABELS.UI.POINTS_RULES.NOTE_ALT}
             width={48}
             height={48}
             className="w-12 h-12 shrink-0 object-contain animate-pulse"

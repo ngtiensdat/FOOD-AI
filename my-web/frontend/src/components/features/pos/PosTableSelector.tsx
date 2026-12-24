@@ -31,7 +31,7 @@ export const PosTableSelector = ({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-50 dark:border-slate-800 pb-4">
         <div>
           <h1 className="text-xl font-black text-gray-900 dark:text-white flex items-center gap-2">
-            <Store size={22} className="text-primary" />
+            <Store size={22} className="text-primary-ink" />
             {LABELS.POS.SELECT_TABLE_TITLE}
           </h1>
           <p className="text-xs text-gray-400 font-bold mt-1">
@@ -57,7 +57,7 @@ export const PosTableSelector = ({
           </div>
         )}
         {user.role === 'STAFF' && (
-          <div className="px-3 py-2 bg-primary/10 text-primary border border-primary/20 text-[10px] font-black uppercase rounded-lg">
+          <div className="px-3 py-2 bg-primary/10 text-primary-ink border border-primary/20 text-[10px] font-black uppercase rounded-lg">
             {LABELS.POS.STAFF_ROLE}
           </div>
         )}
@@ -83,13 +83,13 @@ export const PosTableSelector = ({
               >
                 <div className={`absolute top-0 left-0 w-1.5 h-full ${isFree ? 'bg-emerald-500' : 'bg-amber-500'}`} />
                 <div className="pl-2">
-                  <h3 className="font-extrabold text-base text-gray-800 dark:text-white line-clamp-1 group-hover:text-primary transition-colors">
+                  <h3 className="font-extrabold text-base text-gray-800 dark:text-white line-clamp-1 group-hover:text-primary-ink transition-colors">
                     {table.name}
                   </h3>
                   <span className={`inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-lg mt-2 ${
                     isFree 
-                      ? 'bg-emerald-50 dark:bg-emerald-950/20 text-emerald-600 dark:text-emerald-400' 
-                      : 'bg-amber-50 dark:bg-amber-950/20 text-amber-600 dark:text-amber-400'
+                      ? 'bg-emerald-50 dark:bg-emerald-950/20 text-emerald-700 dark:text-emerald-400' 
+                      : 'bg-amber-50 dark:bg-amber-950/20 text-amber-700 dark:text-amber-400'
                   }`}>
                     {isFree ? LABELS.POS.STATUS_FREE : LABELS.POS.STATUS_OCCUPIED}
                   </span>
@@ -101,7 +101,7 @@ export const PosTableSelector = ({
                       e.stopPropagation();
                       handleReleaseTable(table.id);
                     }}
-                    className="mt-2 text-[10px] font-black uppercase text-rose-500 hover:text-rose-600 border border-rose-100 dark:border-rose-950/30 px-2 py-1 rounded-xl w-full text-center hover:bg-rose-50/50 cursor-pointer"
+                    className="mt-2 text-[10px] font-black uppercase text-rose-700 dark:text-rose-400 hover:text-rose-800 border border-rose-100 dark:border-rose-950/30 px-2 py-1 rounded-xl w-full text-center hover:bg-rose-50/50 cursor-pointer"
                   >
                     {LABELS.POS.RELEASE_TABLE_BTN}
                   </button>

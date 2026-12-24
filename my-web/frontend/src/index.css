@@ -42,7 +42,8 @@ textarea:disabled,
 }
 
 /* Define the custom dark and mixed variants for class-based themes in Tailwind CSS v4 */
-@custom-variant dark (&:where(.dark, .dark *));
+/* Mixed cũng là giao diện nền tối: dùng chung các class dark: (class mixed: khai báo sau nên vẫn được ưu tiên) */
+@custom-variant dark (&:where(.dark, .dark *, .mixed, .mixed *));
 @custom-variant mixed (&:where(.mixed, .mixed *));
 
 :root {
@@ -50,6 +51,8 @@ textarea:disabled,
   --foreground: #111827;
   --primary: #FF6B00;
   --primary-light: #FF8533;
+  /* Màu chữ cam: đậm hơn ở nền sáng để đọc được (~4.5:1), nền/nút vẫn dùng --primary */
+  --primary-ink: #B34700;
   --secondary: #FFB800;
   --accent: #F9FAFB;
   --text-muted: #6B7280;
@@ -63,8 +66,9 @@ textarea:disabled,
   --color-gray-800: #1F2937;
   --color-gray-700: #374151;
   --color-gray-600: #4B5563;
-  --color-gray-500: #6B7280;
-  --color-gray-400: #9CA3AF;
+  --color-gray-500: #5F6673;
+  /* gray-400 hay dùng cho chữ phụ: chỉnh đậm hơn để đạt tương phản ~4.5:1 trên nền trắng */
+  --color-gray-400: #656C78;
   --color-gray-300: #D1D5DB;
   --color-gray-200: #E5E7EB;
   --color-gray-100: #FFFFFF;
@@ -79,6 +83,7 @@ html.dark,
   --foreground: #FAFAFA;
   --accent: #27272A;
   --text-muted: #A1A1AA;
+  --primary-ink: #FF6B00;
   --shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
 
   /* Curated Slate palette for Dark mode */
@@ -88,7 +93,7 @@ html.dark,
   --color-gray-700: #E4E4E7;
   --color-gray-600: #D4D4D8;
   --color-gray-500: #A1A1AA;
-  --color-gray-400: #71717A;
+  --color-gray-400: #8E8E97;
   --color-gray-300: #52525B;
   --color-gray-200: #27272A;
   --color-gray-100: #18181B;
@@ -103,6 +108,7 @@ html.mixed,
   --foreground: #FDF8F5;
   --accent: #3D3039;
   --text-muted: #B8A3AD;
+  --primary-ink: #FF6B00;
   --shadow: 0 8px 32px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(255, 107, 0, 0.08);
 
   /* Deep plum & caramel palette for Sunset mode */
@@ -113,7 +119,7 @@ html.mixed,
   --color-gray-650: #D8BDCB;
   --color-gray-600: #CBAAB9;
   --color-gray-500: #B8A3AD;
-  --color-gray-400: #8E7A85;
+  --color-gray-400: #A3909A;
   --color-gray-300: #65545D;
   --color-gray-200: #3D3039;
   --color-gray-100: #2A2027;
@@ -125,6 +131,7 @@ html.mixed,
   --color-foreground: var(--foreground);
   --color-primary: var(--primary);
   --color-primary-light: var(--primary-light);
+  --color-primary-ink: var(--primary-ink);
   --color-secondary: var(--secondary);
   --font-body: Aptos, "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
   --font-heading: Bahnschrift, "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;

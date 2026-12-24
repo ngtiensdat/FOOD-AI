@@ -45,7 +45,7 @@ export const RestaurantBrandImagesTab: React.FC<RestaurantBrandImagesTabProps> =
             checked={syncWithPersonalAvatar}
             onChange={(e) => setSyncWithPersonalAvatar((e.target as HTMLInputElement).checked)}
             variant="none"
-            className="w-4 h-4 rounded text-primary focus:ring-primary border-gray-300"
+            className="w-4 h-4 rounded text-primary-ink focus:ring-primary border-gray-300"
           />
           <span className="text-xs font-semibold text-gray-600 dark:text-slate-300">
             {LABELS.RESTAURANT.EDIT_MODAL.SYNC_AVATAR}
@@ -72,7 +72,7 @@ export const RestaurantBrandImagesTab: React.FC<RestaurantBrandImagesTabProps> =
             checked={syncWithPersonalCover}
             onChange={(e) => setSyncWithPersonalCover((e.target as HTMLInputElement).checked)}
             variant="none"
-            className="w-4 h-4 rounded text-primary focus:ring-primary border-gray-300"
+            className="w-4 h-4 rounded text-primary-ink focus:ring-primary border-gray-300"
           />
           <span className="text-xs font-semibold text-gray-600 dark:text-slate-300">
             {LABELS.RESTAURANT.EDIT_MODAL.SYNC_COVER}

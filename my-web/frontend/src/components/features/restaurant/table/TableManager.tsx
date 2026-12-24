@@ -43,7 +43,7 @@ export const TableManager = ({ restaurant, myBranches, selectedSubTab, onSubTabC
   const [submitting, setSubmitting] = useState(false);
 
   // Form bulk tables states
-  const [bulkPrefix, setBulkPrefix] = useState('Bàn ');
+  const [bulkPrefix, setBulkPrefix] = useState(LABELS.UI.TABLE_MANAGER.DEFAULT_PREFIX);
   const [bulkFrom, setBulkFrom] = useState(1);
   const [bulkTo, setBulkTo] = useState(10);
   const [bulkCapacity, setBulkCapacity] = useState<number>(4);
@@ -66,7 +66,7 @@ export const TableManager = ({ restaurant, myBranches, selectedSubTab, onSubTabC
       setTables(res || []);
     } catch (e) {
       console.error(e);
-      toast.error('Không thể tải danh sách bàn ăn');
+      toast.error(LABELS.UI.TABLE_MANAGER.LOAD_FAILED);
     } finally {
       setLoading(false);
     }
@@ -97,7 +97,7 @@ export const TableManager = ({ restaurant, myBranches, selectedSubTab, onSubTabC
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!tableName.trim() || !selectedBranchId) {
-      toast.error('Tên bàn ăn không được để trống');
+      toast.error(LABELS.UI.TABLE_MANAGER.NAME_REQUIRED);
       return;
     }
 
@@ -129,7 +129,7 @@ export const TableManager = ({ restaurant, myBranches, selectedSubTab, onSubTabC
       setEditingTableId(null);
       loadTables();
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Có lỗi xảy ra';
+      const msg = err instanceof Error ? err.message : LABELS.UI.TABLE_MANAGER.ERROR;
       toast.error(msg);
     } finally {
       setSubmitting(false);
@@ -141,13 +141,13 @@ export const TableManager = ({ restaurant, myBranches, selectedSubTab, onSubTabC
     if (!selectedBranchId) return;
 
     if (bulkFrom > bulkTo) {
-      toast.error('Số bắt đầu không được lớn hơn số kết thúc');
+      toast.error(LABELS.UI.TABLE_MANAGER.RANGE_INVALID);
       return;
     }
 
     const count = bulkTo - bulkFrom + 1;
     if (count > 100) {
-      toast.error('Chỉ hỗ trợ tạo tối đa 100 bàn mỗi lần để đảm bảo hiệu năng hệ thống');
+      toast.error(LABELS.UI.TABLE_MANAGER.MAX_100);
       return;
     }
 
@@ -161,11 +161,11 @@ export const TableManager = ({ restaurant, myBranches, selectedSubTab, onSubTabC
         restaurantId: selectedBranchId,
         zone: bulkZone.trim() || 'Khu chung',
       });
-      toast.success('Đã tạo hàng loạt bàn ăn thành công!');
+      toast.success(LABELS.UI.TABLE_MANAGER.BULK_CREATED);
       setActiveTab('list');
       loadTables();
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Có lỗi xảy ra khi tạo hàng loạt';
+      const msg = err instanceof Error ? err.message : LABELS.UI.TABLE_MANAGER.BULK_FAILED;
       toast.error(msg);
     } finally {
       setSubmitting(false);
@@ -181,7 +181,7 @@ export const TableManager = ({ restaurant, myBranches, selectedSubTab, onSubTabC
       toast.success(LABELS.RESTAURANT.TABLE_MANAGER.DELETE_SUCCESS);
       loadTables();
     } catch (e) {
-      toast.error('Không thể xóa bàn ăn này');
+      toast.error(LABELS.UI.TABLE_MANAGER.DELETE_FAILED);
     }
   };
 
@@ -189,14 +189,14 @@ export const TableManager = ({ restaurant, myBranches, selectedSubTab, onSubTabC
     try {
       const currentGuests = newStatus === 'OCCUPIED' ? (table.currentGuests || 2) : 0;
       await tableService.updateTable(table.id, { status: newStatus, currentGuests });
-      toast.success(`Đã cập nhật trạng thái bàn sang: ${
-        newStatus === 'FREE' ? 'Trống' : 
-        newStatus === 'OCCUPIED' ? 'Đang ăn' : 
-        newStatus === 'RESERVED' ? 'Đã đặt trước' : 'Cần dọn dẹp'
-      }`);
+      const statusName =
+        newStatus === 'FREE' ? LABELS.UI.TABLE_MANAGER.STATUS_FREE :
+        newStatus === 'OCCUPIED' ? LABELS.UI.TABLE_MANAGER.STATUS_OCCUPIED :
+        newStatus === 'RESERVED' ? LABELS.UI.TABLE_MANAGER.STATUS_RESERVED : LABELS.UI.TABLE_MANAGER.STATUS_CLEANING;
+      toast.success(LABELS.UI.TABLE_MANAGER.STATUS_UPDATED(statusName));
       loadTables();
     } catch (e) {
-      toast.error('Không thể cập nhật trạng thái bàn ăn');
+      toast.error(LABELS.UI.TABLE_MANAGER.STATUS_FAILED);
     }
   };
 
@@ -215,42 +215,42 @@ export const TableManager = ({ restaurant, myBranches, selectedSubTab, onSubTabC
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white/40 dark:bg-slate-900/30 backdrop-blur-md p-4 rounded-3xl border border-gray-100 dark:border-slate-800/80 shadow-sm">
         <div>
           <h2 className="text-xl font-black text-gray-800 dark:text-slate-100 flex items-center gap-2.5">
-            <Grid size={22} className="text-primary" />
-            {activeTab === 'list' ? 'Quản lý bàn ăn' : 'Thêm hàng loạt bàn'}
+            <Grid size={22} className="text-primary-ink" />
+            {activeTab === 'list' ? LABELS.UI.TABLE_MANAGER.TITLE : LABELS.UI.TABLE_MANAGER.BULK_TITLE}
           </h2>
           <p className="text-xs text-gray-500 dark:text-slate-400 mt-1 font-semibold">
-            {activeTab === 'list' ? 'Theo dõi trạng thái phục vụ, đặt trước và phân loại khu vực' : 'Tạo nhanh dãy bàn ăn theo khu vực và thiết lập sẵn sức chứa'}
+            {activeTab === 'list' ? LABELS.UI.TABLE_MANAGER.SUBTITLE : LABELS.UI.TABLE_MANAGER.BULK_SUBTITLE}
           </p>
         </div>
 
         <div className="flex items-center gap-2">
           {/* Sub-tab Switchers */}
-          <div className="bg-gray-100 dark:bg-slate-950 p-1 rounded-xl flex gap-1 text-xs mr-2 border border-gray-150/40 dark:border-slate-900">
+          <div className="bg-gray-100 dark:bg-slate-950 p-1 rounded-xl flex gap-1 text-xs mr-2 border border-gray-200/40 dark:border-slate-900">
             <button
               onClick={() => setActiveTab('list')}
               className={`px-3 py-1.5 rounded-lg font-black uppercase tracking-wider transition-all ${
                 activeTab === 'list' 
-                  ? 'bg-white dark:bg-slate-900 text-primary shadow-sm' 
-                  : 'text-gray-400 hover:text-gray-650'
+                  ? 'bg-white dark:bg-slate-900 text-primary-ink shadow-sm' 
+                  : 'text-gray-400 hover:text-gray-600'
               }`}
             >
-              Danh sách
+              {LABELS.UI.TABLE_MANAGER.TAB_LIST}
             </button>
             <button
               onClick={() => setActiveTab('bulk')}
               className={`px-3 py-1.5 rounded-lg font-black uppercase tracking-wider transition-all ${
                 activeTab === 'bulk' 
-                  ? 'bg-white dark:bg-slate-900 text-primary shadow-sm' 
-                  : 'text-gray-400 hover:text-gray-650'
+                  ? 'bg-white dark:bg-slate-900 text-primary-ink shadow-sm' 
+                  : 'text-gray-400 hover:text-gray-600'
               }`}
             >
-              Hàng loạt
+              {LABELS.UI.TABLE_MANAGER.TAB_BULK}
             </button>
           </div>
 
           {myBranches.length > 1 && (
             <div className="flex items-center gap-2 mr-2">
-              <span className="text-xs font-bold text-gray-400">Chi nhánh:</span>
+              <span className="text-xs font-bold text-gray-400">{LABELS.UI.TABLE_MANAGER.BRANCH}</span>
               <select
                 value={selectedBranchId || ''}
                 onChange={(e) => setSelectedBranchId(Number(e.target.value))}
@@ -284,7 +284,7 @@ export const TableManager = ({ restaurant, myBranches, selectedSubTab, onSubTabC
             <div className="flex items-center gap-3 overflow-x-auto pb-1 no-scrollbar select-none bg-white/40 dark:bg-slate-900/10 p-2 rounded-2xl border border-gray-50 dark:border-slate-800/40">
               <span className="text-xs text-gray-400 font-bold flex items-center gap-1 shrink-0 pl-1">
                 <Filter size={12} />
-                Khu vực:
+                {LABELS.UI.TABLE_MANAGER.ZONE_FILTER}
               </span>
               {zones.map((zone) => (
                 <button
@@ -296,7 +296,7 @@ export const TableManager = ({ restaurant, myBranches, selectedSubTab, onSubTabC
                       : 'bg-white dark:bg-slate-900 text-gray-500 hover:bg-gray-100 dark:hover:bg-slate-800'
                   }`}
                 >
-                  {zone === 'ALL' ? 'Tất cả' : zone}
+                  {zone === 'ALL' ? LABELS.UI.TABLE_MANAGER.ALL : zone}
                 </button>
               ))}
             </div>
@@ -304,8 +304,8 @@ export const TableManager = ({ restaurant, myBranches, selectedSubTab, onSubTabC
 
           {loading ? (
             <div className="flex flex-col items-center justify-center py-20 text-gray-400">
-              <RefreshCw className="animate-spin text-primary mb-3" size={32} />
-              <span className="text-xs font-bold">Đang tải danh sách bàn ăn...</span>
+              <RefreshCw className="animate-spin text-primary-ink mb-3" size={32} />
+              <span className="text-xs font-bold">{LABELS.UI.TABLE_MANAGER.LOADING}</span>
             </div>
           ) : tables.length === 0 ? (
             <div className="bg-white dark:bg-slate-900 border border-dashed border-gray-200 dark:border-slate-800 rounded-3xl p-12 text-center text-gray-400">
@@ -314,7 +314,7 @@ export const TableManager = ({ restaurant, myBranches, selectedSubTab, onSubTabC
             </div>
           ) : filteredTables.length === 0 ? (
             <div className="bg-white dark:bg-slate-900 border border-dashed border-gray-200 dark:border-slate-800 rounded-3xl p-12 text-center text-gray-400">
-              <span className="text-xs font-bold block">Không có bàn ăn nào trong khu vực này</span>
+              <span className="text-xs font-bold block">{LABELS.UI.TABLE_MANAGER.EMPTY_ZONE}</span>
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
@@ -327,24 +327,24 @@ export const TableManager = ({ restaurant, myBranches, selectedSubTab, onSubTabC
                 // Color mapping
                 let statusColor = 'border-emerald-100 dark:border-emerald-950/20';
                 let accentColor = 'bg-emerald-500';
-                let badgeClass = 'bg-emerald-50 dark:bg-emerald-950/20 text-emerald-600 dark:text-emerald-400';
-                let statusLabel = 'Trống';
+                let badgeClass = 'bg-emerald-50 dark:bg-emerald-950/20 text-emerald-700 dark:text-emerald-400';
+                let statusLabel = LABELS.UI.TABLE_MANAGER.STATUS_FREE;
                 
                 if (isOccupied) {
                   statusColor = 'border-amber-100 dark:border-amber-950/20';
                   accentColor = 'bg-amber-500';
-                  badgeClass = 'bg-amber-50 dark:bg-amber-950/20 text-amber-600 dark:text-amber-400';
-                  statusLabel = 'Đang dùng';
+                  badgeClass = 'bg-amber-50 dark:bg-amber-950/20 text-amber-700 dark:text-amber-400';
+                  statusLabel = LABELS.UI.TABLE_MANAGER.LABEL_OCCUPIED;
                 } else if (isReserved) {
                   statusColor = 'border-blue-100 dark:border-blue-950/20';
                   accentColor = 'bg-blue-500';
                   badgeClass = 'bg-blue-50 dark:bg-blue-950/20 text-blue-600 dark:text-blue-400';
-                  statusLabel = 'Đặt trước';
+                  statusLabel = LABELS.UI.TABLE_MANAGER.RESERVE;
                 } else if (isDirty) {
                   statusColor = 'border-rose-100 dark:border-rose-950/20';
                   accentColor = 'bg-rose-500';
                   badgeClass = 'bg-rose-50 dark:bg-rose-950/20 text-rose-600 dark:text-rose-400';
-                  statusLabel = 'Cần dọn';
+                  statusLabel = LABELS.UI.TABLE_MANAGER.LABEL_CLEANING;
                 }
 
                 return (
@@ -361,10 +361,10 @@ export const TableManager = ({ restaurant, myBranches, selectedSubTab, onSubTabC
 
                     <div className="pl-2">
                       <div className="flex items-start justify-between gap-2">
-                        <h3 className="font-extrabold text-sm text-gray-800 dark:text-white line-clamp-1 group-hover:text-primary transition-colors">
+                        <h3 className="font-extrabold text-sm text-gray-800 dark:text-white line-clamp-1 group-hover:text-primary-ink transition-colors">
                           {table.name}
                         </h3>
-                        <span className="text-[9px] text-gray-400 dark:text-slate-500 font-bold bg-gray-50 dark:bg-slate-950 px-2 py-0.5 rounded-lg border border-gray-100 dark:border-slate-800/80">
+                        <span className="text-[9px] text-gray-400 dark:text-slate-400 font-bold bg-gray-50 dark:bg-slate-950 px-2 py-0.5 rounded-lg border border-gray-100 dark:border-slate-800/80">
                           {table.zone || 'Khu chung'}
                         </span>
                       </div>
@@ -377,14 +377,14 @@ export const TableManager = ({ restaurant, myBranches, selectedSubTab, onSubTabC
                         </span>
 
                         {/* Capacity Info */}
-                        <div className="flex items-center gap-1.5 text-[10px] text-gray-400 dark:text-slate-500 font-bold pl-0.5 mt-1">
+                        <div className="flex items-center gap-1.5 text-[10px] text-gray-400 dark:text-slate-400 font-bold pl-0.5 mt-1">
                           <Users size={12} className="text-gray-400" />
-                          <span>👥 {table.capacity || 4} chỗ {isOccupied && `| 👤 Ngồi: ${table.currentGuests || 2}`}</span>
+                          <span>👥 {table.capacity || 4} {LABELS.UI.TABLE_MANAGER.SEATS} {isOccupied && LABELS.UI.TABLE_MANAGER.GUESTS(table.currentGuests || 2)}</span>
                         </div>
 
                         {/* Description/Note if exists */}
                         {table.note && (
-                          <div className="flex items-start gap-1 text-[9px] text-gray-400 dark:text-slate-500 font-medium pl-0.5 mt-1 border-t border-gray-50 dark:border-slate-800/40 pt-1.5">
+                          <div className="flex items-start gap-1 text-[9px] text-gray-400 dark:text-slate-400 font-medium pl-0.5 mt-1 border-t border-gray-50 dark:border-slate-800/40 pt-1.5">
                             <FileText size={10} className="text-gray-400 mt-0.5 shrink-0" />
                             <span className="line-clamp-1 italic">{table.note}</span>
                           </div>
@@ -399,48 +399,48 @@ export const TableManager = ({ restaurant, myBranches, selectedSubTab, onSubTabC
                           <div className="flex gap-1 w-full">
                             <button
                               onClick={() => updateStatus(table, 'OCCUPIED')}
-                              className="text-[9px] font-black uppercase flex-1 py-1 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 hover:bg-amber-500/20 text-center transition-all cursor-pointer"
+                              className="text-[9px] font-black uppercase flex-1 py-1 rounded-xl bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20 hover:bg-amber-500/20 text-center transition-all cursor-pointer"
                             >
-                              Sử dụng
+                              {LABELS.UI.TABLE_MANAGER.USE}
                             </button>
                             <button
                               onClick={() => updateStatus(table, 'RESERVED')}
-                              className="text-[9px] font-black uppercase flex-1 py-1 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 hover:bg-blue-500/20 text-center transition-all cursor-pointer"
+                              className="text-[9px] font-black uppercase flex-1 py-1 rounded-xl bg-blue-500/10 text-blue-700 dark:text-blue-400 border border-blue-500/20 hover:bg-blue-500/20 text-center transition-all cursor-pointer"
                             >
-                              Đặt trước
+                              {LABELS.UI.TABLE_MANAGER.RESERVE}
                             </button>
                           </div>
                         )}
                         {isOccupied && (
                           <button
                             onClick={() => updateStatus(table, 'DIRTY')}
-                            className="text-[9px] font-black uppercase w-full py-1.5 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-450 border border-rose-500/20 hover:bg-rose-500/20 text-center transition-all cursor-pointer"
+                            className="text-[9px] font-black uppercase w-full py-1.5 rounded-xl bg-rose-500/10 text-rose-700 dark:text-rose-400 border border-rose-500/20 hover:bg-rose-500/20 text-center transition-all cursor-pointer"
                           >
-                            Trả bàn / Cần dọn
+                            {LABELS.UI.TABLE_MANAGER.RELEASE}
                           </button>
                         )}
                         {isReserved && (
                           <div className="flex gap-1 w-full">
                             <button
                               onClick={() => updateStatus(table, 'OCCUPIED')}
-                              className="text-[9px] font-black uppercase flex-1 py-1 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500/20 text-center transition-all cursor-pointer"
+                              className="text-[9px] font-black uppercase flex-1 py-1 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500/20 text-center transition-all cursor-pointer"
                             >
-                              Nhận bàn
+                              {LABELS.UI.TABLE_MANAGER.CHECK_IN}
                             </button>
                             <button
                               onClick={() => updateStatus(table, 'FREE')}
                               className="text-[9px] font-black uppercase px-2.5 py-1 rounded-xl bg-gray-100 dark:bg-slate-800 text-gray-500 dark:text-slate-400 border border-gray-200 dark:border-slate-700 hover:bg-gray-200 text-center transition-all cursor-pointer"
                             >
-                              Hủy đặt
+                              {LABELS.UI.TABLE_MANAGER.CANCEL_RESERVATION}
                             </button>
                           </div>
                         )}
                         {isDirty && (
                           <button
                             onClick={() => updateStatus(table, 'FREE')}
-                            className="text-[9px] font-black uppercase w-full py-1.5 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500/25 text-center transition-all cursor-pointer"
+                            className="text-[9px] font-black uppercase w-full py-1.5 rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500/25 text-center transition-all cursor-pointer"
                           >
-                            Đã dọn xong 🧹
+                            {LABELS.UI.TABLE_MANAGER.CLEANED}
                           </button>
                         )}
                       </div>
@@ -449,15 +449,15 @@ export const TableManager = ({ restaurant, myBranches, selectedSubTab, onSubTabC
                       <div className="flex items-center justify-end gap-1.5 mt-1 border-t border-gray-50/50 dark:border-slate-800/40 pt-1.5">
                         <button
                           onClick={() => handleOpenEdit(table)}
-                          className="text-gray-400 hover:text-primary transition-colors p-1"
-                          title="Chỉnh sửa cấu hình bàn"
+                          className="text-gray-400 hover:text-primary-ink transition-colors p-1"
+                          title={LABELS.UI.TABLE_MANAGER.EDIT}
                         >
                           <Edit2 size={12} />
                         </button>
                         <button
                           onClick={() => handleDelete(table)}
                           className="text-gray-400 hover:text-rose-500 transition-colors p-1"
-                          title="Xóa bàn"
+                          title={LABELS.UI.TABLE_MANAGER.DELETE}
                         >
                           <Trash2 size={12} />
                         </button>
@@ -477,26 +477,26 @@ export const TableManager = ({ restaurant, myBranches, selectedSubTab, onSubTabC
           className="max-w-2xl bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border border-gray-100 dark:border-slate-800 rounded-3xl p-6 md:p-8 shadow-xl shadow-gray-100/50 dark:shadow-none"
         >
           <div className="flex items-center gap-3 mb-6 border-b border-gray-100 dark:border-slate-800/80 pb-4">
-            <div className="w-10 h-10 rounded-2xl bg-primary/10 flex items-center justify-center text-primary shadow-sm shadow-primary/20">
+            <div className="w-10 h-10 rounded-2xl bg-primary/10 flex items-center justify-center text-primary-ink shadow-sm shadow-primary/20">
               <Layers size={20} />
             </div>
             <div>
-              <h3 className="text-sm font-black text-gray-800 dark:text-white uppercase tracking-wider">Thiết lập thêm hàng loạt bàn</h3>
-              <p className="text-[10px] text-gray-400 dark:text-slate-500 font-bold mt-0.5">Tạo dãy bàn ăn liên tiếp theo khu vực trong vài giây</p>
+              <h3 className="text-sm font-black text-gray-800 dark:text-white uppercase tracking-wider">{LABELS.UI.TABLE_MANAGER.BULK_SETUP}</h3>
+              <p className="text-[10px] text-gray-400 dark:text-slate-400 font-bold mt-0.5">{LABELS.UI.TABLE_MANAGER.BULK_SETUP_HINT}</p>
             </div>
           </div>
 
           <form onSubmit={handleBulkSubmit} className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-2">
-                <label className="text-xs font-black text-gray-700 dark:text-slate-350 flex items-center gap-1.5">
+                <label className="text-xs font-black text-gray-700 dark:text-slate-300 flex items-center gap-1.5">
                   <LayoutGrid size={14} className="text-gray-400" />
-                  Tiền tố tên bàn ăn <span className="text-rose-500">*</span>
+                  {LABELS.UI.TABLE_MANAGER.PREFIX_LABEL} <span className="text-rose-600 dark:text-rose-400">*</span>
                 </label>
                 <Input
                   required
                   type="text"
-                  placeholder="Ví dụ: Bàn A, Khu VIP..."
+                  placeholder={LABELS.UI.TABLE_MANAGER.PREFIX_PLACEHOLDER}
                   value={bulkPrefix}
                   onChange={(e) => setBulkPrefix((e.target as HTMLInputElement).value)}
                   className="w-full bg-gray-50 dark:bg-slate-950/40 border border-gray-200 dark:border-slate-800/80 rounded-2xl py-3 px-4 outline-none focus:border-primary text-xs font-bold dark:text-slate-200 focus:ring-2 focus:ring-primary/10 transition-all"
@@ -504,14 +504,14 @@ export const TableManager = ({ restaurant, myBranches, selectedSubTab, onSubTabC
               </div>
 
               <div className="space-y-2">
-                <label className="text-xs font-black text-gray-700 dark:text-slate-350 flex items-center gap-1.5">
+                <label className="text-xs font-black text-gray-700 dark:text-slate-300 flex items-center gap-1.5">
                   <Filter size={14} className="text-gray-400" />
-                  Khu vực <span className="text-rose-500">*</span>
+                  {LABELS.UI.TABLE_MANAGER.ZONE_LABEL} <span className="text-rose-600 dark:text-rose-400">*</span>
                 </label>
                 <Input
                   required
                   type="text"
-                  placeholder="Ví dụ: Tầng 1, Sân vườn, VIP..."
+                  placeholder={LABELS.UI.TABLE_MANAGER.ZONE_PLACEHOLDER}
                   value={bulkZone}
                   onChange={(e) => setBulkZone((e.target as HTMLInputElement).value)}
                   className="w-full bg-gray-50 dark:bg-slate-950/40 border border-gray-200 dark:border-slate-800/80 rounded-2xl py-3 px-4 outline-none focus:border-primary text-xs font-bold dark:text-slate-200 focus:ring-2 focus:ring-primary/10 transition-all"
@@ -521,9 +521,9 @@ export const TableManager = ({ restaurant, myBranches, selectedSubTab, onSubTabC
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <div className="space-y-2">
-                <label className="text-xs font-black text-gray-700 dark:text-slate-350 flex items-center gap-1.5">
+                <label className="text-xs font-black text-gray-700 dark:text-slate-300 flex items-center gap-1.5">
                   <Users size={14} className="text-gray-400" />
-                  Sức chứa (Mỗi bàn) <span className="text-rose-500">*</span>
+                  {LABELS.UI.TABLE_MANAGER.CAPACITY_EACH} <span className="text-rose-600 dark:text-rose-400">*</span>
                 </label>
                 <Input
                   required
@@ -538,7 +538,7 @@ export const TableManager = ({ restaurant, myBranches, selectedSubTab, onSubTabC
 
               <div className="space-y-2">
                 <label className="text-xs font-black text-gray-700 dark:text-slate-355 flex items-center gap-1">
-                  Bắt đầu từ số <span className="text-rose-500">*</span>
+                  {LABELS.UI.TABLE_MANAGER.FROM_NUMBER} <span className="text-rose-600 dark:text-rose-400">*</span>
                 </label>
                 <Input
                   required
@@ -552,7 +552,7 @@ export const TableManager = ({ restaurant, myBranches, selectedSubTab, onSubTabC
 
               <div className="space-y-2">
                 <label className="text-xs font-black text-gray-700 dark:text-slate-355 flex items-center gap-1">
-                  Đến số <span className="text-rose-500">*</span>
+                  {LABELS.UI.TABLE_MANAGER.TO_NUMBER} <span className="text-rose-600 dark:text-rose-400">*</span>
                 </label>
                 <Input
                   required
@@ -566,11 +566,11 @@ export const TableManager = ({ restaurant, myBranches, selectedSubTab, onSubTabC
             </div>
 
             {bulkFrom <= bulkTo && (
-              <div className="p-4 bg-emerald-500/5 dark:bg-emerald-500/10 border border-emerald-500/20 rounded-2xl text-[11px] text-emerald-600 dark:text-emerald-400 font-bold flex items-start gap-2.5 animate-in fade-in slide-in-from-top-1 duration-200">
+              <div className="p-4 bg-emerald-500/5 dark:bg-emerald-500/10 border border-emerald-500/20 rounded-2xl text-[11px] text-emerald-700 dark:text-emerald-400 font-bold flex items-start gap-2.5 animate-in fade-in slide-in-from-top-1 duration-200">
                 <CheckCircle size={15} className="mt-0.5 shrink-0" />
                 <div>
-                  <p className="font-extrabold uppercase tracking-wide">Xem trước kết quả:</p>
-                  <p className="mt-0.5 font-medium">Hệ thống sẽ tạo ra <span className="underline font-black">{bulkTo - bulkFrom + 1} bàn</span> mới thuộc khu vực <span className="underline font-black">&quot;{bulkZone}&quot;</span>: <span className="italic font-bold">{bulkPrefix}{bulkFrom}</span>, ..., <span className="italic font-bold">{bulkPrefix}{bulkTo}</span>. Mỗi bàn có sức chứa {bulkCapacity} khách.</p>
+                  <p className="font-extrabold uppercase tracking-wide">{LABELS.UI.TABLE_MANAGER.PREVIEW}</p>
+                  <p className="mt-0.5 font-medium">{LABELS.UI.TABLE_MANAGER.PREVIEW_CREATE} <span className="underline font-black">{bulkTo - bulkFrom + 1} {LABELS.UI.TABLE_MANAGER.TABLES}</span> {LABELS.UI.TABLE_MANAGER.PREVIEW_IN_ZONE} <span className="underline font-black">&quot;{bulkZone}&quot;</span>: <span className="italic font-bold">{bulkPrefix}{bulkFrom}</span>, ..., <span className="italic font-bold">{bulkPrefix}{bulkTo}</span>{LABELS.UI.TABLE_MANAGER.PREVIEW_CAPACITY} {bulkCapacity} {LABELS.UI.TABLE_MANAGER.GUESTS_SUFFIX}</p>
                 </div>
               </div>
             )}
@@ -583,14 +583,14 @@ export const TableManager = ({ restaurant, myBranches, selectedSubTab, onSubTabC
                 disabled={submitting}
                 className="px-6 py-2.5 font-bold rounded-2xl"
               >
-                Quay lại
+                {LABELS.UI.TABLE_MANAGER.BACK}
               </Button>
               <Button
                 type="submit"
                 disabled={submitting || bulkFrom > bulkTo}
                 className="bg-primary hover:bg-primary-light text-white font-bold px-8 py-2.5 rounded-2xl shadow-md shadow-primary/20 transition-all active:scale-[0.98]"
               >
-                {submitting ? 'Đang tạo...' : 'Tạo hàng loạt'}
+                {submitting ? LABELS.UI.TABLE_MANAGER.CREATING : LABELS.UI.TABLE_MANAGER.BULK_CREATE}
               </Button>
             </div>
           </form>
@@ -613,18 +613,18 @@ export const TableManager = ({ restaurant, myBranches, selectedSubTab, onSubTabC
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.9, opacity: 0, y: 20 }}
               transition={{ type: 'spring', damping: 25, stiffness: 350 }}
-              className="modal-card max-w-md w-full relative z-10 p-6 md:p-8 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border border-white/20 dark:border-slate-850 rounded-3xl shadow-2xl"
+              className="modal-card max-w-md w-full relative z-10 p-6 md:p-8 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border border-white/20 dark:border-slate-800 rounded-3xl shadow-2xl"
             >
               <div className="flex items-center gap-3 mb-6">
-                <div className="w-10 h-10 rounded-2xl bg-primary/10 flex items-center justify-center text-primary shadow-sm shadow-primary/20">
+                <div className="w-10 h-10 rounded-2xl bg-primary/10 flex items-center justify-center text-primary-ink shadow-sm shadow-primary/20">
                   <Grid size={20} />
                 </div>
                 <div>
                   <h3 className="text-sm font-black text-gray-800 dark:text-white uppercase tracking-wider">
-                    {editingTableId ? 'Cấu hình bàn ăn' : 'Thêm bàn ăn mới'}
+                    {editingTableId ? LABELS.UI.TABLE_MANAGER.EDIT_TITLE : LABELS.UI.TABLE_MANAGER.ADD_TITLE}
                   </h3>
-                  <p className="text-[10px] text-gray-400 dark:text-slate-500 font-bold mt-0.5">
-                    {editingTableId ? 'Chỉnh sửa tên, khu vực và sức chứa của bàn' : 'Tạo một bàn ăn mới cho chi nhánh hiện tại'}
+                  <p className="text-[10px] text-gray-400 dark:text-slate-400 font-bold mt-0.5">
+                    {editingTableId ? LABELS.UI.TABLE_MANAGER.EDIT_SUBTITLE : LABELS.UI.TABLE_MANAGER.ADD_SUBTITLE}
                   </p>
                 </div>
               </div>
@@ -632,14 +632,14 @@ export const TableManager = ({ restaurant, myBranches, selectedSubTab, onSubTabC
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <label className="text-xs font-black text-gray-700 dark:text-slate-350 flex items-center gap-1.5">
+                    <label className="text-xs font-black text-gray-700 dark:text-slate-300 flex items-center gap-1.5">
                       <LayoutGrid size={14} className="text-gray-400" />
-                      Tên bàn ăn <span className="text-rose-500">*</span>
+                      {LABELS.UI.TABLE_MANAGER.NAME_LABEL} <span className="text-rose-600 dark:text-rose-400">*</span>
                     </label>
                     <Input
                       required
                       type="text"
-                      placeholder="Ví dụ: Bàn A1..."
+                      placeholder={LABELS.UI.TABLE_MANAGER.NAME_PLACEHOLDER}
                       value={tableName}
                       onChange={(e) => setTableName((e.target as HTMLInputElement).value)}
                       className="w-full bg-gray-50 dark:bg-slate-950/40 border border-gray-200 dark:border-slate-800/80 rounded-2xl py-3 px-4 outline-none focus:border-primary text-xs font-bold dark:text-slate-200 focus:ring-2 focus:ring-primary/10 transition-all"
@@ -647,14 +647,14 @@ export const TableManager = ({ restaurant, myBranches, selectedSubTab, onSubTabC
                   </div>
 
                   <div className="space-y-2">
-                    <label className="text-xs font-black text-gray-700 dark:text-slate-350 flex items-center gap-1.5">
+                    <label className="text-xs font-black text-gray-700 dark:text-slate-300 flex items-center gap-1.5">
                       <Filter size={14} className="text-gray-400" />
-                      Khu vực <span className="text-rose-500">*</span>
+                      {LABELS.UI.TABLE_MANAGER.ZONE_LABEL} <span className="text-rose-600 dark:text-rose-400">*</span>
                     </label>
                     <Input
                       required
                       type="text"
-                      placeholder="Tầng 1, VIP..."
+                      placeholder={LABELS.UI.TABLE_MANAGER.ZONE_PLACEHOLDER_SHORT}
                       value={tableZone}
                       onChange={(e) => setTableZone((e.target as HTMLInputElement).value)}
                       className="w-full bg-gray-50 dark:bg-slate-950/40 border border-gray-200 dark:border-slate-800/80 rounded-2xl py-3 px-4 outline-none focus:border-primary text-xs font-bold dark:text-slate-200 focus:ring-2 focus:ring-primary/10 transition-all"
@@ -665,14 +665,14 @@ export const TableManager = ({ restaurant, myBranches, selectedSubTab, onSubTabC
                 <div className="space-y-2">
                   <label className="text-xs font-black text-gray-700 dark:text-slate-355 flex items-center gap-1.5">
                     <Users size={14} className="text-gray-400" />
-                    Sức chứa (Số khách tối đa) <span className="text-rose-500">*</span>
+                    {LABELS.UI.TABLE_MANAGER.CAPACITY_LABEL} <span className="text-rose-600 dark:text-rose-400">*</span>
                   </label>
                   <Input
                     required
                     type="number"
                     min={1}
                     max={100}
-                    placeholder="Sức chứa mặc định là 4"
+                    placeholder={LABELS.UI.TABLE_MANAGER.CAPACITY_PLACEHOLDER}
                     value={tableCapacity}
                     onChange={(e) => setTableCapacity(Number((e.target as HTMLInputElement).value))}
                     className="w-full bg-gray-50 dark:bg-slate-950/40 border border-gray-200 dark:border-slate-800/80 rounded-2xl py-3 px-4 outline-none focus:border-primary text-xs font-bold dark:text-slate-200 focus:ring-2 focus:ring-primary/10 transition-all"
@@ -682,11 +682,11 @@ export const TableManager = ({ restaurant, myBranches, selectedSubTab, onSubTabC
                 <div className="space-y-2">
                   <label className="text-xs font-black text-gray-700 dark:text-slate-355 flex items-center gap-1.5">
                     <FileText size={14} className="text-gray-400" />
-                    Ghi chú / Mô tả
+                    {LABELS.UI.TABLE_MANAGER.NOTE_LABEL}
                   </label>
                   <Input
                     type="text"
-                    placeholder="Ví dụ: Bàn gần cửa sổ, Đã hỏng ghế..."
+                    placeholder={LABELS.UI.TABLE_MANAGER.NOTE_PLACEHOLDER}
                     value={tableNote}
                     onChange={(e) => setTableNote((e.target as HTMLInputElement).value)}
                     className="w-full bg-gray-50 dark:bg-slate-950/40 border border-gray-200 dark:border-slate-800/80 rounded-2xl py-3 px-4 outline-none focus:border-primary text-xs font-bold dark:text-slate-200 focus:ring-2 focus:ring-primary/10 transition-all"
@@ -702,7 +702,7 @@ export const TableManager = ({ restaurant, myBranches, selectedSubTab, onSubTabC
                     disabled={submitting}
                     className="rounded-2xl font-bold py-2.5"
                   >
-                    Hủy
+                    {LABELS.UI.TABLE_MANAGER.CANCEL}
                   </Button>
                   <Button
                     type="submit"
@@ -710,7 +710,7 @@ export const TableManager = ({ restaurant, myBranches, selectedSubTab, onSubTabC
                     disabled={submitting || !tableName.trim()}
                     className="bg-primary hover:bg-primary-light text-white font-bold rounded-2xl shadow-md shadow-primary/20 transition-all active:scale-[0.98] py-2.5"
                   >
-                    {submitting ? 'Đang lưu...' : 'Lưu lại'}
+                    {submitting ? LABELS.UI.TABLE_MANAGER.SAVING : LABELS.UI.TABLE_MANAGER.SAVE}
                   </Button>
                 </div>
               </form>

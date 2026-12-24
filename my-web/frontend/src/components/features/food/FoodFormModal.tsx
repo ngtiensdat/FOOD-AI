@@ -143,7 +143,7 @@ export const FoodFormModal = ({
         {/* Header */}
         <div className="flex justify-between items-center pb-4 border-b border-gray-100 dark:border-slate-800 mb-4">
           <h3 className="text-lg font-black text-gray-900 dark:text-white flex items-center gap-2.5">
-            {editingFood ? <Edit className="text-blue-500" size={20} /> : <Plus className="text-primary" size={20} />} 
+            {editingFood ? <Edit className="text-blue-500" size={20} /> : <Plus className="text-primary-ink" size={20} />} 
             <span>{editingFood ? LABELS.RESTAURANT.MODAL.EDIT_TITLE : LABELS.RESTAURANT.MODAL.ADD_TITLE}</span>
           </h3>
           <Button 
@@ -162,7 +162,7 @@ export const FoodFormModal = ({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
             <div className="space-y-1.5">
               <label className="text-xs font-bold text-gray-700 dark:text-slate-300 ml-0.5">
-                {LABELS.RESTAURANT.MODAL.BRANCH_LABEL} <span className="text-rose-500">*</span>
+                {LABELS.RESTAURANT.MODAL.BRANCH_LABEL} <span className="text-rose-600 dark:text-rose-400">*</span>
               </label>
               <select
                 required
@@ -181,7 +181,7 @@ export const FoodFormModal = ({
               </select>
               {Boolean(formData.address) && (
                 <div className="flex items-center gap-1.5 text-[11px] text-gray-500 dark:text-slate-400 mt-1">
-                  <MapPin size={12} className="text-primary shrink-0" />
+                  <MapPin size={12} className="text-primary-ink shrink-0" />
                   <span className="truncate">{String(formData.address)}</span>
                 </div>
               )}
@@ -206,7 +206,7 @@ export const FoodFormModal = ({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
             <div className="space-y-1.5">
               <label className="text-xs font-bold text-gray-700 dark:text-slate-300 ml-0.5">
-                {LABELS.FORM.FOOD_NAME} <span className="text-rose-500">*</span>
+                {LABELS.FORM.FOOD_NAME} <span className="text-rose-600 dark:text-rose-400">*</span>
               </label>
               <Input 
                 variant="none"
@@ -219,7 +219,7 @@ export const FoodFormModal = ({
 
             <div className="space-y-1.5">
               <label className="text-xs font-bold text-gray-700 dark:text-slate-300 ml-0.5">
-                {LABELS.FORM.PRICE} (VNĐ) <span className="text-rose-500">*</span>
+                {LABELS.FORM.PRICE} {LABELS.UI.FOOD_FORM_MODAL.CURRENCY} <span className="text-rose-600 dark:text-rose-400">*</span>
               </label>
               <Input 
                 variant="none"
@@ -239,7 +239,7 @@ export const FoodFormModal = ({
             </label>
             <Input 
               variant="none"
-              placeholder="VD: Cay, Món chay, Bán chạy, Ăn vặt..."
+              placeholder={LABELS.UI.FOOD_FORM_MODAL.TAGS_PLACEHOLDER}
               className="w-full bg-gray-50 dark:bg-slate-900/50 border border-gray-200 dark:border-slate-800 rounded-xl py-2.5 px-3.5 text-xs font-semibold text-gray-800 dark:text-slate-200 outline-none focus:border-primary focus:ring-2 focus:ring-primary/10 transition-all"
               value={formData.tags} 
               onChange={e => handleFieldChange('tags', e.target.value)} 
@@ -250,7 +250,7 @@ export const FoodFormModal = ({
           <div className="bg-gray-50/70 dark:bg-slate-900/40 border border-gray-100 dark:border-slate-800/80 rounded-2xl p-3.5 space-y-2.5">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-gray-700 dark:text-slate-300 flex items-center gap-1.5">
-                <Activity size={14} className="text-primary" />
+                <Activity size={14} className="text-primary-ink" />
                 {LABELS.ANALYTICS.NUTRITION_GROUP}
               </span>
               <span className="text-[10px] text-gray-400">
@@ -362,7 +362,7 @@ export const FoodFormModal = ({
               {isSubmitting ? (
                 <>
                   <Loader2 size={16} className="animate-spin" />
-                  {isUploadingImage ? 'Đang tải ảnh và lưu...' : LABELS.COMMON.PROCESSING}
+                  {isUploadingImage ? LABELS.UI.FOOD_FORM_MODAL.UPLOADING_SAVING : LABELS.COMMON.PROCESSING}
                 </>
               ) : (
                 editingFood ? LABELS.RESTAURANT.MODAL.SUBMIT_EDIT : LABELS.RESTAURANT.MODAL.SUBMIT_ADD

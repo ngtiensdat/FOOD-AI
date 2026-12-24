@@ -189,7 +189,7 @@ export const LevelBadgeManagerTab = () => {
       <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
         <div>
           <h2 className="text-2xl font-bold text-gray-800 dark:text-slate-100 flex items-center gap-2 mb-1">
-            <Award className="text-primary animate-bounce" size={28} />
+            <Award className="text-primary-ink animate-bounce" size={28} />
             {bmLabels.TITLE}
           </h2>
           <p className="text-sm text-gray-500 dark:text-slate-400">{bmLabels.DESC}</p>
@@ -221,7 +221,7 @@ export const LevelBadgeManagerTab = () => {
         {/* Form Add Config */}
         <div className="card-premium p-6 bg-gradient-to-br from-amber-500/5 via-orange-500/5 to-transparent border-amber-500/20 shadow-md">
           <h3 className="text-body font-black text-gray-800 dark:text-slate-100 flex items-center gap-2 mb-6">
-            <Plus size={20} className="text-primary" />
+            <Plus size={20} className="text-primary-ink" />
             {bmLabels.ADD_BADGE_FORM_TITLE}
           </h3>
 
@@ -481,9 +481,9 @@ export const LevelBadgeManagerTab = () => {
       {showBadgeLists && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 pt-8 border-t border-gray-100 dark:border-slate-800/80 animate-in fade-in slide-in-from-bottom-4 duration-300">
           {/* Customer badges */}
-          <div className="card-premium p-6 space-y-4 shadow-md border-gray-150 dark:border-slate-800">
+          <div className="card-premium p-6 space-y-4 shadow-md border-gray-200 dark:border-slate-800">
             <h3 className="text-body font-black text-gray-800 dark:text-slate-100 flex items-center gap-2 border-b border-gray-100 dark:border-slate-800 pb-3">
-              <User size={18} className="text-emerald-500" />
+              <User size={18} className="text-emerald-700 dark:text-emerald-400" />
               {bmLabels.CUSTOMER_BADGES_TITLE(customerBadges.length)}
             </h3>
 
@@ -522,7 +522,7 @@ export const LevelBadgeManagerTab = () => {
           </div>
 
           {/* Restaurant badges */}
-          <div className="card-premium p-6 space-y-4 shadow-md border-gray-150 dark:border-slate-800">
+          <div className="card-premium p-6 space-y-4 shadow-md border-gray-200 dark:border-slate-800">
             <h3 className="text-body font-black text-gray-800 dark:text-slate-100 flex items-center gap-2 border-b border-gray-100 dark:border-slate-800 pb-3">
               <Store size={18} className="text-blue-500" />
               {bmLabels.RESTAURANT_BADGES_TITLE(restaurantBadges.length)}

@@ -195,7 +195,7 @@ export function PreferenceSettingsModal({
           {/* Header */}
           <div className="p-5 border-b border-orange-50 dark:border-slate-800/60 flex items-center justify-between shrink-0 bg-white dark:bg-slate-900">
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-xl bg-orange-500/10 flex items-center justify-center text-orange-500">
+              <div className="w-8 h-8 rounded-xl bg-orange-500/10 flex items-center justify-center text-orange-700 dark:text-orange-400">
                 <Sparkles size={16} />
               </div>
               <h3 className="text-sm font-extrabold text-slate-800 dark:text-slate-100">
@@ -230,11 +230,11 @@ export function PreferenceSettingsModal({
                     size="none"
                     className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all relative ${
                       isSelected
-                        ? 'bg-slate-100 dark:bg-slate-800 text-orange-500 shadow-sm'
+                        ? 'bg-slate-100 dark:bg-slate-800 text-orange-700 dark:text-orange-400 shadow-sm'
                         : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-300 hover:bg-slate-50/50 dark:hover:bg-slate-800/30'
                     }`}
                   >
-                    <Icon size={14} className={isSelected ? 'text-orange-500' : 'text-slate-400'} />
+                    <Icon size={14} className={isSelected ? 'text-orange-700 dark:text-orange-400' : 'text-slate-400'} />
                     {tab.label}
                     {isSelected && (
                       <motion.div

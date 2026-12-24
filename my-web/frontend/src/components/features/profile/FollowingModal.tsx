@@ -76,7 +76,7 @@ export const FollowingModal = ({
         </Button>
 
         <h3 className="text-h3 font-black text-gray-900 dark:text-white mb-6 flex items-center gap-2">
-          <Users size={22} className="text-primary" />
+          <Users size={22} className="text-primary-ink" />
           <span>{modalTitle}</span>
         </h3>
 
@@ -85,7 +85,7 @@ export const FollowingModal = ({
             <LogoSpinner size="sm" />
           </div>
         ) : error ? (
-          <div className="text-center py-8 text-red-500 font-semibold text-small flex flex-col items-center gap-2">
+          <div className="text-center py-8 text-red-600 dark:text-rose-400 font-semibold text-small flex flex-col items-center gap-2">
             <Lock size={32} className="text-red-400 mb-2" />
             <span>{error}</span>
           </div>
@@ -115,11 +115,11 @@ export const FollowingModal = ({
                           src={userAvatar} 
                           name={followingUser.name} 
                           size={40} 
-                          className="bg-primary/10 text-primary font-black text-body shrink-0" 
+                          className="bg-primary/10 text-primary-ink font-black text-body shrink-0" 
                           fallbackClassName="!bg-transparent"
                         />
                         <div>
-                          <h5 className="text-body font-bold text-gray-800 dark:text-slate-200 hover:text-primary transition-colors">
+                          <h5 className="text-body font-bold text-gray-800 dark:text-slate-200 hover:text-primary-ink transition-colors">
                             {userName}
                           </h5>
                           <p className="text-mini text-gray-400 dark:text-gray-400 font-medium">
@@ -152,11 +152,11 @@ export const FollowingModal = ({
                           src={coverImage} 
                           name={restaurantItem.name} 
                           size={40} 
-                          className="rounded-xl bg-orange-50 dark:bg-slate-800/50 text-primary font-black text-body shrink-0" 
+                          className="rounded-xl bg-orange-50 dark:bg-slate-800/50 text-primary-ink font-black text-body shrink-0" 
                           fallbackClassName="!bg-transparent"
                         />
                         <div>
-                          <h5 className="text-body font-bold text-gray-800 dark:text-slate-200 hover:text-primary transition-colors">
+                          <h5 className="text-body font-bold text-gray-800 dark:text-slate-200 hover:text-primary-ink transition-colors">
                             {restaurantItem.name}
                           </h5>
                           {restaurantItem.mapUrl ? (
@@ -165,7 +165,7 @@ export const FollowingModal = ({
                                 e.stopPropagation();
                                 window.open(restaurantItem.mapUrl, '_blank', 'noopener,noreferrer');
                               }}
-                              className="text-mini text-gray-400 dark:text-gray-400 font-medium line-clamp-1 hover:text-primary hover:underline cursor-pointer"
+                              className="text-mini text-gray-400 dark:text-gray-400 font-medium line-clamp-1 hover:text-primary-ink hover:underline cursor-pointer"
                               title={LABELS.FOOD.VIEW_MAP}
                             >
                               {address}

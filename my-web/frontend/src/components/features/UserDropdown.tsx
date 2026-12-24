@@ -45,7 +45,7 @@ export const UserDropdown = ({ user, onLogout, onSettingsClick, onClose }: UserD
       >
         <Avatar src={user.avatar} name={user.name} size={36} className="border border-white/50" />
         <div className="flex flex-col min-w-0 text-left">
-          <p className="text-xs font-bold text-gray-800 dark:text-gray-900 mixed:text-gray-900 truncate group-hover:text-primary transition-colors">
+          <p className="text-xs font-bold text-gray-800 dark:text-gray-900 mixed:text-gray-900 truncate group-hover:text-primary-ink transition-colors">
             {user.name}
           </p>
           <p className="text-[10px] text-gray-400 dark:text-gray-500 mixed:text-gray-500 uppercase tracking-widest font-black">
@@ -59,29 +59,29 @@ export const UserDropdown = ({ user, onLogout, onSettingsClick, onClose }: UserD
 
       {user.role === UserRole.ADMIN && (
         <Link href="/admin" onClick={(e) => handleItemClick(e)} className="dropdown-item">
-          <Shield size={18} className="text-primary" /> {LABELS.NAV.ADMIN_PANEL}
+          <Shield size={18} className="text-primary-ink" /> {LABELS.NAV.ADMIN_PANEL}
         </Link>
       )}
       {user.role === UserRole.RESTAURANT && (
         <>
           <Link href="/restaurant-admin" onClick={(e) => handleItemClick(e)} className="dropdown-item">
-            <Store size={18} className="text-primary" /> {LABELS.NAV.RESTAURANT_PANEL}
+            <Store size={18} className="text-primary-ink" /> {LABELS.NAV.RESTAURANT_PANEL}
           </Link>
           {(user as { restaurantId?: number }).restaurantId ? (
             <Link href={`/restaurant/${(user as { restaurantId?: number }).restaurantId}`} onClick={(e) => handleItemClick(e)} className="dropdown-item">
-              <ExternalLink size={18} className="text-primary" /> {LABELS.NAV.MY_RESTAURANT_PAGE}
+              <ExternalLink size={18} className="text-primary-ink" /> {LABELS.NAV.MY_RESTAURANT_PAGE}
             </Link>
           ) : null}
         </>
       )}
       
       <Link href="/dashboard" onClick={(e) => handleItemClick(e)} className="dropdown-item">
-        <User size={18} className="text-primary" /> {LABELS.NAV.DASHBOARD}
+        <User size={18} className="text-primary-ink" /> {LABELS.NAV.DASHBOARD}
       </Link>
 
       {(user.role === UserRole.RESTAURANT || user.role === UserRole.STAFF) && (
         <Link href="/pos" onClick={(e) => handleItemClick(e)} className="dropdown-item">
-          <Ticket size={18} className="text-primary" /> {LABELS.NAV.POS}
+          <Ticket size={18} className="text-primary-ink" /> {LABELS.NAV.POS}
         </Link>
       )}
 
@@ -91,12 +91,12 @@ export const UserDropdown = ({ user, onLogout, onSettingsClick, onClose }: UserD
         variant="none"
         size="none"
       >
-        <Settings size={18} className="text-primary" /> {LABELS.NAV.SETTINGS}
+        <Settings size={18} className="text-primary-ink" /> {LABELS.NAV.SETTINGS}
       </Button>
 
       <Button
         onClick={(e) => handleItemClick(e, onLogout)}
-        className="w-full dropdown-item text-left text-red-500 mt-1 border-t border-gray-50 dark:border-gray-200 mixed:border-gray-200 hover:bg-red-50 dark:hover:bg-red-950/30 mixed:hover:bg-red-950/30 cursor-pointer"
+        className="w-full dropdown-item text-left text-red-600 dark:text-rose-400 mt-1 border-t border-gray-50 dark:border-gray-200 mixed:border-gray-200 hover:bg-red-50 dark:hover:bg-red-950/30 mixed:hover:bg-red-950/30 cursor-pointer"
         variant="none"
         size="none"
       >

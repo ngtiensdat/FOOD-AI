@@ -80,7 +80,7 @@ export const PosPaymentModal = ({
         // theo giỏ hàng HIỆN TẠI (không dùng lại giỏ hàng cũ).
         localStorage.removeItem(storageKey);
       }
-      if (!checkout) throw new Error('Chưa có giỏ hàng.');
+      if (!checkout) throw new Error(LABELS.UI.POS_PAYMENT.NO_CART);
       const requestId = crypto.randomUUID();
       localStorage.setItem(storageKey, requestId);
       const data = await orderService.createPaymentLink(checkout, requestId);
@@ -159,13 +159,13 @@ export const PosPaymentModal = ({
         className="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity" 
         onClick={cancelTimeLeft === 0 && error ? onClose : undefined}
       />
-      <div className="bg-white dark:bg-slate-900 border border-gray-150 dark:border-slate-800 rounded-3xl p-6 shadow-2xl max-w-2xl w-full relative z-10 space-y-5 animate-in scale-in duration-200">
+      <div className="bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 rounded-3xl p-6 shadow-2xl max-w-2xl w-full relative z-10 space-y-5 animate-in scale-in duration-200">
         
         {/* Header */}
         <div className="flex justify-between items-start border-b border-gray-100 dark:border-slate-800 pb-3">
           <div>
             <h3 className="text-base font-black text-gray-900 dark:text-white flex items-center gap-2">
-              <QrCode size={20} className="text-primary animate-pulse" />
+              <QrCode size={20} className="text-primary-ink animate-pulse" />
               {t.TITLE}
             </h3>
             <p className="text-[11px] text-gray-400 font-bold mt-0.5">
@@ -175,7 +175,7 @@ export const PosPaymentModal = ({
           {cancelTimeLeft === 0 && error && (
             <button 
               onClick={onClose} 
-              className="p-1 hover:bg-gray-100 dark:hover:bg-slate-800 rounded-lg text-gray-400 hover:text-gray-650 transition-colors"
+              className="p-1 hover:bg-gray-100 dark:hover:bg-slate-800 rounded-lg text-gray-400 hover:text-gray-600 transition-colors"
             >
               <X size={18} />
             </button>
@@ -185,30 +185,30 @@ export const PosPaymentModal = ({
         {/* Content Body */}
         {loading ? (
           <div className="py-16 flex flex-col items-center justify-center space-y-4">
-            <Loader2 size={36} className="text-primary animate-spin" />
+            <Loader2 size={36} className="text-primary-ink animate-spin" />
             <p className="text-xs font-bold text-gray-500 dark:text-slate-400">{t.LOADING}</p>
           </div>
         ) : error ? (
           <div className="py-10 flex flex-col items-center justify-center text-center space-y-3">
-            <AlertTriangle size={40} className="text-rose-500" />
+            <AlertTriangle size={40} className="text-rose-600 dark:text-rose-400" />
             <p className="text-sm font-bold text-gray-700 dark:text-slate-300">{error}</p>
-            <Button size="sm" onClick={createPayment}>Kiểm tra lại</Button>
+            <Button size="sm" onClick={createPayment}>{LABELS.UI.POS_PAYMENT.RETRY}</Button>
             <Button size="sm" onClick={onClose} className="px-5">{t.CLOSE}</Button>
           </div>
         ) : paymentStatus === 'PAID' ? (
           <div className="py-16 flex flex-col items-center justify-center space-y-3 animate-bounce">
-            <CheckCircle2 size={56} className="text-emerald-500" />
-            <p className="text-base font-extrabold text-emerald-600 dark:text-emerald-400">{t.SUCCESS}</p>
+            <CheckCircle2 size={56} className="text-emerald-700 dark:text-emerald-400" />
+            <p className="text-base font-extrabold text-emerald-700 dark:text-emerald-400">{t.SUCCESS}</p>
             <p className="text-xs text-gray-400">{t.SUCCESS_SUB}</p>
           </div>
         ) : received || isExpired ? (
           <div className="space-y-3 py-8 text-center">
             <Clock className="mx-auto" />
             <p className="font-bold">{received
-              ? 'Đã nhận tiền. Đang đối soát đơn hàng, không thu tiền lần nữa.'
-              : 'Mã đã hết thời gian hiển thị. Đang kiểm tra trạng thái với PayOS.'}</p>
-            <p>Giao dịch #{paymentData?.orderCode}</p>
-            <Button onClick={handleForceCheckStatus}><RefreshCw size={14}/> Kiểm tra lại</Button>
+              ? LABELS.UI.POS_PAYMENT.PAID_RECONCILING
+              : LABELS.UI.POS_PAYMENT.EXPIRED_CHECKING}</p>
+            <p>{LABELS.UI.POS_PAYMENT.TRANSACTION}{paymentData?.orderCode}</p>
+            <Button onClick={handleForceCheckStatus}><RefreshCw size={14}/> {LABELS.UI.POS_PAYMENT.RETRY}</Button>
             {!received && <Button onClick={handleCancelTransaction}>{t.CANCEL}</Button>}
             <Button variant="outline" onClick={onClose}>{t.CLOSE}</Button>
           </div>
@@ -224,7 +224,7 @@ export const PosPaymentModal = ({
                     className="w-full h-full object-contain"
                   />
                 ) : (
-                  <div className="text-center text-xs text-gray-400">Lỗi mã QR</div>
+                  <div className="text-center text-xs text-gray-400">{LABELS.UI.POS_PAYMENT.QR_ERROR}</div>
                 )}
               </div>
               
@@ -237,19 +237,19 @@ export const PosPaymentModal = ({
 
             {/* Billing details & status */}
             <div className="flex-1 w-full space-y-4 text-xs font-bold">
-              <div className="bg-gray-50 dark:bg-slate-950/40 border border-gray-100 dark:border-slate-850 p-4 rounded-2xl space-y-3">
+              <div className="bg-gray-50 dark:bg-slate-950/40 border border-gray-100 dark:border-slate-800 p-4 rounded-2xl space-y-3">
                 <div className="flex justify-between items-center">
                   <span className="text-gray-400">{t.AMOUNT_LABEL}</span>
-                  <span className="text-lg font-black text-primary">{formatCurrency(paymentData?.amount ?? 0)}</span>
+                  <span className="text-lg font-black text-primary-ink">{formatCurrency(paymentData?.amount ?? 0)}</span>
                 </div>
                 
-                <div className="border-t border-gray-100 dark:border-slate-850 pt-2.5 flex justify-between items-center">
+                <div className="border-t border-gray-100 dark:border-slate-800 pt-2.5 flex justify-between items-center">
                   <span className="text-gray-400">{t.DESC_LABEL}</span>
                   <div className="flex items-center gap-1">
                     <span className="font-extrabold text-gray-900 dark:text-white uppercase font-mono">{paymentData?.description}</span>
                     <button 
                       onClick={handleCopy}
-                      className="p-1 hover:bg-gray-250 dark:hover:bg-slate-800 rounded text-gray-400 hover:text-gray-650 transition-colors cursor-pointer"
+                      className="p-1 hover:bg-gray-200 dark:hover:bg-slate-800 rounded text-gray-400 hover:text-gray-600 transition-colors cursor-pointer"
                     >
                       <Copy size={13} />
                     </button>
@@ -258,7 +258,7 @@ export const PosPaymentModal = ({
               </div>
 
               {/* Status indicator */}
-              <div className="flex items-center justify-center gap-2 py-2.5 px-4 bg-amber-50 dark:bg-amber-950/20 border border-amber-100 dark:border-amber-900/30 rounded-xl text-amber-750 dark:text-amber-400">
+              <div className="flex items-center justify-center gap-2 py-2.5 px-4 bg-amber-50 dark:bg-amber-950/20 border border-amber-100 dark:border-amber-900/30 rounded-xl text-amber-700 dark:text-amber-400">
                 <span className="relative flex h-2 w-2">
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
@@ -271,7 +271,7 @@ export const PosPaymentModal = ({
                   href={paymentData.checkoutUrl} 
                   target="_blank" 
                   rel="noopener noreferrer"
-                  className="flex items-center justify-center gap-2 py-2.5 px-4 bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20 rounded-xl text-center transition-all cursor-pointer hover:scale-[1.01]"
+                  className="flex items-center justify-center gap-2 py-2.5 px-4 bg-primary/10 hover:bg-primary/20 text-primary-ink border border-primary/20 rounded-xl text-center transition-all cursor-pointer hover:scale-[1.01]"
                 >
                   <span>{t.OPEN_PORTAL}</span>
                 </a>
@@ -288,8 +288,8 @@ export const PosPaymentModal = ({
               disabled={cancelTimeLeft > 0 || checkingStatus}
               className={`flex-1 py-2.5 rounded-xl text-xs font-black uppercase border transition-all cursor-pointer text-center ${
                 cancelTimeLeft > 0 || checkingStatus
-                  ? 'border-gray-150 dark:border-slate-800 bg-gray-50 dark:bg-slate-900 text-gray-450 dark:text-slate-600 cursor-not-allowed'
-                  : 'border-gray-200 dark:border-slate-700 text-gray-650 dark:text-slate-400 hover:text-rose-500 hover:border-rose-350'
+                  ? 'border-gray-200 dark:border-slate-800 bg-gray-50 dark:bg-slate-900 text-gray-500 dark:text-slate-600 cursor-not-allowed'
+                  : 'border-gray-200 dark:border-slate-700 text-gray-600 dark:text-slate-400 hover:text-rose-500 hover:border-rose-300'
               }`}
             >
               {cancelTimeLeft > 0 ? t.CANCEL_WAITING(cancelTimeLeft) : t.CANCEL}
@@ -299,7 +299,7 @@ export const PosPaymentModal = ({
               disabled={checkingStatus}
               className={`flex-1 py-2.5 rounded-xl text-xs font-black uppercase transition-all cursor-pointer text-center flex items-center justify-center gap-1.5 ${
                 checkingStatus
-                  ? 'bg-gray-100 dark:bg-slate-900 text-gray-450 border border-gray-150 dark:border-slate-800 cursor-not-allowed'
+                  ? 'bg-gray-100 dark:bg-slate-900 text-gray-500 border border-gray-200 dark:border-slate-800 cursor-not-allowed'
                   : 'bg-primary hover:bg-primary-light text-white shadow-md shadow-primary/10 hover:scale-[1.01]'
               }`}
             >

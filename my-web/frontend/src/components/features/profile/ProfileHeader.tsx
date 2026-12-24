@@ -172,7 +172,7 @@ export const ProfileHeader = ({
               <div className="flex justify-center md:justify-start mt-1 mb-2">
                 <Button
                   onClick={() => router.push('/badges')}
-                  className="text-xs font-bold uppercase tracking-wider px-3 py-1 bg-primary/10 text-primary border border-primary/20 rounded-md shadow-sm hover:bg-primary/20 transition-all cursor-pointer flex items-center gap-1.5"
+                  className="text-xs font-bold uppercase tracking-wider px-3 py-1 bg-primary/10 text-primary-ink border border-primary/20 rounded-md shadow-sm hover:bg-primary/20 transition-all cursor-pointer flex items-center gap-1.5"
                   variant="none"
                   size="none"
                 >
@@ -183,12 +183,12 @@ export const ProfileHeader = ({
             )}
             <div className="flex flex-wrap justify-center md:justify-start items-center gap-4 text-small font-bold text-gray-500">
               {user?.role === UserRole.ADMIN ? (
-                <span className="flex items-center gap-1.5"><Shield size={18} className="text-primary" /> {LABELS.AUTH.ADMIN}</span>
+                <span className="flex items-center gap-1.5"><Shield size={18} className="text-primary-ink" /> {LABELS.AUTH.ADMIN}</span>
               ) : (
                 <div className="flex flex-col gap-2 w-full">
                   {user?.role === UserRole.RESTAURANT && (
                     <div className="flex flex-wrap items-center gap-3 mb-1">
-                      <span className="flex items-center gap-1.5"><Store size={18} className="text-primary" /> {LABELS.AUTH.RESTAURANT_ROLE}</span>
+                      <span className="flex items-center gap-1.5"><Store size={18} className="text-primary-ink" /> {LABELS.AUTH.RESTAURANT_ROLE}</span>
                       <span className="text-gray-300 dark:text-slate-700">|</span>
                       <span className="flex items-center gap-1.5 text-xs font-bold text-gray-500 dark:text-slate-400">
                         <Clock size={14} />
@@ -197,7 +197,7 @@ export const ProfileHeader = ({
                       <span className="text-gray-300 dark:text-slate-700">|</span>
                       <span className="flex items-center gap-1.5 text-xs font-bold">
                         <span className={`w-2.5 h-2.5 rounded-full ${isOpen ? 'bg-emerald-500 animate-pulse' : 'bg-rose-500'}`} />
-                        <span className={isOpen ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}>
+                        <span className={isOpen ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}>
                           {isOpen ? LABELS.RESTAURANT.STATUS_OPEN : LABELS.RESTAURANT.STATUS_CLOSED}
                         </span>
                       </span>
@@ -216,7 +216,7 @@ export const ProfileHeader = ({
                       <>
                         <Button
                           onClick={onShowFollowers}
-                          className="hover:text-primary transition-colors cursor-pointer"
+                          className="hover:text-primary-ink transition-colors cursor-pointer"
                           variant="none"
                           size="none"
                         >
@@ -225,7 +225,7 @@ export const ProfileHeader = ({
                         <span>•</span>
                         <Button
                           onClick={onShowFollowing}
-                          className="hover:text-primary transition-colors cursor-pointer"
+                          className="hover:text-primary-ink transition-colors cursor-pointer"
                           variant="none"
                           size="none"
                         >
@@ -271,7 +271,7 @@ export const ProfileHeader = ({
                 onClick={() => router.push(`/restaurant/${restaurant.id}`)}
                 className="px-5"
               >
-                <Store size={18} className="mr-2" /> Xem nhà hàng
+                <Store size={18} className="mr-2" /> {LABELS.UI.PROFILE_HEADER.VIEW_RESTAURANT}
               </Button>
             )}
             {me?.id !== user?.id && user?.role !== UserRole.ADMIN && me?.role !== UserRole.ADMIN ? (
