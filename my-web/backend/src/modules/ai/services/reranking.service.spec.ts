@@ -112,6 +112,19 @@ describe('RerankingService', () => {
     it('nên trả về 0.3 nếu không khớp ý định ẩm thực', () => {
       expect(service.calculateIntentScore(food, 'Trà sữa')).toBe(0.3);
     });
+
+    it('tìm "mì" thì bánh mì không được tính là khớp ý định', () => {
+      const banhMi: SearchResult = {
+        ...food,
+        name: 'Bánh mì pate trứng',
+        description: 'Vỏ bột mì nướng giòn',
+        categoryName: 'Bánh mì',
+        tags: ['bánh mì'],
+      };
+      const miCay: SearchResult = { ...food, name: 'Mì cay Hàn Quốc' };
+      expect(service.calculateIntentScore(banhMi, 'mì')).toBe(0.3);
+      expect(service.calculateIntentScore(miCay, 'mì')).toBe(1.0);
+    });
   });
 
   describe('contextReranking (Xếp hạng ngữ cảnh & Nhận diện thời gian từ tin nhắn)', () => {

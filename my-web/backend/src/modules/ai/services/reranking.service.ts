@@ -8,6 +8,7 @@ import { ConfigService } from '@nestjs/config';
 import { SearchResult } from '../vector.repository';
 import { DialogueState } from '../interfaces/dialogue-state.interface';
 import { mentionsPregnancy } from '../utils/vi-match';
+import { containsDish } from '../utils/dish-match';
 import { AI_PARAMETERS } from '../constants/ai-parameters.constant';
 import { BusinessRuleEngineService } from './business-rule-engine.service';
 import { FoodKnowledgeService } from './food-knowledge.service';
@@ -357,10 +358,10 @@ export class RerankingService {
     const tagsJoined = (food.tags || []).join(' ').toLowerCase();
     const catNameLower = (food.categoryName || '').toLowerCase();
 
-    // 1. Check exact string match
+    // 1. Check exact string match ("mì" không khớp "bánh mì")
     if (
-      nameLower.includes(cuisineLower) ||
-      catNameLower.includes(cuisineLower)
+      containsDish(nameLower, cuisineLower) ||
+      containsDish(catNameLower, cuisineLower)
     ) {
       return 1.0;
     }
@@ -382,7 +383,10 @@ export class RerankingService {
     }
 
     // 3. Check indirect description/tags match
-    if (descLower.includes(cuisineLower) || tagsJoined.includes(cuisineLower)) {
+    if (
+      containsDish(descLower, cuisineLower) ||
+      containsDish(tagsJoined, cuisineLower)
+    ) {
       return 0.8;
     }
 

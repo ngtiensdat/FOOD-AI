@@ -88,3 +88,12 @@ export const DISH_LEXICON: readonly string[] = [
   'mì vằn thắn',
   'tào phớ',
 ];
+
+/**
+ * Cụm từ chứa tên một món nhưng là món khác hẳn, dùng khi so khớp tên món kiểu "chứa chuỗi".
+ * Ví dụ: khách tìm "mì" (sợi mì) thì "Bánh mì" không được tính là khớp.
+ */
+export const DISH_LOOKALIKES: Readonly<Record<string, readonly string[]>> = {
+  mì: ['bánh mì', 'bột mì', 'lúa mì'],
+  kem: ['bánh kem'],
+};
