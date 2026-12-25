@@ -1,11 +1,12 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { Store } from 'lucide-react';
 import { DiningTable } from '@/services/table.service';
 import { Restaurant } from '@/types/restaurant';
 import { User } from '@/types/user';
 import { LABELS } from '@/constants/labels';
+import { ConfirmModal } from '@/components/base/ConfirmModal';
 
 interface PosTableSelectorProps {
   user: User | Partial<User>;
@@ -26,6 +27,9 @@ export const PosTableSelector = ({
   handleSelectTable,
   handleReleaseTable,
 }: PosTableSelectorProps) => {
+  // Bàn đang chờ xác nhận trả, để tránh bấm nhầm làm mất món chưa thanh toán
+  const [releaseTarget, setReleaseTarget] = useState<DiningTable | null>(null);
+
   return (
     <div className="flex-1 bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-800/80 p-6 md:p-8 rounded-3xl shadow-sm space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-50 dark:border-slate-800 pb-4">
@@ -99,7 +103,7 @@ export const PosTableSelector = ({
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
-                      handleReleaseTable(table.id);
+                      setReleaseTarget(table);
                     }}
                     className="mt-2 text-[10px] font-black uppercase text-rose-700 dark:text-rose-400 hover:text-rose-800 border border-rose-100 dark:border-rose-950/30 px-2 py-1 rounded-xl w-full text-center hover:bg-rose-50/50 cursor-pointer"
                   >
@@ -111,6 +115,20 @@ export const PosTableSelector = ({
           })}
         </div>
       )}
+
+      <ConfirmModal
+        isOpen={releaseTarget !== null}
+        title={LABELS.POS.RELEASE_CONFIRM_TITLE}
+        message={LABELS.POS.RELEASE_CONFIRM_MESSAGE(releaseTarget?.name ?? '')}
+        confirmText={LABELS.POS.RELEASE_CONFIRM_BTN}
+        cancelText={LABELS.COMMON.CANCEL}
+        variant="warning"
+        onCancel={() => setReleaseTarget(null)}
+        onConfirm={() => {
+          if (releaseTarget) handleReleaseTable(releaseTarget.id);
+          setReleaseTarget(null);
+        }}
+      />
     </div>
   );
 };
