@@ -253,7 +253,8 @@ export const ChatCenter = ({ userId, isOpen, onClose, onOpen }: ChatCenterProps)
 
     try {
       const msg = await chatService.sendMessage(selectedConversation.id, txt);
-      setMessages((prev) => [...prev, msg]);
+      // Socket 'direct_message' cũng gửi lại tin này cho chính người gửi, có thể tới trước phản hồi HTTP
+      setMessages((prev) => (prev.some((m) => m.id === msg.id) ? prev : [...prev, msg]));
       loadConversations();
     } catch (err) {
       toast.error(LABELS.UI.CHAT_CENTER.SEND_FAILED);
