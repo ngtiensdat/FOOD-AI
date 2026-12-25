@@ -10,6 +10,7 @@ import { FoodStatus, PostStatus } from '@prisma/client';
 import { FoodIntent } from '../constants/food-intent.enum';
 import { DialogueState } from '../interfaces/dialogue-state.interface';
 import { haversineKm } from '../../../common/utils/geo.helper';
+import { containsDish, hasDishLookalikes } from '../utils/dish-match';
 
 const RETRIEVAL_TOP_K = 20;
 
@@ -349,7 +350,8 @@ export class FoodRetrievalService {
 
     if (searchKeywords.length > 0) {
       try {
-        const keywordFoods = await this.prisma.food.findMany({
+        const needsLookalikeCheck = searchKeywords.some(hasDishLookalikes);
+        const rawKeywordFoods = await this.prisma.food.findMany({
           where: {
             status: FoodStatus.APPROVED,
             isActive: true,
@@ -360,12 +362,27 @@ export class FoodRetrievalService {
               { restaurant: { name: { contains: kw, mode: 'insensitive' } } },
             ]),
           },
-          take: 20,
+          // Lấy dư khi phải lọc "mì" khỏi "bánh mì", để sau khi lọc vẫn còn đủ món
+          take: needsLookalikeCheck ? 60 : 20,
           include: {
             restaurant: true,
             category: true,
           },
         });
+        const keywordFoods = needsLookalikeCheck
+          ? rawKeywordFoods
+              .filter((kf) =>
+                searchKeywords.some(
+                  (kw) =>
+                    !hasDishLookalikes(kw) ||
+                    containsDish(kf.name, kw) ||
+                    containsDish(kf.category?.name || '', kw) ||
+                    containsDish(kf.restaurant?.name || '', kw) ||
+                    (kf.tags || []).some((t) => containsDish(t, kw)),
+                ),
+              )
+              .slice(0, 20)
+          : rawKeywordFoods;
 
         if (keywordFoods.length > 0) {
           const existingIds = new Set(candidates.map((c) => Number(c.id)));
