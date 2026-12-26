@@ -96,7 +96,7 @@ export function useSettings({
       return;
     }
 
-    const passwordRegex = /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{8,}$/;
+    const passwordRegex = /^(?=.*[A-Za-z])(?=.*\d)\S{8,}$/;
     if (!passwordRegex.test(newPassword)) {
       toast.error(LABELS.FORM.PASSWORD_INVALID);
       return;

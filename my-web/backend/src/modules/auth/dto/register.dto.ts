@@ -23,7 +23,7 @@ export class RegisterDto {
   @IsString()
   @IsNotEmpty({ message: () => MESSAGES.VALIDATION.PASSWORD_REQUIRED })
   @MinLength(8, { message: () => MESSAGES.VALIDATION.PASSWORD_MIN_LENGTH })
-  @Matches(/^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{8,}$/, {
+  @Matches(/^(?=.*[A-Za-z])(?=.*\d)\S{8,}$/, {
     message: () => MESSAGES.VALIDATION.PASSWORD_INVALID,
   })
   password: string;

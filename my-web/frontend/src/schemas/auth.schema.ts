@@ -19,7 +19,7 @@ export const getRegisterSchema = () => z.object({
     .email(LABELS.FORM.EMAIL_INVALID),
   password: z.string()
     .min(8, LABELS.FORM.PASSWORD_INVALID)
-    .regex(/^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{8,}$/, LABELS.FORM.PASSWORD_INVALID),
+    .regex(/^(?=.*[A-Za-z])(?=.*\d)\S{8,}$/, LABELS.FORM.PASSWORD_INVALID),
   confirmPassword: z.string(),
   role: z.string().optional(),
   legalDocuments: z.string().optional(),
@@ -48,7 +48,7 @@ export const getResetPasswordSchema = () => z.object({
     .regex(/^\d{6}$/, LABELS.AUTH.VERIFY_OTP_INVALID),
   newPassword: z.string()
     .min(8, LABELS.AUTH.PASSWORD_MIN_LENGTH)
-    .regex(/^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{8,}$/, LABELS.FORM.PASSWORD_INVALID),
+    .regex(/^(?=.*[A-Za-z])(?=.*\d)\S{8,}$/, LABELS.FORM.PASSWORD_INVALID),
   confirmPassword: z.string(),
 }).refine((data) => data.newPassword === data.confirmPassword, {
   message: LABELS.AUTH.PASSWORD_MISMATCH,
